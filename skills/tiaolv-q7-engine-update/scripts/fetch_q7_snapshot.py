@@ -7,6 +7,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+import time
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -64,9 +65,14 @@ process.stdout.write("window.YYSLS_Q7_APP_CONFIG=" + JSON.stringify({CommonData:
 def main() -> None:
     with tempfile.TemporaryDirectory(prefix="tiaolv-q7-") as tmp_name:
         tmp = Path(tmp_name)
+        fetch(f"{BASE}/?snapshot={time.time_ns()}", tmp / "index.html")
+        homepage = (tmp / "index.html").read_text(encoding="utf-8")
         for filename in JS_FILES:
-            fetch(f"{BASE}/assets/js/{filename}", tmp / filename)
-        fetch(f"{BASE}/assets/wasm/yysls_calc.wasm", tmp / "yysls_calc.wasm")
+            match = re.search(r'src=[\"\'](assets/js/' + re.escape(filename) + r'\?[^\"\']+)', homepage)
+            if not match:
+                raise RuntimeError(f"upstream versioned script missing: {filename}")
+            fetch(f"{BASE}/{match.group(1)}", tmp / filename)
+        fetch(f"{BASE}/assets/wasm/yysls_calc.wasm?snapshot={time.time_ns()}", tmp / "yysls_calc.wasm")
         wasm = tmp / "yysls_calc.wasm"
         if wasm.stat().st_size < 100_000 or wasm.read_bytes()[:4] != b"\0asm":
             raise RuntimeError("invalid Q7 WASM")
@@ -81,7 +87,7 @@ def main() -> None:
         for flow, rotation in rotations.items():
             name = f"{rotation['version']}.xlsx"
             workbook_names.append(name)
-            fetch(f"{BASE}/excels/{urllib.parse.quote(name)}", workbook_dir / name)
+            fetch(f"{BASE}/excels/{urllib.parse.quote(name)}?snapshot={time.time_ns()}", workbook_dir / name)
             if (workbook_dir / name).stat().st_size < 10_000:
                 raise RuntimeError(f"invalid workbook: {flow} / {name}")
 
