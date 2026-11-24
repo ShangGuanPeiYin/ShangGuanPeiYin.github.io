@@ -1,8 +1,6 @@
 {
   "source": "https://yysls.leoq7.com",
-  "localOverrides": {
-    "seasonResistance": 2.45
-  },
+  "localOverrides": {},
   "siteUpdateTime": "2026年11月20日 11:18:27",
   "flows": [
     "牵丝玉",
