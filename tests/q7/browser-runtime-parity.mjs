@@ -189,7 +189,7 @@ try {
     throw new Error(`unexpected equipment available classes: ${JSON.stringify(result.availableClasses)}`);
   }
   if (result.engine !== "q7") throw new Error(`unexpected active engine: ${JSON.stringify(result)}`);
-  if (result.seasonResistance !== 2.45) throw new Error(`unexpected season resistance: ${result.seasonResistance}`);
+  if (result.seasonResistance !== 2.15) throw new Error(`unexpected season resistance: ${result.seasonResistance}`);
   const loadedQ7 = result.resources.some(url => url.includes("/assets/wasm/q7/") || url.includes("/assets/engines/q7/"));
   if (!loadedQ7) throw new Error(`Q7 resources were not loaded: ${JSON.stringify(result.resources)}`);
   await new Promise(resolve => setTimeout(resolve, 100));

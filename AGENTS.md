@@ -31,7 +31,7 @@ The script:
 
 ## Tiaolv calculator engine
 
-The live tool runs a single calculator engine: the **Q7 original** engine, which references `yysls.leoq7.com`. There is no engine switch and no second/Assistant engine. `yysls.leoq7.com` is the complete upstream: Panel values, formulas, combined WASM, DPS, RDPS, graduation rates, workbook versions, templates, and best-build scoring. The sole local numeric override is season resistance `2.45` instead of upstream `2.15`.
+The live tool runs a single calculator engine: the **Q7 original** engine, which references `yysls.leoq7.com`. There is no engine switch and no second/Assistant engine. `yysls.leoq7.com` is the complete upstream: Panel values, formulas, combined WASM, DPS, RDPS, graduation rates, workbook versions, templates, and best-build scoring. All numeric values, including season resistance, follow upstream without local overrides.
 
 The `study/q7/` directory holds Q7 numeric-reference snapshots (`new` = latest, `old` = previous).
 
