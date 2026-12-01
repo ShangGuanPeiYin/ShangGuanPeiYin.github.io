@@ -3,26 +3,22 @@ import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
 import { fileURLToPath } from "node:url";
+import { fetchUpstreamSnapshot } from "./fetch-upstream-snapshot.mjs";
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const live = path.join(repo, "static/tools/yysls-tiaolv");
 const localBytes = fs.readFileSync(path.join(live, "assets/wasm/q7/yysls_calc.wasm"));
-const upstreamBytes = Buffer.from(await fetch("https://yysls.leoq7.com/assets/wasm/yysls_calc.wasm").then(response => {
-  if (!response.ok) throw new Error(`Q7 WASM HTTP ${response.status}`);
-  return response.arrayBuffer();
-}));
+const scriptNames = ["generated-calc-strings.js", "generated-calc-metadata.js", "excel-runtime.js"];
+const snapshot = fetchUpstreamSnapshot(scriptNames);
+const upstreamBytes = snapshot.wasm;
 const sha256 = bytes => crypto.createHash("sha256").update(bytes).digest("hex");
-const expectedHash = "c05cadbe8cee1205be51f7b0d18d60c39777f0bd81b7b2861ddd169534ca387a";
+const expectedHash = JSON.parse(fs.readFileSync(path.join(live, "assets/engines/q7/manifest.json"), "utf8")).wasm.sha256;
 if (sha256(localBytes) !== expectedHash || sha256(upstreamBytes) !== expectedHash || !localBytes.equals(upstreamBytes)) throw new Error("Q7 WASM snapshot differs from upstream");
-for (const filename of ["generated-calc-strings.js", "generated-calc-metadata.js", "excel-runtime.js"]) {
-  const upstream = await fetch(`https://yysls.leoq7.com/assets/js/${filename}`).then(async response => {
-    if (!response.ok) throw new Error(`Q7 ${filename} HTTP ${response.status}`);
-    return Buffer.from(await response.arrayBuffer());
-  });
+for (const filename of scriptNames) {
+  const upstream = snapshot.scripts[filename];
   let local = fs.readFileSync(path.join(live, "assets/engines/q7", filename));
   if (filename === "excel-runtime.js") local = Buffer.from(local.toString("utf8")
-    .replace("assets/wasm/q7/yysls_calc.wasm", "assets/wasm/yysls_calc.wasm")
-    .replace('return num(seasonStats["赛季抗性"]) || 2.45;', 'return num(seasonStats["赛季抗性"]) || 2.15;'));
+    .replace("assets/wasm/q7/yysls_calc.wasm", "assets/wasm/yysls_calc.wasm"));
   if (!local.equals(upstream)) throw new Error(`Q7 ${filename} snapshot differs from upstream`);
 }
 
@@ -81,6 +77,6 @@ for (let index = 0; index < cases; index += 1) {
   for (let i = 0; i < classInput.length; i += 1) classInput[i] = classKinds[i] === "str" ? Math.floor(random() * stringCount) : (random() - 0.1) * 8;
   compare("panel", upstream.panel(diy), local.panel(diy), index);
   compare("class", upstream.outputs(flowIds[index % flowIds.length], classInput), local.outputs(flowIds[index % flowIds.length], classInput), index);
-  compared += 41;
+  compared += 37 + 5;
 }
 console.log(JSON.stringify({ status: "ok", engine: "q7", wasmHash: expectedHash, cases, comparedFields: compared }));
