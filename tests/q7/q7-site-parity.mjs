@@ -1,37 +1,28 @@
-// Q7 site-level parity: compares the local Q7 full runtime (namespaced snapshot
-// + local CommonData/ClassConfig) against the live upstream yysls.leoq7.com
-// runtime across all 11 flows with realistic per-flow builds.
-//
-// Before syncing the Q7 snapshot this reports the stale-engine gap; after a
-// snapshot refresh it should report only the documented season-resistance
-// override (白字率 / 溢出 display values) as differing.
+// Compare the local Q7 runtime and app configuration against the current
+// upstream snapshot across every flow, with empty, graduation and overflow
+// builds. Any output, panel or class-input difference fails the test.
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
 import { fileURLToPath } from "node:url";
+import { baseUrl, fetchUpstreamSnapshot } from "./fetch-upstream-snapshot.mjs";
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const live = path.join(repo, "static/tools/yysls-tiaolv");
 const q7 = (...p) => path.join(live, "assets/engines/q7", ...p);
-const baseUrl = "https://yysls.leoq7.com";
-
-const fetchText = async url => Buffer.from(await fetch(url).then(r => {
-  if (!r.ok) throw new Error(`${url} HTTP ${r.status}`);
-  return r.arrayBuffer();
-}));
 const sha256 = bytes => crypto.createHash("sha256").update(bytes).digest("hex");
 
 // --- upstream snapshot (live) -------------------------------------------------
+const snapshot = fetchUpstreamSnapshot([
+  "generated-calc-strings.js", "generated-calc-metadata.js", "excel-runtime.js", "app.min.js"
+]);
 const upstream = {
-  wasm: Buffer.from(await fetch(`${baseUrl}/assets/wasm/yysls_calc.wasm`).then(r => {
-    if (!r.ok) throw new Error(`WASM HTTP ${r.status}`);
-    return r.arrayBuffer();
-  })),
-  strings: await fetchText(`${baseUrl}/assets/js/generated-calc-strings.js`),
-  metadata: await fetchText(`${baseUrl}/assets/js/generated-calc-metadata.js`),
-  runtime: await fetchText(`${baseUrl}/assets/js/excel-runtime.js`),
-  app: await fetchText(`${baseUrl}/assets/js/app.min.js`)
+  wasm: snapshot.wasm,
+  strings: snapshot.scripts["generated-calc-strings.js"],
+  metadata: snapshot.scripts["generated-calc-metadata.js"],
+  runtime: snapshot.scripts["excel-runtime.js"],
+  app: snapshot.scripts["app.min.js"]
 };
 
 function extractAppConfig(appText) {
@@ -51,12 +42,6 @@ function extractAppConfig(appText) {
 const localConfig = JSON.parse(fs.readFileSync(q7("q7-app-config.js"), "utf8")
   .match(/YYSLS_Q7_APP_CONFIG=(\{.*\})/s)[1]);
 const upstreamConfig = extractAppConfig(upstream.app.toString("utf8"));
-
-// YYSLS_Q7_NORMALIZE_SEASON=1: align local season resistance to upstream so any
-// remaining diff is a genuine inconsistency rather than the documented override.
-if (process.env.YYSLS_Q7_NORMALIZE_SEASON === "1") {
-  localConfig.CommonData.SEASON_STATS["赛季抗性"] = upstreamConfig.CommonData.SEASON_STATS["赛季抗性"];
-}
 
 // --- runtime environment factory ----------------------------------------------
 async function makeSite(label, { wasm, strings, metadata, runtime, config }) {
@@ -272,4 +257,9 @@ function formatVal(v) {
   return typeof v === "number" && Number.isFinite(v) ? v.toFixed(4) : JSON.stringify(v);
 }
 console.log(lines.join("\n"));
+const differences = results.flatMap(flow => Object.entries(flow.cases)
+  .filter(([, testCase]) => Object.keys(testCase.resultDiffs).length || testCase.panel.length
+    || testCase.classInput.rows.length || testCase.classInput.onlyLocal.length || testCase.classInput.onlyUpstream.length)
+  .map(([variant, testCase]) => ({ flow: flow.flowName, variant, ...testCase })));
+if (differences.length) throw new Error(`Q7 site parity failed: ${JSON.stringify(differences)}`);
 console.log(JSON.stringify({ status: "ok", flows: results.length, casesPerFlow: builds.length, localWasm: sha256(fs.readFileSync(path.join(live, "assets/wasm/q7/yysls_calc.wasm"))).slice(0, 16), upstreamWasm: sha256(upstream.wasm).slice(0, 16) }));
