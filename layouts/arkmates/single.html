@@ -5,6 +5,7 @@
 {{ $base := printf "%s%s-" $release $version }}
 {{ $css := .Resources.Get "arkmates.css" | minify | fingerprint }}
 {{ $js := .Resources.Get "patrol.js" | minify | fingerprint }}
+{{ $reveal := .Resources.Get "reveal.js" | minify | fingerprint }}
 <!doctype html>
 <html lang="zh-CN">
 <head>
@@ -22,6 +23,7 @@
   <link rel="preload" as="image" href="amiya-move.webp">
   <link rel="stylesheet" href="{{ $css.RelPermalink }}">
   <script defer src="{{ $js.RelPermalink }}"></script>
+  <script defer src="{{ $reveal.RelPermalink }}"></script>
 </head>
 <body>
 <main>
