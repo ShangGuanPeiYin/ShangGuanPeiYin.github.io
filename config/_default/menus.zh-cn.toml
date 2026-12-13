@@ -19,6 +19,11 @@
   url = "/tools/yysls-tiaolv/"
   weight = 38
 
+[[main]]
+  name = "明日方舟桌宠"
+  pageRef = "/arkmates"
+  weight = 40
+
 [[footer]]
   name = "文章"
   pageRef = "posts"

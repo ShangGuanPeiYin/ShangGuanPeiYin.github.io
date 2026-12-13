@@ -1,0 +1,81 @@
+{{ define "main" }}
+{{ $version := .Params.version }}
+{{ $repo := .Params.repository }}
+{{ $release := printf "%s/releases/download/v%s/ArkMates-" $repo $version }}
+{{ $setup := printf "%sSetup-%s.exe" $release $version }}
+{{ $base := printf "%s%s-" $release $version }}
+{{ $css := .Resources.Get "arkmates.css" | minify | fingerprint }}
+<link rel="stylesheet" href="{{ $css.RelPermalink }}">
+<article class="ark">
+  <header class="ark-hero">
+    <div>
+      <p class="ark-label">明日方舟桌宠 <span> / &nbsp; v{{ $version }}</span></p>
+      <h1>ArkMates</h1>
+      <p class="ark-lead">AI 任务完成时，让干员提醒你。</p>
+      <p>切到其他窗口，干员头顶也能显示 Codex、Antigravity 和 DSH NEXT 的任务状态。点一下气泡，就能回到对应窗口。</p>
+      <div class="ark-actions">
+        <a class="ark-download" href="{{ $setup }}">{{ partial "icon.html" "download" }}下载 Windows 版</a>
+        <a href="{{ $repo }}">{{ partial "icon.html" "github" }}GitHub</a>
+      </div>
+      <p class="ark-small">Windows 10 / 11 x64 · EXE</p>
+      <a class="ark-more" href="#downloads">macOS、Ubuntu 和便携版 ↓</a>
+    </div>
+    <div class="ark-preview">
+      <img class="nozoom" src="{{ (.Resources.Get "pet-hud.png").RelPermalink }}" width="549" height="566"
+        alt="桌面实拍，干员头顶同时显示 Antigravity、Codex 运行状态和番茄钟倒计时">
+    </div>
+  </header>
+
+  <section class="ark-start">
+    <div>
+      <p class="ark-label">快速上手</p>
+      <h2>让干员来到桌面</h2>
+      <ol>
+        <li><strong>同步干员目录</strong>安装并启动后，跟随新手引导在线同步目录，或选择已有的本地素材文件夹。</li>
+        <li><strong>选一位干员</strong>在「干员与素材」中搜索名字，点击标有「云端」的卡片即可下载并部署。</li>
+        <li><strong>安排巡逻和专注时间</strong>拖动干员调整位置，在「行为与巡逻」中划定范围。右键点击干员，就能启动番茄钟。</li>
+      </ol>
+    </div>
+    <figure>
+      <a href="{{ (.Resources.Get "settings-operators.png").RelPermalink }}">
+        <img class="nozoom" src="{{ (.Resources.Get "settings-operators.png").RelPermalink }}" loading="lazy"
+          width="1050" height="815" alt="放大查看 ArkMates 干员部署与素材管理界面">
+      </a>
+      <figcaption>工具监测、巡逻和提醒都不需要 API Key。想和干员聊天时，可以配置自己的模型或连接本地 Ollama。</figcaption>
+    </figure>
+  </section>
+
+  <section id="downloads">
+    <div class="ark-heading">
+      <h2>下载 ArkMates <small>v{{ $version }}</small></h2>
+      <a href="{{ $repo }}/releases/latest">查看最新发布 ↗</a>
+    </div>
+    <div class="ark-build">
+      <h3>Windows <small>10 / 11 · x64</small></h3>
+      <a href="{{ $setup }}">安装版 EXE</a>
+      <a href="{{ $base }}win-x64.zip">便携版 ZIP</a>
+      <p>运行安装程序，或完整解压便携版后打开 ArkMates.exe。</p>
+    </div>
+    {{ range slice "arm64" "x64" }}
+    <div class="ark-build">
+      <h3>macOS <small>{{ if eq . "arm64" }}Apple 芯片 · arm64{{ else }}Intel · x64{{ end }}</small></h3>
+      <a href="{{ $base }}mac-{{ . }}.dmg" aria-label="macOS {{ . }} DMG 镜像">DMG 镜像</a>
+      <a href="{{ $base }}mac-{{ . }}.zip" aria-label="macOS {{ . }} ZIP 压缩包">ZIP 压缩包</a>
+      {{ if eq . "x64" }}
+      <p>打开 DMG 或解压 ZIP，拖入「应用程序」。应用未签名，窗口检测与切换需要辅助功能及自动化权限。</p>
+      {{ end }}
+    </div>
+    {{ end }}
+    <div class="ark-build">
+      <h3>Ubuntu <small>x64</small></h3>
+      <a href="{{ $base }}linux-amd64.deb">DEB 安装包</a>
+      <a href="{{ $base }}linux-x86_64.AppImage">AppImage</a>
+      <p>安装 DEB，或为 AppImage 添加执行权限后运行。X11 下需安装 xdotool 和 wmctrl 才能检测与切换窗口，Wayland 下这两项功能停用。</p>
+    </div>
+  </section>
+  <footer>
+    <p>ArkMates 是非官方开源粉丝工具，仅供学习与个人使用。干员模型和音频按需获取，《明日方舟》相关素材版权归上海鹰角网络科技有限公司所有。</p>
+    <a href="{{ site.Home.RelPermalink }}">← 返回博客首页</a>
+  </footer>
+</article>
+{{ end }}
