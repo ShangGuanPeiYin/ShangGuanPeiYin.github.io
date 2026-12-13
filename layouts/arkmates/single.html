@@ -10,7 +10,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#071221">
+  <meta name="theme-color" content="#f4fcff">
   <title>{{ .Title }} · {{ site.Title }}</title>
   <link rel="canonical" href="{{ .Permalink }}">
   <meta name="description" content="{{ .Description }}">
@@ -19,12 +19,14 @@
   <meta property="og:url" content="{{ .Permalink }}">
   <meta property="og:image" content="{{ (.Resources.Get "pet-hud.png").Permalink }}">
   <link rel="icon" href="{{ "favicon.ico" | relURL }}">
+  <link rel="preload" as="image" href="amiya-move.webp">
   <link rel="stylesheet" href="{{ $css.RelPermalink }}">
   <script defer src="{{ $js.RelPermalink }}"></script>
 </head>
 <body>
 <main>
   <header class="hero">
+    {{ partial "ark-lake.html" . }}
     <nav class="wrap">
       <a class="return" href="{{ site.Home.RelPermalink }}">← &nbsp;{{ site.Title }}</a>
       <a href="#features">功能介绍</a>
@@ -47,10 +49,10 @@
       <span class="marker" hidden></span>
       <div class="walker">
         <span class="shadow"></span>
-        <button type="button" class="pet" aria-label="和巡逻员打招呼">
-          {{ partial "ark-patrol.html" . }}
+        <button type="button" class="pet" aria-label="和阿米娅互动">
+          <canvas width="480" height="500" aria-hidden="true"></canvas>
         </button>
-        <span class="speech" role="status">晚上好，博士！</span>
+        <span class="speech" role="status">你好，博士！</span>
       </div>
     </div>
     <div class="wrap controls" hidden>
@@ -59,8 +61,7 @@
           <path d="M3 2h3v12H3zM10 2h3v12h-3z"/><path d="M4 1l11 7-11 7z"/>
         </svg>
       </button>
-      <span>点击窗景移动，点巡逻员打招呼</span>
-      <small>网页互动演示 · 原创角色不随软件提供</small>
+      <span>点击草地移动 · 轻触阿米娅互动</span>
     </div>
   </header>
 
@@ -81,7 +82,7 @@
       <p class="label"><i></i>快速上手</p>
       <h2>选一位干员，<br>陪你一起值班。</h2>
       <ol>
-        <li><strong>同步目录</strong>安装后跟随新手引导在线同步，或选择已有的本地素材文件夹。</li>
+        <li><strong>同步目录</strong>在「干员与素材」中点击「在线获取干员目录」，或选择已有的本地素材文件夹。</li>
         <li><strong>部署干员</strong>在「干员与素材」中搜索名字，点击带「云端」标记的卡片即可下载并部署。</li>
         <li><strong>安排巡逻</strong>拖动干员调整位置，在「行为与巡逻」中划定范围。右键点击干员可启动番茄钟。</li>
       </ol>
