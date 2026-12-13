@@ -27,6 +27,7 @@ h1,h2,h3,p,ol,figure { margin: 0 }
   background: linear-gradient(115deg,#fff 5%,#f3faff 44%,#d9efff 100%);
 }
 nav {
+  justify-content: flex-end;
   height: 84px;
   display: flex;
   gap: clamp(1rem,3vw,3rem);
@@ -35,7 +36,6 @@ nav {
   font-size: .94rem;
   color: #113d58;
 }
-.return { margin-right: auto }
 .copy { position: absolute; inset: 46% 0 auto; transform: translateY(-50%); pointer-events: none }
 .copy a { pointer-events: auto }
 .label {
@@ -194,7 +194,7 @@ li { position: relative; padding-left: 2.6rem; counter-increment: step }
 li::before { content: counter(step,decimal-leading-zero); position: absolute; left: 0; top: .32rem; color: var(--aqua); font: bold 1rem Consolas,monospace }
 strong { display: block; color: var(--ink); font-size: 1.1rem }
 .heading { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .8rem; margin-bottom: 2rem }
-.heading a, footer a { color: var(--aqua) }
+.heading a { color: var(--aqua) }
 small { display: inline-block; font-size: .95rem; letter-spacing: 0; color: var(--muted); font-weight: 400; margin-left: .6rem }
 .build {
   display: grid;
@@ -209,7 +209,6 @@ small { display: inline-block; font-size: .95rem; letter-spacing: 0; color: var(
 .build a { text-align: center; padding: .62rem; color: var(--aqua); background: #def6f2; border-radius: .5rem; font-weight: 600 }
 .build a:hover { background: var(--aqua); color: white }
 footer { padding: 2rem 0 3rem }
-footer a { display: inline-block; margin-top: 1rem }
 @media (min-width: 2000px) {
   .wrap { width: 72% }
 }
@@ -220,7 +219,7 @@ footer a { display: inline-block; margin-top: 1rem }
 }
 @media (max-width: 760px) {
   .hero { --bar: 52px; height: 816px; background: linear-gradient(165deg,white,#f2f9ff 45%,#d9efff) }
-  nav { height: 60px; font-size: .82rem; gap: .95rem }
+  nav { height: 60px; justify-content: center; font-size: .82rem; gap: .95rem }
   .copy { inset: 86px 0 auto; transform: none; text-align: center }
   .label { font-size: .84rem }
   .copy .label,.actions { justify-content: center }
