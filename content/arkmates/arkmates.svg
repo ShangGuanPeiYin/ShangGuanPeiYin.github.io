@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <!-- Chamfered Rhodes Island light-industrial plate -->
+  <polygon
+    points="22,12 206,12 244,50 244,234 234,244 50,244 12,206 12,22"
+    fill="#f4f6f9"
+    stroke="#1f242c"
+    stroke-width="10"
+    stroke-linejoin="miter"
+  />
+  <!-- Top tactical cyan accent bar -->
+  <polygon points="34,24 114,24 104,36 24,36" fill="#0098dc" />
+  <!-- Bottom-right tactical charcoal block -->
+  <polygon points="168,220 232,220 220,232 156,232" fill="#1f242c" />
+
+  <!-- Outer Rhodes Island tactical diamond -->
+  <polygon
+    points="128,46 210,128 128,210 46,128"
+    fill="none"
+    stroke="#0098dc"
+    stroke-width="15"
+    stroke-linejoin="miter"
+  />
+
+  <!-- Stylized twin-ear pet silhouette accents -->
+  <polygon points="104,88 94,54 118,74" fill="#1f242c" />
+  <polygon points="152,88 162,54 138,74" fill="#1f242c" />
+
+  <!-- Inner PRTS charcoal core diamond -->
+  <polygon
+    points="128,84 172,128 128,172 84,128"
+    fill="#1f242c"
+  />
+
+  <!-- AI signal pulse core -->
+  <polygon
+    points="128,108 148,128 128,148 108,128"
+    fill="#38bdf8"
+  />
+</svg>

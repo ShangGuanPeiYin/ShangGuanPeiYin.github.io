@@ -1,25 +1,46 @@
 // Captured ArkMates footage, packed row-major at 30 fps without dropping frames.
-// Every 480 x 500 cell shares the same registration point on the ground.
+// Transparent rows below each planted sole in the 480 x 500 frames, measured
+// at 50% opacity. Align the visible sole with the last row of the canvas.
+const walkPadding = [10,11,12,12,11,11,11,11,11,12,11,11,11,11,12,11,10,9,7,6,7,9,7,7,7,7,8,8,9,9,10,10,10,10]
+function solePadding(action, cell) {
+  if (action === 'move') return walkPadding[cell]
+  return action === 'interact' && cell >= 24 ? 15 : 14
+}
+
+const clock = document.querySelector('.tray time')
+function updateClock() {
+  const now = new Date()
+  clock.textContent = now.toTimeString().slice(0,5) + '\n' + now.toLocaleDateString('zh-CN')
+}
+updateClock()
+setInterval(updateClock, 10000)
 const scene = document.querySelector('.stage')
 const controls = document.querySelector('.controls')
 const toggle = controls.querySelector('.pause')
-const route = scene.querySelector('.route')
+const sound = controls.querySelector('.sound')
+const click = controls.querySelector('audio')
+click.volume = .65
+sound.onclick = () => {
+  click.pause()
+  click.muted = !click.muted
+  sound.classList.toggle('muted',click.muted)
+  sound.title = click.muted ? '恢复声音' : '静音'
+  sound.setAttribute('aria-label',sound.title)
+}
 const actor = scene.querySelector('.walker')
 const pet = actor.querySelector('.pet')
 const speech = actor.querySelector('.speech')
-const marker = scene.querySelector('.marker')
 const canvas = pet.querySelector('canvas')
 const context = canvas.getContext('2d')
 const motion = matchMedia('(prefers-reduced-motion: reduce)')
 const frames = {move: 34, idle: 30, interact: 30}
 const sheets = {}
-let position = .5, direction = 1, time = 0, target = 1, manual = false
+let position = .5, direction = 1, time = 0, target = 1
 let margin, distance, speed, state = 'move', since = 0, restingUntil = 0
 let paused = motion.matches, visible = true, frame, previous, lastCell
 
 function place() {
   actor.style.transform = 'translateX(' + (margin+position*distance) + 'px)'
-  if (manual) marker.style.left = (margin+target*distance) + 'px'
 }
 function measure() {
   speed = pet.offsetHeight*.36
@@ -38,7 +59,7 @@ function draw() {
   if (lastCell === action+cell) return
   lastCell = action+cell
   context.clearRect(0,0,480,500)
-  context.drawImage(sheets[action],cell%6*480,Math.floor(cell/6)*500,480,500,0,0,480,500)
+  context.drawImage(sheets[action],cell%6*480,Math.floor(cell/6)*500,480,500,0,solePadding(action,cell),480,500)
 }
 function face(next) {
   direction = next
@@ -46,10 +67,8 @@ function face(next) {
 }
 function arrive() {
   position = target
-  restingUntil = time + (manual ? 2 : 1)
-  change('idle',manual ? '到啦，博士！' : '巡逻完毕！')
-  manual = false
-  marker.hidden = true
+  restingUntil = time + 1
+  change('idle','巡逻完毕！')
   target = position<.5 ? 1 : 0
   place()
 }
@@ -80,31 +99,22 @@ function sync() {
   toggle.classList.toggle('stopped',paused)
   if (!scene.hidden && !paused && visible && !document.hidden) frame = requestAnimationFrame(tick)
 }
-function go(value) {
-  target = Math.min(1,Math.max(0,value))
-  manual = true
-  restingUntil = 0
-  face(target<position?-1:1)
-  if (paused) {
-    arrive()
-    draw()
-  } else {
-    change('move','收到，出发！')
-    marker.hidden = false
-    place()
+// Ignore transparent parts of the canvas. Keyboard activation has no pointer coordinates.
+function hitsPet(event) {
+  if (!event.detail) return true
+  const box = canvas.getBoundingClientRect()
+  const ratio = (event.clientX-box.left)/box.width
+  const x = Math.floor((direction>0 ? ratio : 1-ratio)*canvas.width)
+  const y = Math.floor((event.clientY-box.top)/box.height*canvas.height)
+  return context.getImageData(x,y,1,1).data[3] > 16
+}
+pet.onclick = event => {
+  if (!hitsPet(event)) return
+  if (!click.muted) {
+    click.pause()
+    click.currentTime = 0
+    click.play().catch(() => { /* The interaction still works when audio is unavailable. */ })
   }
-}
-route.onclick = event => go(event.detail ?
-  (event.clientX-scene.getBoundingClientRect().left-margin)/distance : position>.5?0:1)
-route.onkeydown = event => {
-  if (!['ArrowLeft','ArrowRight'].includes(event.key)) return
-  event.preventDefault()
-  go((manual?target:position)+(event.key==='ArrowLeft'?-.33:.33))
-}
-pet.onclick = () => {
-  manual = false
-  target = direction>0 ? 1 : 0
-  marker.hidden = true
   restingUntil = time+1.5
   change('interact','博士，辛苦啦！')
   if (paused) since -= .5
