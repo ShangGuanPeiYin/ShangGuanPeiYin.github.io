@@ -18,13 +18,18 @@ const scene = document.querySelector('.stage')
 const controls = document.querySelector('.controls')
 const toggle = controls.querySelector('.pause')
 const sound = controls.querySelector('.sound')
-const click = controls.querySelector('audio')
-click.volume = .65
+const tracks = controls.querySelectorAll('audio')
+const greeting = '欸？博士？'
+let muted = false
+for (const track of tracks) track.volume = .65
 sound.onclick = () => {
-  click.pause()
-  click.muted = !click.muted
-  sound.classList.toggle('muted',click.muted)
-  sound.title = click.muted ? '恢复声音' : '静音'
+  muted = !muted
+  for (const track of tracks) {
+    track.pause()
+    track.muted = muted
+  }
+  sound.classList.toggle('muted',muted)
+  sound.title = muted ? '恢复声音' : '静音'
   sound.setAttribute('aria-label',sound.title)
 }
 const actor = scene.querySelector('.walker')
@@ -76,7 +81,7 @@ function tick(now) {
   const dt = previous ? Math.min(.08,(now-previous)/1000) : 0
   previous = now
   time += dt
-  if (state==='interact' && time-since>=1) change('idle','博士，辛苦啦！')
+  if (state==='interact' && time-since>=1) change('idle',greeting)
   if (time>=restingUntil) {
     if (state!=='move') change('move','巡逻中…')
     const step = speed*dt/distance
@@ -110,13 +115,15 @@ function hitsPet(event) {
 }
 pet.onclick = event => {
   if (!hitsPet(event)) return
-  if (!click.muted) {
-    click.pause()
-    click.currentTime = 0
-    click.play().catch(() => { /* The interaction still works when audio is unavailable. */ })
+  if (!muted) {
+    for (const track of tracks) {
+      track.pause()
+      track.currentTime = 0
+      track.play().catch(() => { /* Either track can still play if the other fails. */ })
+    }
   }
   restingUntil = time+1.5
-  change('interact','博士，辛苦啦！')
+  change('interact',greeting)
   if (paused) since -= .5
   draw()
 }
