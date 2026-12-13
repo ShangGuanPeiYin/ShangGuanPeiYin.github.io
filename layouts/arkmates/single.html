@@ -1,63 +1,109 @@
-{{ define "main" }}
 {{ $version := .Params.version }}
 {{ $repo := .Params.repository }}
 {{ $release := printf "%s/releases/download/v%s/ArkMates-" $repo $version }}
 {{ $setup := printf "%sSetup-%s.exe" $release $version }}
 {{ $base := printf "%s%s-" $release $version }}
 {{ $css := .Resources.Get "arkmates.css" | minify | fingerprint }}
-<link rel="stylesheet" href="{{ $css.RelPermalink }}">
-<article class="ark">
-  <header class="ark-hero">
-    <div>
-      <p class="ark-label">明日方舟桌宠 <span> / &nbsp; v{{ $version }}</span></p>
-      <h1>ArkMates</h1>
-      <p class="ark-lead">AI 任务完成时，让干员提醒你。</p>
-      <p>切到其他窗口，干员头顶也能显示 Codex、Antigravity 和 DSH NEXT 的任务状态。点一下气泡，就能回到对应窗口。</p>
-      <div class="ark-actions">
-        <a class="ark-download" href="{{ $setup }}">{{ partial "icon.html" "download" }}下载 Windows 版</a>
+{{ $js := .Resources.Get "patrol.js" | minify | fingerprint }}
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071221">
+  <title>{{ .Title }} · {{ site.Title }}</title>
+  <link rel="canonical" href="{{ .Permalink }}">
+  <meta name="description" content="{{ .Description }}">
+  <meta property="og:title" content="{{ .Title }}">
+  <meta property="og:description" content="{{ .Description }}">
+  <meta property="og:url" content="{{ .Permalink }}">
+  <meta property="og:image" content="{{ (.Resources.Get "pet-hud.png").Permalink }}">
+  <link rel="icon" href="{{ "favicon.ico" | relURL }}">
+  <link rel="stylesheet" href="{{ $css.RelPermalink }}">
+  <script defer src="{{ $js.RelPermalink }}"></script>
+</head>
+<body>
+<main>
+  <header class="hero">
+    <nav class="wrap">
+      <a class="return" href="{{ site.Home.RelPermalink }}">← &nbsp;{{ site.Title }}</a>
+      <a href="#features">功能介绍</a>
+      <a href="#start">快速上手</a>
+      <a href="#downloads">下载</a>
+    </nav>
+    <div class="wrap copy">
+      <p class="label"><i></i>明日方舟桌宠 <span>v{{ $version }}</span></p>
+      <h1>Ark<span>Mates</span></h1>
+      <p class="lead">AI 任务完成，干员来报到。</p>
+      <p class="summary">干员在桌面巡逻，替你留意 AI 任务进度。<br>收到提醒后，点一下气泡就能回到工作窗口。</p>
+      <div class="actions">
+        <a class="primary" href="{{ $setup }}">{{ partial "icon.html" "download" }}下载 Windows 版</a>
         <a href="{{ $repo }}">{{ partial "icon.html" "github" }}GitHub</a>
       </div>
-      <p class="ark-small">Windows 10 / 11 x64 · EXE</p>
-      <a class="ark-more" href="#downloads">macOS、Ubuntu 和便携版 ↓</a>
+      <a class="more" href="#downloads">macOS、Ubuntu 和 Windows 便携版 &nbsp;↓</a>
     </div>
-    <div class="ark-preview">
-      <img class="nozoom" src="{{ (.Resources.Get "pet-hud.png").RelPermalink }}" width="549" height="566"
-        alt="桌面实拍，干员头顶同时显示 Antigravity、Codex 运行状态和番茄钟倒计时">
+    <div class="stage" hidden>
+      <button type="button" class="route" aria-label="指定巡逻地点，用左右方向键移动，回车到另一侧"></button>
+      <span class="marker" hidden></span>
+      <div class="walker">
+        <span class="shadow"></span>
+        <button type="button" class="pet" aria-label="和巡逻员打招呼">
+          {{ partial "ark-patrol.html" . }}
+        </button>
+        <span class="speech" role="status">晚上好，博士！</span>
+      </div>
+    </div>
+    <div class="wrap controls" hidden>
+      <button type="button" class="pause" aria-label="暂停巡逻">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+          <path d="M3 2h3v12H3zM10 2h3v12h-3z"/><path d="M4 1l11 7-11 7z"/>
+        </svg>
+      </button>
+      <span>点击窗景移动，点巡逻员打招呼</span>
+      <small>网页互动演示 · 原创角色不随软件提供</small>
     </div>
   </header>
 
-  <section class="ark-start">
+  <section id="features" class="wrap split">
     <div>
-      <p class="ark-label">快速上手</p>
-      <h2>让干员来到桌面</h2>
+      <p class="label"><i></i>软件实拍</p>
+      <h2>抬眼就知道，<br>任务做到哪儿了。</h2>
+      <p>切到其他窗口时，干员头顶会显示 Codex、Antigravity 和 DSH NEXT 的运行状态。多个任务可以同时看，还能一起显示番茄钟。</p>
+      <p>每个工具都能单独设置通知音。打开前台免打扰，正在使用的工具就只保留干员动作。</p>
+    </div>
+    <figure class="screen">
+      <a href="settings-monitors.png"><img src="settings-monitors.png" width="1050" height="807" alt="放大查看 AI 工具监测和免打扰设置" loading="lazy"></a>
+      <a class="inset" href="pet-hud.png"><img src="pet-hud.png" width="549" height="566" alt="桌面干员、两个运行状态和番茄倒计时" loading="lazy"></a>
+    </figure>
+  </section>
+  <section id="start" class="wrap split">
+    <div>
+      <p class="label"><i></i>快速上手</p>
+      <h2>选一位干员，<br>陪你一起值班。</h2>
       <ol>
-        <li><strong>同步干员目录</strong>安装并启动后，跟随新手引导在线同步目录，或选择已有的本地素材文件夹。</li>
-        <li><strong>选一位干员</strong>在「干员与素材」中搜索名字，点击标有「云端」的卡片即可下载并部署。</li>
-        <li><strong>安排巡逻和专注时间</strong>拖动干员调整位置，在「行为与巡逻」中划定范围。右键点击干员，就能启动番茄钟。</li>
+        <li><strong>同步目录</strong>安装后跟随新手引导在线同步，或选择已有的本地素材文件夹。</li>
+        <li><strong>部署干员</strong>在「干员与素材」中搜索名字，点击带「云端」标记的卡片即可下载并部署。</li>
+        <li><strong>安排巡逻</strong>拖动干员调整位置，在「行为与巡逻」中划定范围。右键点击干员可启动番茄钟。</li>
       </ol>
     </div>
     <figure>
-      <a href="{{ (.Resources.Get "settings-operators.png").RelPermalink }}">
-        <img class="nozoom" src="{{ (.Resources.Get "settings-operators.png").RelPermalink }}" loading="lazy"
-          width="1050" height="815" alt="放大查看 ArkMates 干员部署与素材管理界面">
-      </a>
-      <figcaption>工具监测、巡逻和提醒都不需要 API Key。想和干员聊天时，可以配置自己的模型或连接本地 Ollama。</figcaption>
+      <a href="settings-operators.png"><img src="settings-operators.png" loading="lazy" width="1050" height="815" alt="放大查看干员部署和素材管理界面"></a>
+      <figcaption>工具监测、巡逻和提醒无需 API Key。想和干员聊天时，可以配置自己的模型或连接本地 Ollama。</figcaption>
     </figure>
   </section>
-
-  <section id="downloads">
-    <div class="ark-heading">
+  <section class="wrap" id="downloads">
+    <div class="heading">
       <h2>下载 ArkMates <small>v{{ $version }}</small></h2>
       <a href="{{ $repo }}/releases/latest">查看最新发布 ↗</a>
     </div>
-    <div class="ark-build">
+    <div class="build">
       <h3>Windows <small>10 / 11 · x64</small></h3>
       <a href="{{ $setup }}">安装版 EXE</a>
       <a href="{{ $base }}win-x64.zip">便携版 ZIP</a>
       <p>运行安装程序，或完整解压便携版后打开 ArkMates.exe。</p>
     </div>
     {{ range slice "arm64" "x64" }}
-    <div class="ark-build">
+    <div class="build">
       <h3>macOS <small>{{ if eq . "arm64" }}Apple 芯片 · arm64{{ else }}Intel · x64{{ end }}</small></h3>
       <a href="{{ $base }}mac-{{ . }}.dmg" aria-label="macOS {{ . }} DMG 镜像">DMG 镜像</a>
       <a href="{{ $base }}mac-{{ . }}.zip" aria-label="macOS {{ . }} ZIP 压缩包">ZIP 压缩包</a>
@@ -66,16 +112,16 @@
       {{ end }}
     </div>
     {{ end }}
-    <div class="ark-build">
+    <div class="build">
       <h3>Ubuntu <small>x64</small></h3>
       <a href="{{ $base }}linux-amd64.deb">DEB 安装包</a>
       <a href="{{ $base }}linux-x86_64.AppImage">AppImage</a>
       <p>安装 DEB，或为 AppImage 添加执行权限后运行。X11 下需安装 xdotool 和 wmctrl 才能检测与切换窗口，Wayland 下这两项功能停用。</p>
     </div>
   </section>
-  <footer>
+  </main>
+<footer class="wrap">
     <p>ArkMates 是非官方开源粉丝工具，仅供学习与个人使用。干员模型和音频按需获取，《明日方舟》相关素材版权归上海鹰角网络科技有限公司所有。</p>
     <a href="{{ site.Home.RelPermalink }}">← 返回博客首页</a>
   </footer>
-</article>
-{{ end }}
+</body></html>
