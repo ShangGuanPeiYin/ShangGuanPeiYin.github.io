@@ -177,6 +177,7 @@ h2 { font-size: clamp(2rem,3.3vw,3.6rem); line-height: 1.34; letter-spacing: -.0
 .split p:not(.label), li { color: var(--muted); margin-top: 1rem }
 figure { position: relative }
 figure a { cursor: zoom-in; display: block }
+figure a:focus-visible { border-radius: .9rem; outline-offset: 10px }
 figure img {
   display: block;
   width: 100%;
@@ -190,8 +191,26 @@ figure img {
 #start figure { order: -1 }
 figcaption { margin-top: 1.5rem; color: var(--muted); font-size: .9rem }
 ol { padding: 0; list-style: none; counter-reset: step }
-li { position: relative; padding-left: 2.6rem; counter-increment: step }
-li::before { content: counter(step,decimal-leading-zero); position: absolute; left: 0; top: .32rem; color: var(--aqua); font: bold 1rem Consolas,monospace }
+li { position: relative; padding-left: 3.25rem; counter-increment: step }
+li::before {
+  content: counter(step,decimal-leading-zero);
+  position: absolute;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 50%;
+  background: #def6f2;
+  color: #006d68;
+  font: bold .93rem Consolas,monospace;
+}
+li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  inset: 2.5rem auto -.7rem 1.1rem;
+  border-left: 1px solid #b4deda;
+}
 strong { display: block; color: var(--ink); font-size: 1.1rem }
 .heading { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .8rem; margin-bottom: 2rem }
 .heading a { color: var(--aqua) }
@@ -209,6 +228,26 @@ small { display: inline-block; font-size: .95rem; letter-spacing: 0; color: var(
 .build a { text-align: center; padding: .62rem; color: var(--aqua); background: #def6f2; border-radius: .5rem; font-weight: 600 }
 .build a:hover { background: var(--aqua); color: white }
 footer { padding: 2rem 0 3rem }
+@media screen and (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth }
+  [data-reveal] { transition: opacity .32s ease, translate .42s ease }
+  [data-reveal="below"] { opacity: 0; translate: 0 22px }
+  [data-reveal="above"] { opacity: 0; translate: 0 -16px }
+  [data-reveal="visible"] {
+    transition: opacity .55s ease var(--delay, 0s),
+                translate .72s cubic-bezier(.18,.75,.22,1) var(--delay, 0s);
+  }
+  html:not([data-motion-ready]) [data-reveal] { transition: none }
+  .split h2, .build:nth-child(3), li:nth-child(2) { --delay: .06s }
+  .split p:not(.label), .build:nth-child(4), li:nth-child(3) { --delay: .12s }
+  .screen .inset, figcaption, .build:nth-child(5) { --delay: .18s }
+  [data-reveal]:focus-within { opacity: 1; translate: none; transition: none }
+  figure img, .build a { transition: transform .3s ease, background-color .25s ease, color .25s ease }
+  @media (hover: hover) {
+    figure a:hover img { transform: translateY(-4px) }
+    .build a:hover { transform: translateY(-2px) }
+  }
+}
 @media (min-width: 2000px) {
   .wrap { width: 72% }
 }
