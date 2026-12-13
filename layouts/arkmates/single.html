@@ -26,7 +26,6 @@
 <body>
 <main>
   <header class="hero">
-    {{ partial "ark-lake.html" . }}
     <nav class="wrap">
       <a class="return" href="{{ site.Home.RelPermalink }}">← &nbsp;{{ site.Title }}</a>
       <a href="#features">功能介绍</a>
@@ -45,24 +44,14 @@
       <a class="more" href="#downloads">macOS、Ubuntu 和 Windows 便携版 &nbsp;↓</a>
     </div>
     <div class="stage" hidden>
-      <button type="button" class="route" aria-label="指定巡逻地点，用左右方向键移动，回车到另一侧"></button>
-      <span class="marker" hidden></span>
       <div class="walker">
-        <span class="shadow"></span>
         <button type="button" class="pet" aria-label="和阿米娅互动">
           <canvas width="480" height="500" aria-hidden="true"></canvas>
         </button>
         <span class="speech" role="status">你好，博士！</span>
       </div>
     </div>
-    <div class="wrap controls" hidden>
-      <button type="button" class="pause" aria-label="暂停巡逻">
-        <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-          <path d="M3 2h3v12H3zM10 2h3v12h-3z"/><path d="M4 1l11 7-11 7z"/>
-        </svg>
-      </button>
-      <span>点击草地移动 · 轻触阿米娅互动</span>
-    </div>
+    {{ partial "ark-taskbar.html" . }}
   </header>
 
   <section id="features" class="wrap split">
