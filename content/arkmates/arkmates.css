@@ -186,7 +186,7 @@ figure img {
   box-shadow: 0 16px 55px #19445c1c,0 0 0 6px white,0 0 0 7px #dce8ef;
 }
 .screen { padding: 0 0 13% 23% }
-.inset { position: absolute; left: 0; bottom: 0; width: 51% }
+.inset { position: absolute; left: 0; bottom: 0; width: 40% }
 #start { grid-template-columns: 52% 40% }
 #start figure { order: -1 }
 figcaption { margin-top: 1.5rem; color: var(--muted); font-size: .9rem }

@@ -1,8 +1,8 @@
 +++
 title = "ArkMates · 明日方舟桌宠下载"
-description = "AI 任务完成时，让《明日方舟》干员提醒你。下载 Windows、macOS 或 Ubuntu 版 ArkMates，了解干员部署、桌面巡逻和番茄钟。"
+description = "让《明日方舟》干员提醒你 Claude Code、Codex、Antigravity 和 DSH NEXT 的任务进度。下载 Windows、macOS 或 Ubuntu 版 ArkMates。"
 type = "arkmates"
-version = "1.6.5"
+version = "1.7.0"
 repository = "https://github.com/ShangGuanPeiYin/ArkMates"
 images = ["pet-hud.png"]
 [build]
