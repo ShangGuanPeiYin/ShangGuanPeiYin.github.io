@@ -29,6 +29,10 @@ The script:
 - If unrelated changes already exist, mention them and pass only task-related paths to `skills/auto-site-publish/scripts/publish_site.sh`.
 - If the user explicitly asks not to publish, build or test locally but do not commit or push.
 
+## ArkMates 官网
+
+每次 ArkMates 软件更新，同步官网首页主按钮、下载区八个文件和两处版本号。保留 `content/arkmates/downloads.js` 自动跟随 GitHub 最新正式版的逻辑。确认 Release 的八个附件齐全后，将 `content/arkmates/index.md` 的 version 更新为该版本，作为禁用脚本或 API 不可用时的回退。先执行 `hugo --gc --minify`，再运行 `node --test tests/arkmates-downloads.test.cjs`，按上方流程发布并核对线上直链。Mac 使用免费临时签名，不宣称已获 Apple 公证。
+
 ## Tiaolv calculator engine
 
 The live tool runs a single calculator engine: the **Q7 original** engine, which references `yysls.leoq7.com`. There is no engine switch and no second/Assistant engine. `yysls.leoq7.com` is the complete upstream: Panel values, formulas, combined WASM, DPS, RDPS, graduation rates, workbook versions, templates, and best-build scoring. All numeric values, including season resistance, follow upstream without local overrides.

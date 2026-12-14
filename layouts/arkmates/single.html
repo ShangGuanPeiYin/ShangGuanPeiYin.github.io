@@ -6,6 +6,7 @@
 {{ $css := .Resources.Get "arkmates.css" | minify | fingerprint }}
 {{ $js := .Resources.Get "patrol.js" | minify | fingerprint }}
 {{ $reveal := .Resources.Get "reveal.js" | minify | fingerprint }}
+{{ $downloads := .Resources.Get "downloads.js" | minify | fingerprint }}
 <!doctype html>
 <html lang="zh-CN">
 <head>
@@ -24,6 +25,7 @@
   <link rel="stylesheet" href="{{ $css.RelPermalink }}">
   <script defer src="{{ $js.RelPermalink }}"></script>
   <script defer src="{{ $reveal.RelPermalink }}"></script>
+  <script defer src="{{ $downloads.RelPermalink }}"></script>
 </head>
 <body>
 <main>
@@ -34,12 +36,12 @@
       <a href="#downloads">下载</a>
     </nav>
     <div class="wrap copy">
-      <p class="label"><i></i>明日方舟桌宠 <span>v{{ $version }}</span></p>
+      <p class="label"><i></i>明日方舟桌宠 <span data-ark-version>v{{ $version }}</span></p>
       <h1>Ark<span>Mates</span></h1>
       <p class="lead">AI 任务完成，干员来报到。</p>
       <p class="summary">干员在桌面巡逻，替你留意 AI 任务进度。<br>收到提醒后，点一下气泡就能回到工作窗口。</p>
       <div class="actions">
-        <a class="primary" href="{{ $setup }}">{{ partial "icon.html" "download" }}下载 Windows 版</a>
+        <a class="primary" data-ark-download href="{{ $setup }}">{{ partial "icon.html" "download" }}下载 Windows 版</a>
         <a href="{{ $repo }}">{{ partial "icon.html" "github" }}GitHub</a>
       </div>
       <a class="more" href="#downloads">macOS、Ubuntu 和 Windows 便携版 &nbsp;↓</a>
@@ -84,29 +86,27 @@
   </section>
   <section class="wrap" id="downloads">
     <div class="heading">
-      <h2>下载 ArkMates <small>v{{ $version }}</small></h2>
+      <h2>下载 ArkMates <small data-ark-version>v{{ $version }}</small></h2>
       <a href="{{ $repo }}/releases/latest">查看最新发布 ↗</a>
     </div>
     <div class="build">
       <h3>Windows <small>10 / 11 · x64</small></h3>
-      <a href="{{ $setup }}">安装版 EXE</a>
-      <a href="{{ $base }}win-x64.zip">便携版 ZIP</a>
+      <a data-ark-download href="{{ $setup }}">安装版 EXE</a>
+      <a data-ark-download href="{{ $base }}win-x64.zip">便携版 ZIP</a>
       <p>运行安装程序，或完整解压便携版后打开 ArkMates.exe。</p>
     </div>
     {{ range slice "arm64" "x64" }}
     <div class="build">
       <h3>macOS <small>{{ if eq . "arm64" }}Apple 芯片 · arm64{{ else }}Intel · x64{{ end }}</small></h3>
-      <a href="{{ $base }}mac-{{ . }}.dmg" aria-label="macOS {{ . }} DMG 镜像">DMG 镜像</a>
-      <a href="{{ $base }}mac-{{ . }}.zip" aria-label="macOS {{ . }} ZIP 压缩包">ZIP 压缩包</a>
-      {{ if eq . "x64" }}
-      <p>打开 DMG 或解压 ZIP，拖入「应用程序」。应用未签名，窗口检测与切换需要辅助功能及自动化权限。</p>
-      {{ end }}
+      <a data-ark-download href="{{ $base }}mac-{{ . }}.dmg" aria-label="macOS {{ . }} DMG 镜像">DMG 镜像</a>
+      <a data-ark-download href="{{ $base }}mac-{{ . }}.zip" aria-label="macOS {{ . }} ZIP 压缩包">ZIP 压缩包</a>
+      <p>将 ArkMates 拖入「应用程序」。应用使用免费临时签名，未经 Apple 公证，首次打开可能收到系统提示。{{ if eq . "x64" }}窗口检测与切换需辅助功能及自动化权限。{{ end }}</p>
     </div>
     {{ end }}
     <div class="build">
       <h3>Ubuntu <small>x64</small></h3>
-      <a href="{{ $base }}linux-amd64.deb">DEB 安装包</a>
-      <a href="{{ $base }}linux-x86_64.AppImage">AppImage</a>
+      <a data-ark-download href="{{ $base }}linux-amd64.deb">DEB 安装包</a>
+      <a data-ark-download href="{{ $base }}linux-x86_64.AppImage">AppImage</a>
       <p>安装 DEB，或为 AppImage 添加执行权限后运行。X11 下需安装 xdotool 和 wmctrl 才能检测与切换窗口，Wayland 下这两项功能停用。</p>
     </div>
   </section>

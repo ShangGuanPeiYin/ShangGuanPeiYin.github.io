@@ -99,6 +99,9 @@ jobs:
             --baseURL "${{ steps.pages.outputs.base_url }}/" \
             --cacheDir "${{ runner.temp }}/hugo_cache"
 
+      - name: Verify ArkMates release links
+        run: node --test tests/arkmates-downloads.test.cjs
+
       - name: Cache save
         id: cache-save
         uses: actions/cache/save@v5
