@@ -38,8 +38,8 @@
     <div class="wrap copy">
       <p class="label"><i></i>明日方舟桌宠 <span data-ark-version>v{{ $version }}</span></p>
       <h1>Ark<span>Mates</span></h1>
-      <p class="lead">AI 任务完成，干员来报到。</p>
-      <p class="summary">干员在桌面巡逻，替你留意 AI 任务进度。<br>收到提醒后，点一下气泡就能回到工作窗口。</p>
+      <p class="lead">AI 等你审批，干员来提醒。</p>
+      <p class="summary">干员在桌面巡逻，任务完成时也会通知你。<br>点一下气泡，切回工作窗口查看。</p>
       <div class="actions">
         <a class="primary" data-ark-download href="{{ $setup }}">{{ partial "icon.html" "download" }}下载 Windows 版</a>
         <a href="{{ $repo }}">{{ partial "icon.html" "github" }}GitHub</a>
@@ -62,12 +62,13 @@
       <p class="label"><i></i>软件实拍</p>
       <h2>抬眼就知道，<br>任务做到哪儿了。</h2>
       <p>干员头顶可以同时显示 Claude Code、Codex、Antigravity 和 DSH NEXT 的运行状态，还能一起显示番茄钟。</p>
-      <p>在终端或 VS Code 里使用 Claude Code 时，干员会读取本机会话记录，等整轮回复结束再提醒你。中途调用工具不会反复响铃。</p>
-      <p>每个工具都能单独设置通知音。打开前台免打扰，正在使用的工具就只保留干员动作。</p>
+      <p>看到橙色「等待审批」标记，点击它就能尝试切回原窗口。核对操作后，由你决定允许或拒绝。干员还可以用系统本地普通话语音读出提醒。</p>
+      <p>DSH NEXT 和 Antigravity 根据本机记录识别审批。Codex 和 Claude Code 需安装 Node.js，再到「AI 工具监测」安装审批 Hook。Codex 还需在客户端审核并信任 Hook。</p>
+      <p>每个工具都能单独设置通知音。打开前台免打扰，正在使用的工具会保留状态标记和动作，静音且不弹气泡。</p>
     </div>
     <figure class="screen">
-      <a href="settings-monitors.png"><img src="settings-monitors.png" width="1050" height="1060" alt="放大查看 Claude Code 等四个工具的监测、通知音和免打扰设置" loading="lazy"></a>
-      <a class="inset" href="pet-hud.png"><img src="pet-hud.png" width="549" height="566" alt="桌面干员、两个运行状态和番茄倒计时" loading="lazy"></a>
+      <a href="settings-monitors.png"><img src="settings-monitors.png" width="978" height="1209" alt="放大查看四个工具的监测、审批测试和 Hook 安装入口" loading="lazy"></a>
+      <a class="inset" href="pet-approval.png"><img src="pet-approval.png" width="540" height="630" alt="阿米娅提醒博士查看 DSH 客户端的权限审批" loading="lazy"></a>
     </figure>
   </section>
   <section id="start" class="wrap split">

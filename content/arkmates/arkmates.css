@@ -187,6 +187,7 @@ figure img {
 }
 .screen { padding: 0 0 13% 23% }
 .inset { position: absolute; left: 0; bottom: 0; width: 40% }
+.inset img { background: #f4fcff }
 #start { grid-template-columns: 52% 40% }
 #start figure { order: -1 }
 figcaption { margin-top: 1.5rem; color: var(--muted); font-size: .9rem }
