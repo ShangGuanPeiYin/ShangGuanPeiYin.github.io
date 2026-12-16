@@ -31,7 +31,7 @@ The script:
 
 ## ArkMates 官网
 
-每次 ArkMates 软件更新，同步官网首页主按钮、下载区八个文件和两处版本号。保留 `content/arkmates/downloads.js` 自动跟随 GitHub 最新正式版的逻辑。确认 Release 的八个附件齐全后，将 `content/arkmates/index.md` 的 version 更新为该版本，作为禁用脚本或 API 不可用时的回退。先执行 `hugo --gc --minify`，再运行 `node --test tests/arkmates-downloads.test.cjs`，按上方流程发布并核对线上直链。Mac 使用免费临时签名，不宣称已获 Apple 公证。
+每次 ArkMates 发布后，先核对 GitHub 最新正式版的 8 个安装包和夸克网盘的 3 个独立文件夹（Windows 2 个、macOS 4 个、Ubuntu 2 个）。按本机 ArkMates 仓库的 `skills/update-quark-downloads/SKILL.md` 操作。验证访客能看到正确文件后，再同步 `content/arkmates/index.md` 的 version 和 [quark] 下的 windows、macos、ubuntu 分享链接。两处版本号以网盘已验证版本为准。保留 GitHub 源码和 Releases 直接下载入口。维护时设置 maintenance = true。先执行 `hugo --gc --minify`，再运行 `node --test tests/arkmates-downloads.test.cjs`，按上方流程发布并核对线上入口。Mac 使用免费临时签名，不宣称已获 Apple 公证。
 
 ## Tiaolv calculator engine
 

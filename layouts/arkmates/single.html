@@ -1,12 +1,18 @@
 {{ $version := .Params.version }}
 {{ $repo := .Params.repository }}
-{{ $release := printf "%s/releases/download/v%s/ArkMates-" $repo $version }}
-{{ $setup := printf "%sSetup-%s.exe" $release $version }}
-{{ $base := printf "%s%s-" $release $version }}
+{{ if not .Params.maintenance }}
+  {{ $links := slice }}
+  {{ range slice "windows" "macos" "ubuntu" }}
+    {{ $url := index ($.Params.quark | default dict) . | default "" }}
+    {{ if or (not (findRE "^https://pan[.]quark[.]cn/s/[A-Za-z0-9_-]+$" $url)) (in $links $url) }}
+      {{ errorf "ArkMates: missing, invalid or duplicate Quark share for %s" . }}
+    {{ end }}
+    {{ $links = $links | append $url }}
+  {{ end }}
+{{ end }}
 {{ $css := .Resources.Get "arkmates.css" | minify | fingerprint }}
 {{ $js := .Resources.Get "patrol.js" | minify | fingerprint }}
 {{ $reveal := .Resources.Get "reveal.js" | minify | fingerprint }}
-{{ $downloads := .Resources.Get "downloads.js" | minify | fingerprint }}
 <!doctype html>
 <html lang="zh-CN">
 <head>
@@ -25,9 +31,6 @@
   <link rel="stylesheet" href="{{ $css.RelPermalink }}">
   <script defer src="{{ $js.RelPermalink }}"></script>
   <script defer src="{{ $reveal.RelPermalink }}"></script>
-  {{ if not .Params.maintenance }}
-  <script defer src="{{ $downloads.RelPermalink }}"></script>
-  {{ end }}
 </head>
 <body>
 <main>
@@ -46,10 +49,9 @@
     <p class="summary" role="status">暂时维护中，已暂停下载。请稍后再来。</p>
   {{ else }}
       <div class="actions">
-        <a class="primary" data-ark-download href="{{ $setup }}">{{ partial "icon.html" "download" }}下载 Windows 版</a>
-        <a href="{{ $repo }}">{{ partial "icon.html" "github" }}GitHub</a>
+        <a class="primary" href="#downloads">{{ partial "icon.html" "download" }}夸克网盘下载</a>
+        <a href="{{ $repo }}">{{ partial "icon.html" "github" }}GitHub 开源</a>
       </div>
-      <a class="more" href="#downloads">macOS、Ubuntu 和 Windows 便携版 &nbsp;↓</a>
   {{ end }}
     </div>
     <div class="stage" hidden>
@@ -101,26 +103,22 @@
   {{ else }}
     <div class="heading">
       <h2>下载 ArkMates <small data-ark-version>v{{ $version }}</small></h2>
-      <a href="{{ $repo }}/releases/latest">查看最新发布 ↗</a>
+      <a href="{{ $repo }}/releases/latest">前往 GitHub 直接下载 ↗</a>
     </div>
+    <p>选择你的系统，通过夸克网盘下载安装包。也可以前往 GitHub 直接下载。</p>
     <div class="build">
       <h3>Windows <small>10 / 11 · x64</small></h3>
-      <a data-ark-download href="{{ $setup }}">安装版 EXE</a>
-      <a data-ark-download href="{{ $base }}win-x64.zip">便携版 ZIP</a>
+      <a class="disk" href="{{ .Params.quark.windows }}" aria-label="Windows 夸克网盘下载">夸克网盘下载 · EXE 安装版 · ZIP 便携版</a>
       <p>运行安装程序，或完整解压便携版后打开 ArkMates.exe。</p>
     </div>
-    {{ range slice "arm64" "x64" }}
     <div class="build">
-      <h3>macOS <small>{{ if eq . "arm64" }}Apple 芯片 · arm64{{ else }}Intel · x64{{ end }}</small></h3>
-      <a data-ark-download href="{{ $base }}mac-{{ . }}.dmg" aria-label="macOS {{ . }} DMG 镜像">DMG 镜像</a>
-      <a data-ark-download href="{{ $base }}mac-{{ . }}.zip" aria-label="macOS {{ . }} ZIP 压缩包">ZIP 压缩包</a>
-      <p>将 ArkMates 拖入「应用程序」。应用使用免费临时签名，未经 Apple 公证，首次打开可能收到系统提示。{{ if eq . "x64" }}窗口检测与切换需辅助功能及自动化权限。{{ end }}</p>
+      <h3>macOS <small>Apple 芯片 / Intel</small></h3>
+      <a class="disk" href="{{ .Params.quark.macos }}" aria-label="macOS 夸克网盘下载">夸克网盘下载 · DMG 镜像 · ZIP 压缩包</a>
+      <p>Apple 芯片选 arm64，Intel 选 x64。将 ArkMates 拖入「应用程序」。应用使用临时签名，未经 Apple 公证，首次打开可能收到系统提示。窗口检测与切换需辅助功能及自动化权限。</p>
     </div>
-    {{ end }}
     <div class="build">
       <h3>Ubuntu <small>x64</small></h3>
-      <a data-ark-download href="{{ $base }}linux-amd64.deb">DEB 安装包</a>
-      <a data-ark-download href="{{ $base }}linux-x86_64.AppImage">AppImage</a>
+      <a class="disk" href="{{ .Params.quark.ubuntu }}" aria-label="Ubuntu 夸克网盘下载">夸克网盘下载 · DEB 安装包 · AppImage</a>
       <p>安装 DEB，或为 AppImage 添加执行权限后运行。X11 下需安装 xdotool 和 wmctrl 才能检测与切换窗口，Wayland 下这两项功能停用。</p>
     </div>
   {{ end }}

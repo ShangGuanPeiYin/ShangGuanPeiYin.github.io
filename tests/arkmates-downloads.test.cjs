@@ -1,59 +1,37 @@
-// Run after hugo --minify, so these tests exercise the HTML and JS sent to visitors.
+// Run after hugo --gc --minify. Verify the final HTML, including platform mapping.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const vm = require('node:vm');
+const html = fs.readFileSync('public/arkmates/index.html', 'utf8');
+const config = fs.readFileSync('content/arkmates/index.md', 'utf8');
+const repo = 'https://github.com/ShangGuanPeiYin/ArkMates';
+const links = [...html.matchAll(/<a\b[^>]*?\bhref=["']?([^"'\s>]+)[^>]*>/g)];
 
-const dir = 'public/arkmates/';
-const html = fs.readFileSync(dir + 'index.html', 'utf8');
-if (/^maintenance = true$/m.test(fs.readFileSync('content/arkmates/index.md', 'utf8'))) {
-  test('maintenance removes download links and updater', () => {
+test('the site does not replace Quark links with release assets', () => {
+  assert.doesNotMatch(html, /data-ark-download|downloads\.min\.|releases\/download\//);
+});
+if (/^maintenance = true$/m.test(config)) {
+  test('maintenance hides all download folders', () => {
     assert.match(html, /暂时维护中/);
-    assert.doesNotMatch(html, /data-ark-download|downloads\.min\.|releases\//);
+    assert.doesNotMatch(html, /pan\.quark\.cn|releases\/latest/);
   });
 } else {
-const script = fs.readFileSync(dir + html.match(/src=["']?[^>"']*?(downloads\.min\.[a-f0-9]+\.js)/)[1], 'utf8');
-const version = fs.readFileSync('content/arkmates/index.md', 'utf8').match(/version = "([\d.]+)"/)[1];
-const next = '99.10.12';
-const base = 'https://github.com/ShangGuanPeiYin/ArkMates/releases/download/v';
-function names(v) {
-  return ['ArkMates-Setup-' + v + '.exe', ...[
-    'win-x64.zip', 'mac-arm64.dmg', 'mac-arm64.zip', 'mac-x64.dmg', 'mac-x64.zip',
-    'linux-amd64.deb', 'linux-x86_64.AppImage',
-  ].map(file => 'ArkMates-' + v + '-' + file)];
-}
-function release(v = next) {
-  return { tag_name: 'v' + v, assets: names(v).map(name => ({ name, state: 'uploaded', size: 42 })) };
-}
-async function verify(data, expected) {
-  const links = Array.from(html.matchAll(/<a [^>]*data-ark-download[^>]*href=["']?([^"'>\s]+)/g),
-    match => ({ href: match[1] }));
-  const labels = Array.from(html.matchAll(/data-ark-version[^>]*>([^<]+)/g), match => ({ textContent: match[1] }));
-  const document = { querySelectorAll: selector => selector === '[data-ark-download]' ? links : labels };
-  let url;
-  const fetch = async input => {
-    url = input;
-    if (data === null) throw Error('offline');
-    return { ok: true, json: async () => data };
-  };
-  await vm.runInNewContext(script, { document, fetch, AbortSignal });
-  assert.equal(url, 'https://api.github.com/repos/ShangGuanPeiYin/ArkMates/releases/latest');
-  const files = names(expected);
-  assert.deepEqual(links.map(link => link.href), [files[0], ...files].map(name => base + expected + '/' + name));
-  assert.deepEqual(labels.map(label => label.textContent), ['v' + expected, 'v' + expected]);
-}
-test('the hero, all eight files and both labels switch together', () => verify(release(), next));
-test('the built links remain usable offline and during incomplete releases', async () => {
-  const incomplete = release();
-  incomplete.assets.pop();
-  const empty = release();
-  empty.assets[1].size = 0;
-  const pending = release();
-  pending.assets[0].state = 'new';
-  for (const data of [null, incomplete, empty, pending, release('0.0.1'),
-    { ...release(), draft: true }, { ...release(), prerelease: true }, release('99.10.12-rc.1')]) {
-    await verify(data, version);
-  }
-});
-
+  test('each platform points to its own Quark folder', () => {
+    const disks = links.filter(([, url]) => url.startsWith('https://pan.quark.cn/'));
+    assert.equal(disks.length, 3);
+    assert.equal(new Set(disks.map(([, url]) => url)).size, 3);
+    for (const platform of ['Windows', 'macOS', 'Ubuntu']) {
+      const url = config.match(new RegExp('^\\s*' + platform.toLowerCase() + ' = "([^"]+)"', 'm'))[1];
+      assert.match(url, /^https:\/\/pan\.quark\.cn\/s\/[a-zA-Z0-9_-]+$/);
+      assert.ok(disks.some(([tag, href]) => tag.includes(platform + ' 夸克网盘下载') && href === url), platform);
+    }
+  });
+  test('GitHub source, direct downloads and both version labels remain available', () => {
+    for (const url of [repo, repo + '/releases/latest', '#downloads']) {
+      assert.ok(links.some(([, href]) => href === url), url);
+    }
+    assert.doesNotMatch(html, /暂时维护中/);
+    const version = config.match(/^version = "([\d.]+)"/m)[1];
+    assert.deepEqual([...html.matchAll(/data-ark-version[^>]*>v([\d.]+)/g)].map(m => m[1]), [version, version]);
+  });
 }
