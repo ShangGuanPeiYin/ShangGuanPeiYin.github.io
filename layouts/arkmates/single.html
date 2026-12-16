@@ -25,7 +25,9 @@
   <link rel="stylesheet" href="{{ $css.RelPermalink }}">
   <script defer src="{{ $js.RelPermalink }}"></script>
   <script defer src="{{ $reveal.RelPermalink }}"></script>
+  {{ if not .Params.maintenance }}
   <script defer src="{{ $downloads.RelPermalink }}"></script>
+  {{ end }}
 </head>
 <body>
 <main>
@@ -40,11 +42,15 @@
       <h1>Ark<span>Mates</span></h1>
       <p class="lead">AI 等你审批，干员来提醒。</p>
       <p class="summary">干员在桌面巡逻，任务完成时也会通知你。<br>点一下气泡，切回工作窗口查看。</p>
+  {{ if .Params.maintenance }}
+    <p class="summary" role="status">暂时维护中，已暂停下载。请稍后再来。</p>
+  {{ else }}
       <div class="actions">
         <a class="primary" data-ark-download href="{{ $setup }}">{{ partial "icon.html" "download" }}下载 Windows 版</a>
         <a href="{{ $repo }}">{{ partial "icon.html" "github" }}GitHub</a>
       </div>
       <a class="more" href="#downloads">macOS、Ubuntu 和 Windows 便携版 &nbsp;↓</a>
+  {{ end }}
     </div>
     <div class="stage" hidden>
       <div class="walker">
@@ -89,6 +95,10 @@
     </figure>
   </section>
   <section class="wrap" id="downloads">
+  {{ if .Params.maintenance }}
+    <h2>下载服务暂时维护中</h2>
+    <p>所有平台均已暂停下载，维护结束后将在此恢复。感谢理解。</p>
+  {{ else }}
     <div class="heading">
       <h2>下载 ArkMates <small data-ark-version>v{{ $version }}</small></h2>
       <a href="{{ $repo }}/releases/latest">查看最新发布 ↗</a>
@@ -113,6 +123,7 @@
       <a data-ark-download href="{{ $base }}linux-x86_64.AppImage">AppImage</a>
       <p>安装 DEB，或为 AppImage 添加执行权限后运行。X11 下需安装 xdotool 和 wmctrl 才能检测与切换窗口，Wayland 下这两项功能停用。</p>
     </div>
+  {{ end }}
   </section>
   </main>
 <footer class="wrap">
