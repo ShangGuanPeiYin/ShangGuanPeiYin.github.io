@@ -219,6 +219,7 @@ strong { display: block; color: var(--ink); font-size: 1.1rem }
   gap: 1.25rem 2rem;
   margin-bottom: .875rem;
 }
+.save-note { display: block; margin-top: .4rem; color: var(--aqua); font-weight: 600 }
 .github-download {
   grid-area: 1 / 2 / 3 / 3;
   align-self: end;
