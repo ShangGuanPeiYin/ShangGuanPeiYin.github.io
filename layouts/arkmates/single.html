@@ -2,7 +2,7 @@
 {{ $repo := .Params.repository }}
 {{ if not .Params.maintenance }}
   {{ $links := slice }}
-  {{ range slice "win_exe" "win_zip" "mac_arm64_dmg" "mac_arm64_zip" "mac_x64_dmg" "mac_x64_zip" "ubuntu_deb" "ubuntu_appimage" }}
+  {{ range slice "win_exe" "win_zip" "mac_arm64_dmg" "mac_arm64_zip" "mac_x64_dmg" "mac_x64_zip" "ubuntu_deb" "ubuntu_appimage" "models" }}
     {{ $url := index ($.Params.quark | default dict) . | default "" }}
     {{ if or (not (findRE "^https://pan[.]quark[.]cn/s/[A-Za-z0-9_-]+$" $url)) (in $links $url) }}
       {{ errorf "ArkMates: missing, invalid or duplicate Quark share for %s" . }}
@@ -84,7 +84,7 @@
       <p class="label"><i></i>快速上手</p>
       <h2>选一位干员，<br>陪你一起值班。</h2>
       <ol>
-        <li><strong>同步目录</strong>在「干员与素材」中点击「在线获取干员目录」，或选择已有的本地素材文件夹。</li>
+        <li><strong>同步目录</strong>在「干员与素材」中点击「在线获取干员目录」，或选择已有的本地素材文件夹。{{ if not .Params.maintenance }}如果下载不顺利，可以使用<a href="#models">离线素材包</a>。{{ end }}</li>
         <li><strong>部署干员</strong>在「干员与素材」中搜索名字，点击带「云端」标记的卡片即可下载并部署。</li>
         <li><strong>安排巡逻</strong>拖动干员调整位置，在「行为与巡逻」中划定范围，最窄可设为 5%。右键点击干员可启动番茄钟。</li>
         <li><strong>全屏时自动隐藏</strong>在「软件设置」打开这一项，前台应用全屏时就会卸载桌宠窗口以节省内存。退出全屏后，原来显示的干员会自动回来。</li>
@@ -130,6 +130,13 @@
       <a href="{{ .Params.quark.ubuntu_deb }}" aria-label="Ubuntu x64 DEB 安装包">DEB 安装包</a>
       <a href="{{ .Params.quark.ubuntu_appimage }}" aria-label="Ubuntu x64 AppImage 便携版">AppImage 便携版</a>
       <p>系统安装选 DEB。免安装选 AppImage，添加执行权限后运行。X11 下需安装 xdotool 和 wmctrl 才能检测与切换窗口，Wayland 下这两项功能停用。</p>
+    </div>
+    <div class="build" id="models">
+      <h3>离线素材包 <small>ark-models.zip · 约 1.2 GB</small></h3>
+      <a href="{{ .Params.quark.models }}">从夸克网盘下载素材包</a>
+      <p>如果网络不稳定，从 GitHub 下载不了素材，可以用我放在夸克网盘里的这份素材包。</p>
+      <p>完整解压后，打开 ArkMates 的「干员与素材 → 素材库管理 → 选择目录」，选中包含 <code>models_data.json</code> 的文件夹。</p>
+      <p>夸克免费版可能有下载限制。如果你因为没有会员而无法下载，我这边也没办法解除限制，还请谅解。</p>
     </div>
   {{ end }}
   </section>

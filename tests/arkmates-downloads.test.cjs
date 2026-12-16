@@ -27,7 +27,7 @@ if (/^maintenance = true$/m.test(config)) {
       ubuntu_deb: 'Ubuntu x64 DEB 安装包',
       ubuntu_appimage: 'Ubuntu x64 AppImage 便携版',
     };
-    const disks = links.filter(([, url]) => url.startsWith('https://pan.quark.cn/'));
+    const disks = links.filter(([tag, url]) => url.startsWith('https://pan.quark.cn/') && tag.includes('aria-label'));
     assert.equal(disks.length, 8);
     assert.equal(new Set(disks.map(([, url]) => url)).size, 8);
     for (const [key, label] of Object.entries(packages)) {
@@ -35,6 +35,15 @@ if (/^maintenance = true$/m.test(config)) {
       assert.match(url, /^https:\/\/pan\.quark\.cn\/s\/[a-zA-Z0-9_-]+$/);
       assert.ok(disks.some(([tag, href]) => tag.includes(label) && href === url), key);
     }
+  });
+  test('offline models have a separate Quark link and local import instructions', () => {
+    const url = config.match(/^\s*models = "([^"]+)"/m)[1];
+    const shares = links.filter(([, href]) => href.startsWith('https://pan.quark.cn/'));
+    assert.equal(shares.length, 9);
+    assert.equal(new Set(shares.map(([, href]) => href)).size, 9);
+    assert.ok(shares.some(([, href]) => href === url));
+    assert.ok(links.some(([, href]) => href === '#models'));
+    assert.match(html, /ark-models\.zip[\s\S]*选择目录[\s\S]*models_data\.json[\s\S]*免费版/);
   });
   test('GitHub source, direct downloads and both version labels remain available', () => {
     for (const url of [repo, repo + '/releases/latest', '#downloads']) {

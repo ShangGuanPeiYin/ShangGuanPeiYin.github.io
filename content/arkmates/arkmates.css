@@ -247,6 +247,9 @@ small { display: inline-block; font-size: .95rem; letter-spacing: 0; color: var(
 .build p { grid-column: 1 / -1 }
 .build a { text-align: center; padding: .62rem; color: var(--aqua); background: #def6f2; border-radius: .5rem; font-weight: 600 }
 .build a:hover { background: var(--aqua); color: white }
+#models a { grid-column: -3 / -1 }
+#models code { overflow-wrap: anywhere }
+a[href="#models"] { color: var(--aqua); text-decoration: underline }
 footer { padding: 2rem 0 3rem }
 @media screen and (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth }
