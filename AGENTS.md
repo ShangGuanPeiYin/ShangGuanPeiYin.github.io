@@ -31,7 +31,7 @@ The script:
 
 ## ArkMates 官网
 
-每次 ArkMates 发布后，先核对 GitHub 最新正式版的 8 个安装包和夸克网盘的 3 个独立文件夹（Windows 2 个、macOS 4 个、Ubuntu 2 个）。按本机 ArkMates 仓库的 `skills/update-quark-downloads/SKILL.md` 操作。验证访客能看到正确文件后，再同步 `content/arkmates/index.md` 的 version 和 [quark] 下的 windows、macos、ubuntu 分享链接。两处版本号以网盘已验证版本为准。保留 GitHub 源码和 Releases 直接下载入口。维护时设置 maintenance = true。先执行 `hugo --gc --minify`，再运行 `node --test tests/arkmates-downloads.test.cjs`，按上方流程发布并核对线上入口。Mac 使用免费临时签名，不宣称已获 Apple 公证。
+每次 ArkMates 发布后，先核对 GitHub 最新正式版的 8 个安装包和夸克网盘的 3 个独立文件夹（Windows 2 个、macOS 4 个、Ubuntu 2 个）。按本机 ArkMates 仓库的 `skills/update-quark-downloads/SKILL.md` 操作。每个安装包单独创建一个夸克文件分享。验证 8 个访客页面各自仅显示一个正确文件后，再同步 `content/arkmates/index.md` 的 version 和 [quark] 下的 8 条独立文件链接。按系统、架构、格式显示 8 个下载按钮，禁止用文件夹链接代替。两处版本号以网盘已验证版本为准。保留 GitHub 源码和 Releases 直接下载入口。维护时设置 maintenance = true。先执行 `hugo --gc --minify`，再运行 `node --test tests/arkmates-downloads.test.cjs`，按上方流程发布并核对线上入口。Mac 使用免费临时签名，不宣称已获 Apple 公证。
 
 ## Tiaolv calculator engine
 

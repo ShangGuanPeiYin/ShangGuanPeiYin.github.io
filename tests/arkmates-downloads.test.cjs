@@ -11,19 +11,29 @@ test('the site does not replace Quark links with release assets', () => {
   assert.doesNotMatch(html, /data-ark-download|downloads\.min\.|releases\/download\//);
 });
 if (/^maintenance = true$/m.test(config)) {
-  test('maintenance hides all download folders', () => {
+  test('maintenance hides all download links', () => {
     assert.match(html, /暂时维护中/);
     assert.doesNotMatch(html, /pan\.quark\.cn|releases\/latest/);
   });
 } else {
-  test('each platform points to its own Quark folder', () => {
+  test('each installer has its own Quark file and descriptive button', () => {
+    const packages = {
+      win_exe: 'Windows x64 安装版 EXE',
+      win_zip: 'Windows x64 便携版 ZIP',
+      mac_arm64_dmg: 'macOS arm64 DMG 镜像',
+      mac_arm64_zip: 'macOS arm64 ZIP 压缩包',
+      mac_x64_dmg: 'macOS x64 DMG 镜像',
+      mac_x64_zip: 'macOS x64 ZIP 压缩包',
+      ubuntu_deb: 'Ubuntu x64 DEB 安装包',
+      ubuntu_appimage: 'Ubuntu x64 AppImage 便携版',
+    };
     const disks = links.filter(([, url]) => url.startsWith('https://pan.quark.cn/'));
-    assert.equal(disks.length, 3);
-    assert.equal(new Set(disks.map(([, url]) => url)).size, 3);
-    for (const platform of ['Windows', 'macOS', 'Ubuntu']) {
-      const url = config.match(new RegExp('^\\s*' + platform.toLowerCase() + ' = "([^"]+)"', 'm'))[1];
+    assert.equal(disks.length, 8);
+    assert.equal(new Set(disks.map(([, url]) => url)).size, 8);
+    for (const [key, label] of Object.entries(packages)) {
+      const url = config.match(new RegExp('^\\s*' + key + ' = "([^"]+)"', 'm'))[1];
       assert.match(url, /^https:\/\/pan\.quark\.cn\/s\/[a-zA-Z0-9_-]+$/);
-      assert.ok(disks.some(([tag, href]) => tag.includes(platform + ' 夸克网盘下载') && href === url), platform);
+      assert.ok(disks.some(([tag, href]) => tag.includes(label) && href === url), key);
     }
   });
   test('GitHub source, direct downloads and both version labels remain available', () => {

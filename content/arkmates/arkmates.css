@@ -306,4 +306,4 @@ footer { padding: 2rem 0 3rem }
   .tray svg { display: none }
 }
 
-.build .disk { grid-column: -3 / -1 }
+.mac-note { color: var(--muted); font-size: .92rem; margin: -.75rem 0 1.5rem }
