@@ -305,3 +305,5 @@ footer { padding: 2rem 0 3rem }
   .apps svg:nth-child(2) { display: none }
   .tray svg { display: none }
 }
+
+.build .disk { grid-column: -3 / -1 }
