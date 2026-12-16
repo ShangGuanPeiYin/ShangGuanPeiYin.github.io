@@ -41,6 +41,7 @@ if (/^maintenance = true$/m.test(config)) {
       assert.ok(links.some(([, href]) => href === url), url);
     }
     assert.doesNotMatch(html, /暂时维护中/);
+    assert.match(html, /<a [^>]*github-download[^>]*releases\/latest[^>]*>\s*<span[^>]*>\s*<svg[\s\S]*?<\/svg>\s*<\/span>\s*GitHub 直接下载/);
     const version = config.match(/^version = "([\d.]+)"/m)[1];
     assert.deepEqual([...html.matchAll(/data-ark-version[^>]*>v([\d.]+)/g)].map(m => m[1]), [version, version]);
   });
