@@ -103,11 +103,11 @@
   {{ else }}
     <div class="heading">
       <h2>下载 ArkMates <small data-ark-version>v{{ $version }}</small></h2>
+      <p>按系统和芯片选择下方的安装包，通过夸克网盘下载，也可以前往 GitHub 直接下载。</p>
       <a class="github-download" href="{{ $repo }}/releases/latest">
         {{ partial "icon.html" "github" }}GitHub 直接下载<span aria-hidden="true">↗</span>
       </a>
     </div>
-    <p>按系统和芯片选择下方的安装包，通过夸克网盘下载，也可以前往 GitHub 直接下载。</p>
     <div class="build">
       <h3>Windows <small>10 / 11 · x64</small></h3>
       <a href="{{ .Params.quark.win_exe }}" aria-label="Windows x64 安装版 EXE">安装版 EXE</a>
