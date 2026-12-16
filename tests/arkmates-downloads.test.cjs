@@ -6,6 +6,12 @@ const vm = require('node:vm');
 
 const dir = 'public/arkmates/';
 const html = fs.readFileSync(dir + 'index.html', 'utf8');
+if (/^maintenance = true$/m.test(fs.readFileSync('content/arkmates/index.md', 'utf8'))) {
+  test('maintenance removes download links and updater', () => {
+    assert.match(html, /暂时维护中/);
+    assert.doesNotMatch(html, /data-ark-download|downloads\.min\.|releases\//);
+  });
+} else {
 const script = fs.readFileSync(dir + html.match(/src=["']?[^>"']*?(downloads\.min\.[a-f0-9]+\.js)/)[1], 'utf8');
 const version = fs.readFileSync('content/arkmates/index.md', 'utf8').match(/version = "([\d.]+)"/)[1];
 const next = '99.10.12';
@@ -49,3 +55,5 @@ test('the built links remain usable offline and during incomplete releases', asy
     await verify(data, version);
   }
 });
+
+}
