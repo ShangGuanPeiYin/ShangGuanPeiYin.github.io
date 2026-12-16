@@ -3,18 +3,18 @@ title = "ArkMates · 明日方舟桌宠下载"
 description = "让《明日方舟》干员提醒你查看 Codex、Claude Code、DSH NEXT、Antigravity、MiniMax Code、Kimi Code 和 MiMo Code 的任务进度。支持全屏自动隐藏，提供 Windows、macOS 和 Ubuntu 版。"
 type = "arkmates"
 maintenance = false
-version = "1.8.18"
+version = "1.8.20"
 repository = "https://github.com/ShangGuanPeiYin/ArkMates"
 images = ["pet-hud.png"]
 [quark]
-  win_exe = "https://pan.quark.cn/s/141cc35077e3"
-  win_zip = "https://pan.quark.cn/s/933ad33af574"
-  mac_arm64_dmg = "https://pan.quark.cn/s/ea5e6c21140e"
-  mac_arm64_zip = "https://pan.quark.cn/s/663822e2bce5"
-  mac_x64_dmg = "https://pan.quark.cn/s/b7e914b4806e"
-  mac_x64_zip = "https://pan.quark.cn/s/505ca499dfea"
-  ubuntu_deb = "https://pan.quark.cn/s/1b05cb38213b"
-  ubuntu_appimage = "https://pan.quark.cn/s/476a17599281"
+  win_exe = "https://pan.quark.cn/s/99f4fe2501f3"
+  win_zip = "https://pan.quark.cn/s/f3588d6e374f"
+  mac_arm64_dmg = "https://pan.quark.cn/s/62fc7d3ba24c"
+  mac_arm64_zip = "https://pan.quark.cn/s/db06ed429e66"
+  mac_x64_dmg = "https://pan.quark.cn/s/93f1d7341daa"
+  mac_x64_zip = "https://pan.quark.cn/s/3140c270eb49"
+  ubuntu_deb = "https://pan.quark.cn/s/4a6706ebb552"
+  ubuntu_appimage = "https://pan.quark.cn/s/46228e6a83b9"
 [build]
   list = "never"
 +++
