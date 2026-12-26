@@ -17,7 +17,6 @@ enableStructuredBreadcrumbs = true
 replyByEmail = false
 
 mainSections = ["posts"]
-robots = "noindex, nofollow"
 
 disableImageOptimization = false
 disableImageOptimizationMD = false
