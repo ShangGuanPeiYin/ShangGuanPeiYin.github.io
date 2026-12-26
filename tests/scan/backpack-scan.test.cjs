@@ -42,7 +42,7 @@ test('more than eight items, OCR units, Chengyin and Zhuanlv, no screenshot pers
     for (const item of items.slice(1)) {
         assert.equal(item.weaponTypeId,'3');
         assert.equal(item.isChengyin,true);
-        assert.equal(item.isTransmutable,true);
+        assert.ok(!('isTransmutable' in item));
         assert.equal(z[item.id].subStatIndex,0);
         assert.equal(item.dingyinStat.type,'外功穿透');
         assert.deepEqual(item.subStats[3],{type:'精准率',value:8.3,isPercent:true});
@@ -53,7 +53,7 @@ test('more than eight items, OCR units, Chengyin and Zhuanlv, no screenshot pers
 });
 
 test('unsupported input, low confidence, stale frame and mismatched stats require review',()=>{
-    for (const title of ['伞 120阶','伞 120级 110级 金装','长剑 120级 金装','伞 105级 金装','伞 金装 紫装 120级']) {
+    for (const title of ['伞 120阶','伞 120级 110级 金装','长剑 120级 金装','伞 金装 紫装 120级']) {
         assert.ok(api.validate(parse({...sample(),title:lines(title)})[0]));
     }
     const bad=sample();
@@ -84,4 +84,17 @@ test('a second tab changing the library or a quota failure leaves the original r
     store.removeItem(status);
     assert.throws(()=>commit(store,rows),/quota/);
     assert.equal(store.getItem(status),null);
+});
+
+test('a low-level scan retains the marked substat without a separate eligibility flag',()=>{
+    const store=storage(), rows=parse({...sample(),title:lines('伞 96级 紫装')});
+    assert.equal(api.validate(rows[0]),'');
+    rows[0].selected=true;
+    commit(store,rows);
+    const item=JSON.parse(store.getItem(db))[1];
+    assert.equal(item.level,96);
+    assert.ok(!('isTransmutable' in item));
+    assert.equal(JSON.parse(store.getItem(status))[item.id].subStatIndex,0);
+    rows[0].stats[1]={type:'',value:''};
+    assert.match(api.validate(rows[0]),/转律位置/);
 });

@@ -37,16 +37,16 @@ flowchart TD
   E --> H[排序 去重 结果显示]
 ```
 
-`updateStats` 和分析初始化使用 `applySchemeTransmutationSelections` 获取有效装备。该函数返回装备与 invalid 清单，检查位置、目标及当前资格。扩展层 `installTransmutationVariantFilter` 包装主脚本候选函数，加入武器词库修正和用户排除目标；因此只读主脚本不足以判断完整过滤规则。
+`updateStats` 和分析初始化使用 `applySchemeTransmutationSelections` 获取有效装备。该函数返回装备与 invalid 清单，检查装备是否存在、转律位置及目标。扩展层 `installTransmutationVariantFilter` 包装主脚本候选函数，加入武器词库修正和用户排除目标；因此只读主脚本不足以判断完整过滤规则。
 
 ## 数据契约与存储
 
 | 数据 | 当前表示 |
 | --- | --- |
-| 装备 | id、slotId、weaponTypeId、name、level、isChengyin、isPurple、isTransmutable、availableClasses、flowType、mainStat、subStats、dingyinStat；词条含 type、value，部分有 isPercent |
+| 装备 | id、slotId、weaponTypeId、name、level、isChengyin、isPurple、availableClasses、flowType、mainStat、subStats、dingyinStat；词条含 type、value，部分有 isPercent |
 | 搜索变体 | 合成 id 含 `_chengyin` 或 `_trans_`；getOriginalEquipId 归并实体，转律元数据含 sourceEquipId、subStatIndex、fromStat、toStat、planned |
 | 方案 | 八槽位装备 ID 或空位，加 name、bowType、setType、flowVersion、xinfa、earlySeasonBonus、PVPMode、loanDingyin、loanDingyinValue、classInputOverrides、armory、advancedSettings、transmutationSelections |
-| 转律档案 | 角色级映射；active 状态含 subStatIndex、excludedTargets、modelVersion（当前 3），没有槽位记录且具资格表示位置未定 |
+| 转律档案 | 角色级映射；active 状态含 subStatIndex、excludedTargets、modelVersion（当前 3），没有槽位记录表示位置未定。旧存档的 isTransmutable 字段已忽略 |
 | 方案转律覆盖 | sourceEquipId 为键，保存 subStatIndex、targetStat、planned；不持久化原词条身份 |
 | 完整备份 | kind=`yysls-tiaolv-full-backup`、schemaVersion=3、accounts、lastSelectedAccount；每个角色含 equipData、recycleBinData、simulatorData、zhuanlvData、manualGradData |
 

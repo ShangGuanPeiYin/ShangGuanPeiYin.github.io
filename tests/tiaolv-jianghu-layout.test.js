@@ -16,7 +16,8 @@ const page = fs.readFileSync(path.join(root, "index.html"), "utf8")
             localStorage.setItem("last_selected_account", "测试");
             const stat = { type: "精准率", value: 10.1, isPercent: true };
             const items = Array.from({length:128}, (_, i) => ({
-                id: i+1, name: "测试环"+i, slotId: "3", slotName: "环", level: 115,
+                id: i+1, name: "测试环"+i, slotId: "3", slotName: "环", level: i ? 115 : 96,
+                ...(i ? {} : { isTransmutable: false }),
                 mainStat: {type:"最大外功攻击",value:120},
                 subStats: [stat,stat,stat,stat], availableClasses: [], flowType: "不限制"
             }));
@@ -69,6 +70,15 @@ const page = fs.readFileSync(path.join(root, "index.html"), "utf8")
             result.about = el("#author-info-modal .modal-body").innerText;
             el("#author-info-modal button").click();
             result.closed = !el("#author-info-modal");
+            handleEditEquip(1);
+            await new Promise(resolve => setTimeout(resolve, 40));
+            const radio = el('.zhuanlv-slot-radio[data-index="0"]');
+            result.allLevels = !el("#is-transmutable") && el("#level-select").value === "96"
+                && !!radio?.offsetWidth && !radio.disabled;
+            radio?.click();
+            result.targets = !!el("#zhuanlv-target-list")?.offsetWidth;
+            UIManager.closeModal();
+            result.cancelled = !TiaolvLocalCustomizations.getZhuanlvForEquip(1);
             parent.document.body.dataset.layoutProbe = JSON.stringify(result);
         });
     </script></body>`);
@@ -111,6 +121,9 @@ for (const [width, height, visible] of [[1536, 1024, 12], [1280, 720, 8], [390, 
         assert.equal(result.keptScroll, true);
         assert.match(result.about, /装备.*毕业率.*转律/);
         assert.equal(result.closed, true);
+        assert.equal(result.allLevels, true);
+        assert.equal(result.targets, true);
+        assert.equal(result.cancelled, true);
         if (width > 900) {
             assert.ok(result.stats > 0);
             assert.ok(result.button > 0 && result.button <= height);

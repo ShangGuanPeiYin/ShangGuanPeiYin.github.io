@@ -78,7 +78,7 @@
             if (!kinds.has(row.kind) || !levels.includes(row.level) || !["金装","紫装"].includes(row.quality))
                 return "请补齐部位、等级和品质";
             const [slot,weapon] = row.kind.split("/");
-            if (row.transfer && (row.level<110 || !row.stats[row.transfer]?.type)) return "请核对转律位置和等级";
+            if (row.transfer && !row.stats[row.transfer]?.type) return "请核对转律位置";
             let gap = false;
             for (const [i,stat] of row.stats.entries()) {
                 const {type,value} = stat;
@@ -102,7 +102,7 @@
             const dingyinStat = rest.pop(), subStats = rest.filter(Boolean);
             return {id,slotId,slotName:schema.SLOTS.find(x=>x.id===slotId).name,weaponTypeId:weaponTypeId||null,
                 name:autoName([mainStat,...subStats].map(x=>x.type)) || kinds.get(row.kind),level:row.level,
-                isPurple:row.quality==="紫装",isChengyin:row.chengyin,isTransmutable:!!row.transfer,
+                isPurple:row.quality==="紫装",isChengyin:row.chengyin,
                 mainStat,subStats,dingyinStat,availableClasses:[]};
         }
         function key(item) {

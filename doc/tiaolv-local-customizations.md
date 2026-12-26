@@ -14,7 +14,7 @@
 
 | 本地能力 | 关键位置／依赖 | 更新保护要求 |
 | --- | --- | --- |
-| 等级、承音、金紫及流派记录 | app 的 handleSaveEquip；local 的 level-select 与迁移 | 保留等级与资格关联、120级与历史等级选项、真实与需承音区分，不能依旧文档恢复仅110级限制 |
+| 等级、承音、金紫及流派记录 | app 的 handleSaveEquip；local 的 level-select 与迁移 | 保留120级与历史等级选项、真实与需承音区分；等级不限制转律 |
 | OCR 与自动命名 | Tesseract、saveOcrResultsToAccount、buildAutoNameFromStats | 保留手动名称及批量入口，定音不参与普通词条命名 |
 | 背包扫描试用版 | tools/tiaolv-scan、backpack-scan.js、backpack-scan.css、backpack-scanner.zip | 与八件 OCR 独立。保持局部图片仅供复核、查重、按角色追加及转律位置写入；不覆盖穿搭。源码变更后执行 `python3 tools/tiaolv-scan/package.py` 重新打包，使用 `--check` 检查一致性 |
 | 完整备份与旧格式兼容 | local 的 validateFullBackup、restoreFullBackup、schemaVersion=3 | 保留装备ID、角色/方案/转律/手动数据/回收站和校验回滚；当前保留备份外角色，不能声称已整体替换 |
@@ -22,7 +22,7 @@
 | 回收站 | equip-recycle-bin、YYSLSEquipRecycleBin | 15天保留，恢复只回库；清理、导出恢复及角色隔离一起检查 |
 | 数量试算与面板试算 | local 的 allocateManualStatCounts、runManualStatMinCostFlow | 保留8主32副合法分配、动态上限、预设、修正项、输入模式结果隔离和最终面板渲染 |
 | 词条数量汇总与溢出显示 | renderBuildStatsSummary、renderHomeStatCountSummary、decoratePanelRateOverflow | 主页读取转律覆盖后装备；不含定音；统计数量与数值计算分工明确 |
-| 转律资格与位置 | isTransmutableEquip、normalizeZhuanlvStatus、commitZhuanlvFromModal | 110级及以上显式资格，承音可用；保存装备时提交状态，取消编辑不能提前写档 |
+| 转律位置 | normalizeZhuanlvStatus、commitZhuanlvFromModal | 全部装备默认参与，忽略旧 isTransmutable 标记。未指定位置为待转律，指定有效副词条为已转律；保存装备时提交状态，取消编辑不能提前写档 |
 | 转律词库及目标过滤 | getTransmutationVariants、installTransmutationVariantFilter | 保留武器专属过滤/补齐、用户excludedTargets、原词条候选和副词条互斥 |
 | 转律编辑实时刷新 | buildZhuanlvTargetView、readSubStatsByRow、resolveZhuanlvExcludedTargets | 使用当前表单；保留各槽位草稿排除目标；保存仍是单个选定位置 |
 | 最佳配装三模式 | bestBuildTransmutationMode、getTransmutationStateDigest | 模式与排除设置进入候选/缓存语义；同实体互斥用getOriginalEquipId |
@@ -36,7 +36,7 @@
 ## 必须一起维护的链路
 
 1. 页面 script 标签 → bootstrap/adapter → local扩展/算法注册 → app → Supabase/云备份/导出；不能因资源同步打断顺序。
-2. 转律表单 → 装备资格与位置档案 → 候选过滤 → 物理装备互斥 → 方案覆盖 → 面板分析 → 备份恢复。
+2. 转律表单 → 装备转律位置档案 → 候选过滤 → 物理装备互斥 → 方案覆盖 → 面板分析 → 备份恢复。
 3. 装备变化与转律模式变化 → 搜索缓存摘要与失效 → 显示结果；不要复用不匹配的缓存。
 4. local 的备份公共API → cloud 的恢复前保护 → 恢复完成通知；保留当前接口，不借文档更新改变恢复语义。
 

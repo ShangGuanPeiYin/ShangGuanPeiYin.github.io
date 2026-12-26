@@ -3,23 +3,11 @@
 
     const api = window.TiaolvLocalCustomizations = window.TiaolvLocalCustomizations || {};
     const REMOVED_TRANSMUTATION_CD_MARKER = "tiaolv_transmutation_cd_removed_v1";
-    const TRANSMUTATION_LEVEL_MIGRATION_MARKER = "tiaolv_transmutation_level_110_v1";
     const TRANSMUTATION_TWO_STATE_MIGRATION_MARKER = "tiaolv_transmutation_two_state_v2";
-    const TRANSMUTATION_EXPLICIT_ELIGIBILITY_MARKER = "tiaolv_transmutation_explicit_eligibility_v3";
     const TRANSMUTATION_STATUS_MODEL_VERSION = 3;
 
-    // 转律资格只看等级下限：110 级及以上（含 115 级与承音装备）都可转律。
-    // 所有资格/状态/备份判断都必须复用这一个入口，避免与主脚本的 >=110 判定分叉。
-    function isTransmutationLevel(level) {
-        return Number(level) >= 110;
-    }
-
-    function isTransmutableEquip(equip) {
-        return !!equip && isTransmutationLevel(equip.level) && true === equip.isTransmutable;
-    }
-
     function normalizeZhuanlvStatus(status, equip) {
-        if (!isTransmutableEquip(equip) || !status || "active" !== status.state) return null;
+        if (!equip || !status || "active" !== status.state) return null;
         var modelVersion = Number(status.modelVersion);
         if (modelVersion !== 2 && modelVersion !== TRANSMUTATION_STATUS_MODEL_VERSION) return null;
         var subStatIndex = Number(status.subStatIndex);
@@ -47,68 +35,6 @@
     function migrateTransmutationStatusesToTwoState() {
         try {
             if ("1" === localStorage.getItem(TRANSMUTATION_TWO_STATE_MIGRATION_MARKER)) return;
-            if ("1" === localStorage.getItem(TRANSMUTATION_EXPLICIT_ELIGIBILITY_MARKER)) {
-                localStorage.setItem(TRANSMUTATION_TWO_STATE_MIGRATION_MARKER, "1");
-                return;
-            }
-            var statusKeys = [];
-            for (var index = 0; index < localStorage.length; index++) {
-                var key = localStorage.key(index);
-                if (key && 0 === key.indexOf("zhuanlv_status_")) statusKeys.push(key);
-            }
-            statusKeys.forEach(function(statusKey) { localStorage.setItem(statusKey, "{}"); });
-            localStorage.setItem(TRANSMUTATION_TWO_STATE_MIGRATION_MARKER, "1");
-        } catch (error) {
-            console.warn("迁移两状态转律数据失败：", error);
-        }
-    }
-
-    function migrateTransmutationToExplicitEligibility() {
-        try {
-            if ("1" === localStorage.getItem(TRANSMUTATION_EXPLICIT_ELIGIBILITY_MARKER)) return;
-            var equipKeys = [];
-            for (var index = 0; index < localStorage.length; index++) {
-                var key = localStorage.key(index);
-                if (key && 0 === key.indexOf("game_equip_data_")) equipKeys.push(key);
-            }
-            equipKeys.forEach(function(equipKey) {
-                var accountName = equipKey.slice("game_equip_data_".length);
-                var statusKey = "zhuanlv_status_" + accountName;
-                var statusMap = parseStoredObject(statusKey);
-                var cleanStatusMap = {};
-                var equips = parseStoredArray(equipKey).map(function(equip) {
-                    var rawStatus = statusMap[String(equip.id)];
-                    var subStatIndex = rawStatus ? Number(rawStatus.subStatIndex) : -1;
-                    var validActive = isTransmutationLevel(equip.level)
-                        && rawStatus && "active" === rawStatus.state
-                        && (2 === Number(rawStatus.modelVersion) || TRANSMUTATION_STATUS_MODEL_VERSION === Number(rawStatus.modelVersion))
-                        && Number.isInteger(subStatIndex) && subStatIndex >= 0
-                        && Array.isArray(equip.subStats) && equip.subStats[subStatIndex]
-                        && !!equip.subStats[subStatIndex].type;
-                    equip.isTransmutable = isTransmutationLevel(equip.level)
-                        && (true === equip.isTransmutable || validActive);
-                    if (validActive) {
-                        cleanStatusMap[String(equip.id)] = {
-                            state: "active",
-                            subStatIndex: subStatIndex,
-                            excludedTargets: [],
-                            modelVersion: TRANSMUTATION_STATUS_MODEL_VERSION
-                        };
-                    }
-                    return equip;
-                });
-                localStorage.setItem(equipKey, JSON.stringify(equips));
-                localStorage.setItem(statusKey, JSON.stringify(cleanStatusMap));
-            });
-            localStorage.setItem(TRANSMUTATION_EXPLICIT_ELIGIBILITY_MARKER, "1");
-        } catch (error) {
-            console.warn("迁移显式可转律资格失败：", error);
-        }
-    }
-
-    function migrateTransmutationStatusesToLevel110() {
-        try {
-            if ("1" === localStorage.getItem(TRANSMUTATION_LEVEL_MIGRATION_MARKER)) return;
             var statusKeys = [];
             for (var index = 0; index < localStorage.length; index++) {
                 var key = localStorage.key(index);
@@ -120,9 +46,9 @@
                 var cleanMap = filterZhuanlvMapForEquips(parseStoredObject(statusKey), equips);
                 localStorage.setItem(statusKey, JSON.stringify(cleanMap));
             });
-            localStorage.setItem(TRANSMUTATION_LEVEL_MIGRATION_MARKER, "1");
+            localStorage.setItem(TRANSMUTATION_TWO_STATE_MIGRATION_MARKER, "1");
         } catch (error) {
-            console.warn("迁移110级转律状态失败：", error);
+            console.warn("迁移转律状态失败：", error);
         }
     }
 
@@ -193,7 +119,6 @@
                 name: equip.name,
                 isChengyin: equip.isChengyin || false,
                 isPurple: equip.isPurple || false,
-                isTransmutable: isTransmutationLevel(equip.level) && true === equip.isTransmutable,
                 level: equip.level || 105,
                 availableClasses: "function" == typeof normalizeAvailableClassesForEquip ? normalizeAvailableClassesForEquip(equip) : equip.availableClasses || [],
                 mainStat: {
@@ -301,7 +226,6 @@
             name: equip.name,
             isChengyin: !!equip.isChengyin,
             isPurple: !!equip.isPurple,
-            isTransmutable: isTransmutationLevel(equip.level) && true === equip.isTransmutable,
             level: Number(equip.level) || 105,
             availableClasses: Array.isArray(equip.availableClasses) ? equip.availableClasses.map(String) : [],
             mainStat: sanitizeStat(equip.mainStat),
@@ -528,15 +452,6 @@
             if (!Array.isArray(account.equipData)) throw new Error("角色“" + name + "”的装备数据无效");
             var equipData = account.equipData.map(function(equip) { return sanitizeEquip(equip, true); });
             var rawZhuanlvData = isPlainObject(account.zhuanlvData) ? account.zhuanlvData : {};
-            equipData.forEach(function(equip, index) {
-                var sourceEquip = account.equipData[index];
-                var rawStatus = rawZhuanlvData[String(equip.id)];
-                if (!Object.prototype.hasOwnProperty.call(sourceEquip, "isTransmutable")
-                    && isTransmutationLevel(equip.level) && rawStatus && "active" === rawStatus.state
-                    && (2 === Number(rawStatus.modelVersion) || TRANSMUTATION_STATUS_MODEL_VERSION === Number(rawStatus.modelVersion))) {
-                    equip.isTransmutable = true;
-                }
-            });
             var validEquipIds = new Set();
             equipData.forEach(function(equip) {
                 var id = String(equip.id);
@@ -679,14 +594,6 @@
                     alert("这是旧版装备备份，请先新建或选择角色，再从导入菜单恢复。");
                     return;
                 }
-                (payload.equipData || []).forEach(function(item) {
-                    if (!Object.prototype.hasOwnProperty.call(item, "isTransmutable")
-                        && isTransmutationLevel(item.level) && item.zhuanlv && "active" === item.zhuanlv.state
-                        && (2 === Number(item.zhuanlv.modelVersion) || TRANSMUTATION_STATUS_MODEL_VERSION === Number(item.zhuanlv.modelVersion))) {
-                        item.isTransmutable = true;
-                    }
-                    item.isTransmutable = isTransmutationLevel(item.level) && true === item.isTransmutable;
-                });
                 if ("function" != typeof encryptData || "function" != typeof showImportWarning) {
                     alert("页面尚未初始化完成，请稍后再试");
                     return;
@@ -2143,10 +2050,6 @@
     }
 
     function syncZhuanlvSubStatRadios() {
-        var transmutableCheck = document.getElementById("is-transmutable");
-        var levelSel = document.getElementById("level-select");
-        var allowLevel = levelSel ? parseInt(levelSel.value) >= 110 : false;
-        var enabled = allowLevel && !!(transmutableCheck && transmutableCheck.checked);
         var rows = document.querySelectorAll("#sub-stats-container .stat-row");
         var selectedIndex = -1;
         rows.forEach(function(row, index) {
@@ -2154,10 +2057,9 @@
             if (!radio) return;
             var sel = row.querySelector(".sub-stat-select");
             var hasValue = !!(sel && sel.value && "生存类词条" !== sel.value && "生存向" !== sel.value);
-            var showRadio = enabled && hasValue;
-            radio.style.display = showRadio ? "" : "none";
+            radio.style.display = hasValue ? "" : "none";
             radio.disabled = !hasValue;
-            row.classList.toggle("has-zhuanlv-radio", showRadio);
+            row.classList.toggle("has-zhuanlv-radio", hasValue);
             if (!hasValue && radio.checked) radio.checked = false;
             if (radio.checked) selectedIndex = index;
         });
@@ -2287,9 +2189,7 @@
         var slotSelect = document.getElementById("slot-select");
         var formEquip = {
             slotId: slotSelect ? slotSelect.value : "",
-            subStats: readSubStatsByRow(),
-            level: 110,
-            isTransmutable: true
+            subStats: readSubStatsByRow()
         };
         if (!formEquip.subStats[subStatIndex]) {
             targetList.style.display = "none";
@@ -2358,12 +2258,11 @@
 
         var section = document.createElement("div");
         section.id = "zhuanlv-section";
-        section.style.cssText = "display:none;";
 
         section.innerHTML = [
             '<h3 class="zhuanlv-section-title">转律词条</h3>',
             '<div id="zhuanlv-active-fields">',
-            '  <p class="zhuanlv-section-hint">点击副词条左侧方框选择需要转律的词条（仅可选择一个）</p>',
+            '  <p class="zhuanlv-section-hint">已转律的装备请勾选对应副词条左侧的方框，最多选一条。未转律请留空。</p>',
             '  <div id="zhuanlv-target-list" style="display:none;">',
             '    <label class="zhuanlv-target-heading">可转目标词条（取消勾选即排除该词条）</label>',
             '    <div id="zhuanlv-target-checkboxes"></div>',
@@ -2399,14 +2298,17 @@
 
     // 读取表单中的转律状态数据
     function readZhuanlvFromForm() {
-        var transmutableCheck = document.getElementById("is-transmutable");
-        if (!transmutableCheck || !transmutableCheck.checked) return null;
-
         var selectedRadio = document.querySelector(".zhuanlv-slot-radio:checked");
         if (!selectedRadio) return null;
 
         var subStatIndex = Number(selectedRadio.getAttribute("data-index"));
         if (!Number.isInteger(subStatIndex) || !getSubStatLabelAt(subStatIndex)) return null;
+
+        // 保存装备时会跳过空行，转律位置使用同一份紧凑的副词条顺序。
+        var savedIndex = 0;
+        for (var row = 0; row < subStatIndex; row++) {
+            if (getSubStatLabelAt(row)) savedIndex++;
+        }
 
         // 收集排除的目标词条（跳过灰色禁用项）
         var excludedTargets = [];
@@ -2416,7 +2318,7 @@
 
         return {
             state: "active",
-            subStatIndex: subStatIndex,
+            subStatIndex: savedIndex,
             excludedTargets: excludedTargets,
             modelVersion: TRANSMUTATION_STATUS_MODEL_VERSION
         };
@@ -2436,77 +2338,27 @@
 
     // 从存储数据回填表单
     function populateZhuanlvSection(equipId) {
-        var transmutableCheck = document.getElementById("is-transmutable");
-        if (!transmutableCheck) return;
-
         var equip = null;
         if (equipId && "function" === typeof getDB) {
             equip = getDB().find(function(item) { return String(item.id) === String(equipId); }) || null;
         }
         var rawStatus = equipId ? getZhuanlvForEquip(equipId) : null;
         var status = normalizeZhuanlvStatus(rawStatus, equip);
-        if (rawStatus && !status) setZhuanlvForEquip(equipId, null);
-        transmutableCheck.checked = !!(equip && isTransmutableEquip(equip));
+        _zhuanlvExcludedBySlot = {};
+        _zhuanlvRenderedSlotIndex = null;
+        injectZhuanlvSubStatRadios();
+        syncZhuanlvSubStatRadios();
+        clearAllZhuanlvRadios();
 
-        // 只有已勾选可转律时才注入 radio 并回填状态
-        if (transmutableCheck.checked) {
-            _zhuanlvExcludedBySlot = {};
-            _zhuanlvRenderedSlotIndex = null;
-            injectZhuanlvSubStatRadios();
-            syncZhuanlvSubStatRadios();
-            clearAllZhuanlvRadios();
-
-            // 回填选中的 radio，并把该槽位的排除项写入会话草稿
-            if (status && status.state === "active") {
-                var targetRadio = document.querySelector('.zhuanlv-slot-radio[data-index="' + status.subStatIndex + '"]');
-                if (targetRadio && !targetRadio.disabled) {
-                    targetRadio.checked = true;
-                    _zhuanlvExcludedBySlot[status.subStatIndex] = status.excludedTargets || [];
-                }
+        // 回填选中的 radio，并把该槽位的排除项写入会话草稿
+        if (status && status.state === "active") {
+            var targetRadio = document.querySelector('.zhuanlv-slot-radio[data-index="' + status.subStatIndex + '"]');
+            if (targetRadio && !targetRadio.disabled) {
+                targetRadio.checked = true;
+                _zhuanlvExcludedBySlot[status.subStatIndex] = status.excludedTargets || [];
             }
-
-            // 延迟刷新 target 列表（等 DOM 稳定）
-            setTimeout(function() {
-                updateZhuanlvTargetList();
-            }, 60);
         }
-    }
-
-    // 低于110级不显示"可转律"，并清除资格与指定槽位。
-    function syncZhuanlvSectionVisibility() {
-        var section = document.getElementById("zhuanlv-section");
-        var levelSel = document.getElementById("level-select");
-        var level = levelSel ? parseInt(levelSel.value) : 105;
-        var wrapper = document.getElementById("transmutable-checkbox-wrapper");
-        var transmutableCheck = document.getElementById("is-transmutable");
-        var allowLevel = level >= 110;
-        var enabled = allowLevel && !!(transmutableCheck && transmutableCheck.checked);
-
-        if (wrapper) wrapper.style.display = allowLevel ? "" : "none";
-        if (section) section.style.display = enabled ? "block" : "none";
-        if (!allowLevel && transmutableCheck) transmutableCheck.checked = false;
-
-        if (allowLevel) {
-            // 预注入 radio 方框（幂等）：勾选/取消勾选只做显隐与选中态切换，不再反复增删节点、触发行重排
-            injectZhuanlvSubStatRadios();
-            syncZhuanlvSubStatRadios();
-            if (!enabled) clearAllZhuanlvRadios();
-        } else {
-            // 低于110级：移除残留的 radio 方框
-            var radios = document.querySelectorAll(".zhuanlv-slot-radio");
-            radios.forEach(function(r) { r.parentNode && r.parentNode.removeChild(r); });
-            document.querySelectorAll(".stat-row.has-zhuanlv-radio").forEach(function(row) {
-                row.classList.remove("has-zhuanlv-radio");
-            });
-        }
-
-        if (!enabled) {
-            _pendingZhuanlv = null;
-            _zhuanlvExcludedBySlot = {};
-            _zhuanlvRenderedSlotIndex = null;
-            var targetList = document.getElementById("zhuanlv-target-list");
-            if (targetList) targetList.style.display = "none";
-        }
+        updateZhuanlvTargetList();
     }
 
     // ── 卡片徽标注入 ──────────────────────────────
@@ -2551,14 +2403,14 @@
         return '<span class="zhuanlv-badge" title="' + (title || text) + '">' + text + '</span>';
     }
 
-    function renderZhuanlvBadgeOnCard(cardEl, status, isEligible, equip) {
+    function renderZhuanlvBadgeOnCard(cardEl, status, equip) {
         // 移除旧的注入元素
         cardEl.querySelectorAll(".zhuanlv-badge,.zhuanlv-substat-marker,.zhuanlv-targets-hint")
             .forEach(function(el) { el.parentNode && el.parentNode.removeChild(el); });
         cardEl.querySelectorAll(".zhuanlv-substat-highlight")
             .forEach(function(el) { el.classList.remove("zhuanlv-substat-highlight"); });
 
-        if (!isEligible) return;
+        if (!equip) return;
 
         // 转律状态与流派、承音共用卡片底部的标签区，兼容旧版卡头。
         var flexRow = cardEl.querySelector(".class-pills-row") || cardEl.querySelector(".card-header .card-title div[style]");
@@ -2663,9 +2515,7 @@
             var id = card.getAttribute("data-equip-id");
             if (!id) return;
             var equip = equipById.get(String(id));
-            var eligible = isTransmutableEquip(equip);
-            var status = eligible ? cleanMap[String(id)] || null : null;
-            renderZhuanlvBadgeOnCard(card, status, eligible, equip);
+            renderZhuanlvBadgeOnCard(card, cleanMap[String(id)], equip);
         });
     }
 
@@ -2701,7 +2551,6 @@
                             var id = editId ? parseInt(editId.value) : 0;
                             _currentEditEquipId = id || null;
                             setTimeout(function() {
-                                syncZhuanlvSectionVisibility();
                                 populateZhuanlvSection(_currentEditEquipId);
                             }, 0);
                         } else {
@@ -2714,14 +2563,6 @@
                 });
             }).observe(modal, { attributes: true });
         }
-
-        // 监听等级和显式"可转律"资格变化。
-        document.addEventListener("change", function(e) {
-            if (e.target && (e.target.id === "level-select" || e.target.id === "is-transmutable")) {
-                syncZhuanlvSectionVisibility();
-                autoSaveZhuanlv();
-            }
-        });
 
         // 监听 equipment-grid 子节点变化，刷新徽标
         var grid = document.getElementById("equipment-grid");
@@ -2816,16 +2657,6 @@
                 });
                 return;
             }
-            if (!isTransmutableEquip(equip)) {
-                container.innerHTML = '<p style="color:#ff9800;text-align:center;margin-top:30px;">该装备不可转律，请选择已勾选"可转律"的110级及以上装备</p>'
-                    + '<div style="text-align:center;margin-top:16px;"><button class="primary-btn" id="transmute-pick-btn">选择可转律装备</button></div>'
-                    + '<div id="transmute-result-area" style="margin-top:14px;"></div>';
-                document.getElementById("transmute-pick-btn").addEventListener("click", function() {
-                    GradModal.handlePickTransmutationEquip(slotKey, null);
-                });
-                return;
-            }
-
             var status = getAdviceStatus(equip);
             var activeIndex = status ? status.subStatIndex : null;
             var isActive = null !== activeIndex;
@@ -2865,10 +2696,6 @@
             var equip = this.state.transmutationTarget || this.state.currentEquips[slotKey];
             if (!equip || !Array.isArray(equip.subStats) || !equip.subStats.length) {
                 resultElement.innerHTML = '<p class="error-text">该装备没有可分析的副词条</p>';
-                return;
-            }
-            if (!isTransmutableEquip(equip)) {
-                resultElement.innerHTML = '<p class="error-text">只有已勾选"可转律"的110级及以上装备可以计算转律建议</p>';
                 return;
             }
             var className = UIManager.dom.classSelect.value;
@@ -3071,7 +2898,6 @@
     api.collectEquipStatSummary = collectEquipStatSummary;
     api.renderHomeStatCountSummary = renderHomeStatCountSummary;
     api.allocateManualStatCounts = allocateManualStatCounts;
-    api.isTransmutableEquip = isTransmutableEquip;
     api.loadZhuanlvMap = loadZhuanlvMap;
     api.getZhuanlvForEquip = getZhuanlvForEquip;
     api.refreshAllZhuanlvBadges = refreshAllZhuanlvBadges;
@@ -3080,8 +2906,6 @@
     api.installTransmutationVariantFilter = installTransmutationVariantFilter;
 
     purgeRemovedTransmutationCooldownData();
-    migrateTransmutationToExplicitEligibility();
-    migrateTransmutationStatusesToLevel110();
     migrateTransmutationStatusesToTwoState();
     ensureLevelSelect();
     ensureJsonControls();
