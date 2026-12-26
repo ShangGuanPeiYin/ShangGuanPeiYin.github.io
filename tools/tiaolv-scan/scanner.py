@@ -136,6 +136,8 @@ class App:
             cols,rows,pages,delay = int(cols),int(rows),int(pages),float(delay)
             if not (2<=cols<=20 and 2<=rows<=20 and 1<=pages<=200 and .25<=delay<=5):
                 raise ValueError("完整行列数 2–20，屏数 1–200，等待时间 0.25–5 秒")
+            if action=="test":
+                self.tested = False
             if action!="setup":
                 if not self.layout or args[:7]!=self.calibrated:
                     raise ValueError("请先按当前设置取图校准")

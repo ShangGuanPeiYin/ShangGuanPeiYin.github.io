@@ -21,7 +21,7 @@ def has_card(image, left=False):
     x = 173 if left else 477
     paper = gray(region(image,(x,205,x+273,377)))
     heading = gray(region(image,(x,26,x+124,98)))
-    return paper.mean()>184 and heading.mean()<118 and heading.std()>12
+    return bool(paper.mean()>184 and heading.mean()<118 and heading.std()>12)
 
 
 def preset(image):
@@ -50,6 +50,10 @@ def preset(image):
 class MobileLayout(Layout):
     # A partial bottom row cannot show all four edges of the selection.
     bottom_margin = .035
+
+    def check_page(self, frame):
+        if not has_card(frame) or not has_card(frame, True):
+            raise InterruptedError("培养页双栏详情已消失，停止触控")
 
     def selected(self, frame, point):
         # Tapping an already selected cell can close the comparison.
@@ -90,7 +94,7 @@ def read_card(image, recognize):
     title = [dict(text=kind,confidence=float(k_score))]
     grade = re.sub(r'(\d{2,3})价',r'\1阶',grade)
     if gray(region(image,boxes[1])).mean()>195 and re.search(r'\d{2,3}阶',grade):
-        title.append(dict(text=grade.replace('承音','已承音'),confidence=float(g_score)))
+        title.append(dict(text=re.sub(r'(?<![已未可需])承音', '已承音', grade),confidence=float(g_score)))
     # A coloured lower edge is a hint only. Never preselect an inferred quality.
     r,g,b = np.asarray(region(image,(712,151,758,160))).mean((0,1))
     if r>b+25 and g>b+14:

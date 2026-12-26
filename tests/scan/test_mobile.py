@@ -7,7 +7,9 @@ import numpy as np
 from PIL import Image
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'tools/tiaolv-scan'))
-from mobile import preset, read_card, project
+from unittest.mock import Mock
+from inventory import scan
+from mobile import has_card, preset, read_card, project
 from replay import stable_cards
 
 
@@ -41,6 +43,28 @@ class MobileTest(unittest.TestCase):
             layout.read_detail(image,None,(942,354))
         self.assertIsNone(preset(screen(offset=-19,selected=None)))
         self.assertIsNone(preset(Image.new('RGB',(1280,592))))
+
+    def test_probe_and_interrupted_comparison(self):
+        ref = screen(selected=None)
+        self.assertIs(type(has_card(ref)), bool)
+        for x in (173,477):
+            changed = ref.copy()
+            changed.paste("black",(x,205,x+273,377))
+            device = Mock()
+            device.capture.return_value = changed
+            with self.assertRaisesRegex(InterruptedError, "双栏"):
+                scan(device,preset(ref),ref,None,None)
+            device.click.assert_not_called()
+            device.scroll.assert_not_called()
+
+    def test_chengyin_status(self):
+        for status in ("已承音","未承音","可承音","需承音","承音"):
+            words = ["伞","120阶"+status,"套装"] + [""]*11
+            ocr = Mock()
+            ocr.text_rec.return_value = ([(word,.99) for word in words],0)
+            item = read_card(screen(),ocr)
+            expected = "已承音" if status=="承音" else status
+            self.assertEqual(item["title"][1]["text"],"120阶"+expected)
 
     def test_same_stats_different_score(self):
         frames = [screen(80),screen(80),screen(80),screen(120),screen(120),screen(120)]

@@ -74,6 +74,9 @@ class Layout:
         if gray(frame.crop(self.anchor)).std() < 10:
             raise ValueError("请用固定文字或图标作为定位标记，不要框选纯色区域")
 
+    def check_page(self, frame):
+        """Additional guards for recognized layouts."""
+
     def selected(self, frame, point):
         return False
 
@@ -117,6 +120,7 @@ def scan(device, layout, reference, recognize, emit, pages=40, delay=.55):
         image = device.capture()
         if image.size != reference.size or difference(marker,image.crop(layout.anchor)) > 17:
             raise InterruptedError("背包定位标记改变，已停止操作")
+        layout.check_page(image)
         return image
 
     x0,y0 = layout.first

@@ -317,6 +317,8 @@
     ui("scan-safe").onclick=selectSafe;
     ui("scan-cancel").onclick=()=>dialog.close();
     dialog.onclose=()=>{
+        // A queued close event may arrive after the next file has reopened the dialog.
+        if (dialog.open) return;
         rows=[]; existing=null;baseline=null;
         ui("scan-detail").replaceChildren();
         ui("scan-list").replaceChildren();
