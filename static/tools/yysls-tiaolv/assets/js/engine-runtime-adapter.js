@@ -1,21 +1,33 @@
-(function () {
+// 应用端契约。搜索、转律、试算和主页均走同一组同步接口。
+(() => {
     "use strict";
-    const runtime = window.YYSLSExcelRuntime;
-    if (!runtime) throw new Error("Q7 原版计算引擎未初始化");
-    runtime.engineId = "q7";
-    runtime.panelReady = runtime.ready;
-    runtime.ensureExcel = async function () {
-        await runtime.ready;
-        if (!runtime.available) throw new Error("Q7 原版计算引擎加载失败");
+    function createService({id, config, panel, damage, workbookRoot}) {
+        const runtime = {
+            engineId:id, workbookRoot, available:true, config, metadata:config.metadata,
+            ready:Promise.resolve(), isExcelReady:() => true,
+            async ensureExcel() { return runtime; },
+            loadedExcelFlows:() => Object.keys(config.metadata.classRotationStats),
+            clearCache() { damage.clearCache(); },
+            calculatePanel(options) {
+                return panel.calculate(options,config.context(options)).panel;
+            },
+            calculateFromPanel(values,options) {
+                const ctx = config.context(options);
+                return damage.calculate(panel.fromDisplay(values,ctx),ctx);
+            },
+            calculate(options) {
+                const ctx = config.context(options);
+                return damage.calculate(panel.calculate(options,ctx),ctx);
+            },
+            exportClassInputData(options) {
+                const ctx = config.context(options);
+                return damage.workbook(panel.calculate(options,ctx),ctx);
+            }
+        };
         return runtime;
-    };
-    runtime.isExcelReady = function () { return !!runtime.available; };
-    runtime.loadedExcelFlows = function () {
-        return runtime.available ? Object.keys(window.YYSLS_CALC_METADATA.flowIds || {}) : [];
-    };
-    window.YYSLSCalculatorEngines = Object.freeze({
-        active: "q7",
-        manifest: window.YYSLS_ENGINE_MANIFEST,
-        runtime
+    }
+    window.YYSLSCalculation = createService({
+        id:window.YYSLS_ACTIVE_ENGINE, config:window.DaeConfig,
+        panel:window.DaePanel, damage:window.DaeDamage, workbookRoot:"excels/dae/"
     });
-}());
+})();

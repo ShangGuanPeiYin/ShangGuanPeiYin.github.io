@@ -431,6 +431,20 @@ body:has(#welcome-message:not(.hidden)) .account-select-group:not(:has(option:nt
 .settings-selects { display: flex; gap: 12px; }
 .settings-selects > div { min-width: 0; flex: 1; }
 .settings-selects > div:first-child { flex: 1.4; }
+#class-extra-inputs { margin-top: 10px; gap: 8px; }
+#class-extra-inputs > div { flex: 1; }
+#class-extra-inputs select {
+    display: block;
+    width: 100%;
+    min-height: 34px;
+    margin-top: 3px;
+    padding: 0 4px;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    font-size: 13px;
+}
 .settings-selects label { color: var(--muted); font-size: 13px; }
 .settings-selects .tiaolv-select { display: block; border: 1px solid var(--line); border-radius: 5px; }
 .settings-selects .tiaolv-select-list { min-width: 100%; }

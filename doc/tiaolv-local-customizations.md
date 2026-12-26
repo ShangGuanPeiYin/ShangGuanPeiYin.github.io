@@ -6,7 +6,7 @@
 
 ## 上游边界
 
-Q7 是唯一引擎。上游负责数值配置、面板、伤害、毕业率、WASM、模板和评分所需数据，本地负责应用、搜索组织与扩展。赛季抗性随上游配置与运行时兜底同步，不再保留本地数值覆盖（2026-11-24用户确认）。使用 [Q7 更新技能](../skills/tiaolv-q7-engine-update/SKILL.md)，不得用上游前端覆盖本站应用。
+大鹅家是当前唯一计算来源。装备存档结构在 `assets/js/equipment-schema.js`，计算契约在 `assets/js/engine-runtime-adapter.js`，配置、面板和伤害实现在 `assets/engines/dae/`。只传入方案覆盖后的有效装备、流派及配置。引擎无权写入装备库，既有承音装备按存档值读取，模拟满值需要显式选择。数值更新与对照方法见[计算流程](装备面板与毕业率计算流程.md)。保留 Q7 资源供历史复核，网页不加载 Q7 脚本、WASM、预计算词条或工作簿。不得用参考站前端覆盖本站。
 
 ## 当前功能与保护位置
 
@@ -14,7 +14,7 @@ Q7 是唯一引擎。上游负责数值配置、面板、伤害、毕业率、WA
 
 | 本地能力 | 关键位置／依赖 | 更新保护要求 |
 | --- | --- | --- |
-| 等级、承音、金紫及流派记录 | app 的 handleSaveEquip；local 的 level-select 与迁移 | 保留等级与资格关联、115级选项、真实与需承音区分，不能依旧文档恢复仅110级限制 |
+| 等级、承音、金紫及流派记录 | app 的 handleSaveEquip；local 的 level-select 与迁移 | 保留等级与资格关联、120级与历史等级选项、真实与需承音区分，不能依旧文档恢复仅110级限制 |
 | OCR 与自动命名 | Tesseract、saveOcrResultsToAccount、buildAutoNameFromStats | 保留手动名称及批量入口，定音不参与普通词条命名 |
 | 完整备份与旧格式兼容 | local 的 validateFullBackup、restoreFullBackup、schemaVersion=3 | 保留装备ID、角色/方案/转律/手动数据/回收站和校验回滚；当前保留备份外角色，不能声称已整体替换 |
 | 云备份 | cloud-backup、Supabase 2.57.4、local 公共接口 | 保留登录、60000ms延迟、SHA256去重、latest/snapshots、条件更新、账号归属、remote_changed、before_restore保护 |
@@ -28,7 +28,7 @@ Q7 是唯一引擎。上游负责数值配置、面板、伤害、毕业率、WA
 | 最佳配装算法 | best-build-algorithms、legacy-exhaustive、遗传搜索 | 算法注册与主脚本加载依赖保留；承音阈值、弓多选、限制、取消、进度ETA与Top20不丢失 |
 | 方案转律覆盖 | transmutationSelections、effectiveEquippedItems、applySchemeTransmutationSelections | 覆盖层计算不改写库；备份白名单与主页/分析入口同步维护 |
 | 流向与流派标签 | resolveEquipFlowType、matchesFlowTypeFilter、buildFlowTypeTagHtml、buildClassPillsHtml | 保留大小外均可语义，列表筛选不变成搜索隐含条件；颜色与全部流派区别保留 |
-| Excel回填 | excel-export、ensureExcel | 等待对应模板就绪；导出使用当前Q7资源；保留workbookPatch公式/下拉补丁和no-store模板请求 |
+| Excel回填 | excel-export、ensureExcel | 等待对应模板就绪；导出使用当前大鹅家模板与有效方案；保留workbookPatch公式/下拉补丁和no-store模板请求 |
 | 外观和选择器 | custom-selects、style.css、jianghu.css、jianghu-equipment.css、jianghu-dialogs.css、jianghu-editor.css、jianghu.js | 保留 J 版固定穿搭栏、独立滚动卡片与手机穿搭面板，保留承音文字着色、等宽数字、结果统计位置及标签样式 |
 | 页内分析与结果 | GradModal、jianghu-analysis.css、jianghu-build、jianghu-manual、jianghu-advice 的脚本和样式 | 顶栏直接切换配装、毕业率、转律与装备库，保留装备库滚动位置。分析时点击穿戴栏只能查看或选择装备，切换角色和流派后重新计算，六个分析视图与最终面板均在页内显示 |
 
@@ -45,11 +45,13 @@ Q7 是唯一引擎。上游负责数值配置、面板、伤害、毕业率、WA
 
 修改前后执行 [定制检查脚本](../skills/tiaolv-site-checks/scripts/check_tiaolv_customizations.sh)，并结合 [验证说明](verification.md) 的相关回归场景。字符串检查只能证明保护标记存在，运行正确性仍需针对性验证。未实现的判重、成本排序、模拟持久化和整体恢复列在 SRS，不能通过改清单宣称已经修复。
 
-## 2026-11-11 同步保护补充
+## 历史记录（Q7 时期）
+
+### 2026-11-11 同步保护补充
 
 Q7快照更新至2026年11月10日21:19:51。仅为兼容上游新增破竹樽第四心法，向本地excel-export移植工作簿公式/下拉补丁；保持Q7模板路径与ensureExcel保护。app.min.js、local-customizations.js及其全部本地功能保持原样。新增Excel补丁单元回归和浏览器真实工作簿验收，详见[验证说明](verification.md)。
 
 
-## 2026-11-12 同步保护补充
+### 2026-11-12 同步保护补充
 
 同步2026年11月11日19:14:56快照，新增鸣金虹（流枫）输出版本。app.min.js、local-customizations.js和excel-export.js均未修改，本地搜索、转律、备份与Excel补丁链路保留；赛季抗性仍2.45。

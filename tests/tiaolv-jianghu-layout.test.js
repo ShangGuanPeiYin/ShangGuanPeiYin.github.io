@@ -47,9 +47,8 @@ const page = fs.readFileSync(path.join(root, "index.html"), "utf8")
             result.expanded = el(".attributes-scroll").offsetHeight > 0 && grid.offsetWidth === 0;
             el("#library-nav").click();
             result.restored = grid.offsetWidth > 0 && grid.scrollTop === 0;
-            // The file-only layout probe has no HTTP endpoint for the Q7 workbook.
-            Calculator.ensureExcel = async () => {};
-            Calculator.calculateGraduationRate = () => ({ graduationRate: "50.00%" });
+            result.engine = window.YYSLSCalculation.engineId;
+            result.time = el("#xinli-hint").textContent === "更新时间：" + el("#xinli-hint").dataset.siteUpdateTime;
             grid.scrollTop = 360;
             result.views = [];
             for (const id of ["best-build", "transmutation", "manual", "stat-priority", "cultivation", "compare"]) {
@@ -98,6 +97,8 @@ for (const [width, height, visible] of [[1536, 1024, 12], [1280, 720, 8], [390, 
     test(`keeps eight slots visible when scrolling 128 equipment cards at ${width}x${height}`, () => {
         const result = probe(width, height);
         assert.equal(result.total, 128);
+        assert.equal(result.engine, "dae");
+        assert.equal(result.time, true);
         assert.ok(result.filterHeight >= (width > 900 ? 48 : 44));
         assert.ok(result.filterWidth >= 44);
         if (width > 900) assert.equal(result.filterOverflow, 0);

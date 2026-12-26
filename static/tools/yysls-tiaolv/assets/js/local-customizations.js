@@ -152,7 +152,7 @@
 
         const wrapper = document.createElement("div");
         wrapper.className = "form-group flex-08";
-        wrapper.innerHTML = '<label>装备等级</label> <select id="level-select"><option value="115" selected="selected">115级</option><option value="110">110级</option><option value="105">105级</option><option value="100">100级</option><option value="96">96级</option></select>';
+        wrapper.innerHTML = '<label>装备等级</label> <select id="level-select"><option value="120" selected="selected">120级</option><option value="115">115级</option><option value="110">110级</option><option value="105">105级</option><option value="100">100级</option><option value="96">96级</option></select>';
         insertAfter(weaponTypeGroup, wrapper);
     }
 
@@ -1007,11 +1007,7 @@
 
     function manualStatTargetValue(stat, valueMode) {
         if ("chengyin" === valueMode) {
-            var chengyinValues = window.YYSLS_CALC_METADATA && window.YYSLS_CALC_METADATA.chengyinValues || {};
-            var chengyinValue = Number(chengyinValues[stat]);
-            if (Number.isFinite(chengyinValue) && chengyinValue > 0) return chengyinValue;
-            var maxFallback = Number(CommonData.MAX_VALUES[stat]) || 0;
-            return Math.round(maxFallback * .94 * 100) / 100;
+            return getChengyinValue(stat);
         }
         return Number(CommonData.MAX_VALUES[stat]) || 0;
     }
@@ -1160,6 +1156,8 @@
         else if (0 === className.indexOf("牵丝")) flowAttr = "牵丝";
         else if (0 === className.indexOf("破竹")) flowAttr = "破竹";
         var weaponStatsByClass = {
+            "鸣金霆": ["枪武学增效"],
+            "裂石霄": ["横刀武学增效", "盘龙棍武学增效"],
             "鸣金影": ["剑武学增效"],
             "鸣金虹": ["剑武学增效"],
             "破竹尘": ["伞武学增效"],

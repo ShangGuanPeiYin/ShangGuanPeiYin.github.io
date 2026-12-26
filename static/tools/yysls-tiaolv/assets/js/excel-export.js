@@ -22,7 +22,8 @@
         const dom = manager.dom;
         const className = dom && dom.classSelect ? dom.classSelect.value : "";
         return {
-            equippedItems: state.equippedItems || {},
+            equippedItems: applySchemeTransmutationSelections(state.equippedItems || {},
+                state.currentTransmutationSelections || {}, className).equippedItems,
             className,
             bow: dom && dom.bowSelect ? dom.bowSelect.value : "precision",
             xinfa: state.currentXinfaLoadout || [],
@@ -50,7 +51,7 @@
     }
 
     function workbookUrl(workbookName) {
-        return `excels/q7/${encodePathSegment(workbookName)}`;
+        return `${window.YYSLSCalculation.workbookRoot}${encodePathSegment(workbookName)}`;
     }
 
     function safeFileName(name) {
@@ -493,7 +494,7 @@
                 alert("请先选择或创建角色");
                 return;
             }
-            const runtime = window.YYSLSExcelRuntime;
+            const runtime = window.YYSLSCalculation;
             if (!runtime || !runtime.ready) throw new Error("计算模块尚未加载完成");
             if (button) {
                 button.disabled = true;
