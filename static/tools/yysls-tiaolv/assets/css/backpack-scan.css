@@ -1,0 +1,66 @@
+#backpack-drop { border: 1px dashed var(--line); background: var(--paper); }
+#backpack-drop > div { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+#backpack-drop > input[hidden] { display: none !important; }
+#scan-review {
+    box-sizing: border-box;
+    width: min(880px, 96vw);
+    max-height: 94dvh;
+    padding: clamp(12px, 2vw, 24px);
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    font-size: 14px;
+    margin: auto;
+    position: fixed;
+    inset: 0;
+}
+#scan-review::backdrop { background: rgb(28 33 32 / 45%); }
+#scan-review :is(header, footer, .scan-tools) {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    position: static;
+    padding: 0;
+    width: auto;
+    height: auto;
+    background: none;
+    border: none;
+    box-shadow: none;
+}
+#scan-review :is(header, footer) { justify-content: space-between; }
+#scan-review header { flex-direction: row; flex-wrap: nowrap; }
+#scan-review h2 { margin: 0; font-size: 20px; }
+#scan-review p { margin: 6px 0 12px; line-height: 1.6; color: var(--muted); }
+#scan-review #scan-cancel { font-size: 22px; color: var(--muted); background: none; border: 0; }
+#scan-review :is(select,input[type=number]) {
+    background: var(--paper);
+    color: var(--ink);
+    border-radius: 5px;
+    min-width: 0;
+    width: auto;
+    border: 1px solid var(--line);
+    padding: 6px;
+    font: inherit;
+}
+#scan-review input[type=checkbox] { width: 17px; height: 17px; margin: 0 6px; vertical-align: middle; accent-color: var(--accent); }
+#scan-review .scan-body { display: grid; grid-template-columns: minmax(226px, 34%) minmax(0,1fr); height: min(580px, 57dvh); margin: 14px 0; gap: 14px; }
+#scan-list, #scan-detail { overflow: auto; overscroll-behavior: contain; }
+#scan-list { border: 1px solid var(--line); border-radius: 7px; }
+#scan-list > div { display: flex; align-items: center; padding: 4px; border-bottom: 1px solid var(--line); }
+#scan-list .is-current { background: #f7eddd; }
+#scan-list button { background: none; flex: 1; color: var(--ink); text-align: left; padding: 10px 4px; font-size: 13px; border: 0; }
+#scan-list .needs-review button, #scan-review #scan-warning { color: #a0391b; }
+#scan-detail { padding: 4px; overflow-wrap: anywhere; }
+#scan-detail pre { white-space: pre-wrap; }
+#scan-detail img { max-height: 240px; max-width: 100%; display: block; margin: 0 auto; }
+#scan-detail details { margin: 8px 0; color: var(--muted); }
+#scan-detail .scan-stat { display: grid; grid-template-columns: 50px minmax(0,1fr) 84px 18px; gap: 6px; margin-top: 8px; align-items: center; }
+#scan-review button:disabled { opacity: .45; }
+@media (max-width: 650px) {
+    #scan-review .scan-body { grid-template-columns: 1fr; grid-template-rows: 106px minmax(240px,1fr); height: 54dvh; min-height: 365px; }
+    #scan-review .scan-tools { gap: 5px; }
+    #scan-review { font-size: 13px; }
+    #scan-detail .scan-stat { grid-template-columns: 44px minmax(0,1fr) 65px 14px; }
+}

@@ -17,6 +17,7 @@
     <link rel="stylesheet" href="assets/css/jianghu-advice.css?v=202612262021">
     <link rel="stylesheet" href="assets/css/jianghu-build.css?v=202612262021">
     <link rel="stylesheet" href="assets/css/jianghu-editor.css?v=202612262021">
+    <link rel="stylesheet" href="assets/css/backpack-scan.css?v=202612262115">
     <script src="assets/js/tesseract.min.js" async></script>
 </head>
 
@@ -26,7 +27,7 @@
             <span class="seal" aria-hidden="true">燕</span>
             <div>
                 <h1>燕云十六声装备调律器</h1>
-                <span id="xinli-hint" data-site-update-time="2026年12月26日 20:59:04">更新时间：2026年12月26日 20:59:04</span>
+                <span id="xinli-hint" data-site-update-time="2026年12月26日 21:15:41">更新时间：2026年12月26日 21:15:41</span>
             </div>
         </div>
         <nav class="workspace-nav" aria-label="调律工具">
@@ -460,8 +461,18 @@
                 <h2>批量 OCR</h2><span class="close-btn" id="close-batch-ocr-modal">&times;</span>
             </div>
             <div class="modal-body batch-ocr-body">
+                <section id="backpack-drop" class="ocr-guide">
+                    <h3>扫描整个背包（试用）</h3>
+                    <p>用 Windows 助手扫描 PC 或 MuMu 的装备网格。把 scan.json 拖到这里，复核后追加到当前角色，不改变穿搭。</p>
+                    <div><button id="backpack-choose" type="button" class="primary-btn">导入扫描结果</button>
+                        <a href="backpack-scanner.zip?v=202612262115" download>下载扫描助手 ↓</a></div>
+                    <input id="backpack-file" type="file" accept=".json,application/json" hidden>
+                    <details><summary>首次使用</summary>
+                        <p>安装 64 位 Python 3.12，解压后运行 start.cmd。选中第一件装备，按提示校准并试扫。PC 需保持前台，按 Esc 可停止。请先确认游戏允许自动操作。扫描文件含局部截图，仅在本机读取。</p>
+                    </details>
+                </section>
                 <section class="ocr-guide">
-                    <h3>获取装备数据</h3>
+                    <h3>录入八件穿戴装备</h3>
                     <p>在电脑上用外部工具识别背包、培养界面或他人方案中的装备，再把识别结果粘贴到下方。</p>
                     <div>
                         <a href="https://www.bilibili.com/video/BV1HGzJBWEQV/?p=2&share_source=copy_web&vd_source=020ca6bd0263b45a9350658c3af448e7" target="_blank" rel="noopener noreferrer">查看视频教程 ↗</a>
@@ -486,6 +497,22 @@
             </div>
         </div>
     </div>
+    <dialog id="scan-review" aria-labelledby="scan-heading">
+        <header><h2 id="scan-heading">背包扫描复核</h2><button type="button" id="scan-cancel" aria-label="关闭复核">×</button></header>
+        <p id="scan-note"></p>
+        <div class="scan-tools">
+            <select id="scan-kind" aria-label="补齐部位"></select>
+            <select id="scan-level" aria-label="补齐等级"></select>
+            <select id="scan-quality" aria-label="补齐品质"></select>
+            <button id="scan-fill" type="button" class="secondary-btn">补齐空缺</button>
+            <button id="scan-safe" type="button" class="secondary-btn">仅选可录入项</button>
+        </div>
+        <div class="scan-body">
+            <div id="scan-list" aria-label="扫描候选"></div>
+            <div id="scan-detail"></div>
+        </div>
+        <footer><span id="scan-count" aria-live="polite"></span><button id="scan-save" type="button" class="primary-btn">确认入库</button></footer>
+    </dialog>
     <div id="batch-ocr-result-modal" class="modal hidden ocr-result-modal-z-index">
         <div class="modal-content modal-content-batch-result">
             <div class="modal-header">
@@ -517,6 +544,7 @@
     <script src="assets/js/local-customizations.js?v=202612262059"></script>
     <script src="assets/js/best-build-algorithms.js?v=202609080954"></script>
     <script src="assets/js/app.min.js?v=202612262059"></script>
+    <script src="assets/js/backpack-scan.js?v=202612262115"></script>
     <script src="assets/js/custom-selects.js?v=202610101740"></script>
     <script src="assets/js/jianghu.js?v=202612262021"></script>
     <script src="assets/js/jianghu-manual.js?v=202612262021"></script>

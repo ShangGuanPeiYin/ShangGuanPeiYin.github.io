@@ -16,6 +16,7 @@
 | --- | --- | --- |
 | 等级、承音、金紫及流派记录 | app 的 handleSaveEquip；local 的 level-select 与迁移 | 保留等级与资格关联、120级与历史等级选项、真实与需承音区分，不能依旧文档恢复仅110级限制 |
 | OCR 与自动命名 | Tesseract、saveOcrResultsToAccount、buildAutoNameFromStats | 保留手动名称及批量入口，定音不参与普通词条命名 |
+| 背包扫描试用版 | tools/tiaolv-scan、backpack-scan.js、backpack-scan.css、backpack-scanner.zip | 与八件 OCR 独立。保持局部图片仅供复核、查重、按角色追加及转律位置写入；不覆盖穿搭。源码变更后执行 `python3 tools/tiaolv-scan/package.py` 重新打包，使用 `--check` 检查一致性 |
 | 完整备份与旧格式兼容 | local 的 validateFullBackup、restoreFullBackup、schemaVersion=3 | 保留装备ID、角色/方案/转律/手动数据/回收站和校验回滚；当前保留备份外角色，不能声称已整体替换 |
 | 云备份 | cloud-backup、Supabase 2.57.4、local 公共接口 | 保留登录、60000ms延迟、SHA256去重、latest/snapshots、条件更新、账号归属、remote_changed、before_restore保护 |
 | 回收站 | equip-recycle-bin、YYSLSEquipRecycleBin | 15天保留，恢复只回库；清理、导出恢复及角色隔离一起检查 |

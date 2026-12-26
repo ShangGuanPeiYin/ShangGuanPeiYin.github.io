@@ -1,0 +1,87 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+global.window = global;
+const assets = '../../static/tools/yysls-tiaolv/assets/';
+require(assets+'js/equipment-schema.js');
+for (const file of ['tables','model','config']) require(assets+'engines/dae/'+file+'.js');
+const api = require(assets+'js/backpack-scan.js')({...EquipmentSchema,...DaeConfig.common});
+
+const lines = (...texts) => texts.map(text=>({text,confidence:.99}));
+const sample = (n=0) => ({
+    title:lines('伞 已佩戴 120阶 金装 已承音'),
+    stats:lines('最大外功攻击 荐 '+(61.2+n),'[转]最大外功攻击 荐 77.8','劲 荐 50.0',
+        '伞武学增效 荐 7.0%','精准率 荐 8.3%','外功穿透 荐 12.3')
+});
+const parse = (...items) => api.parse({format:'yysls-scan-v1',items});
+const account='测试', db='game_equip_data_'+account, status='zhuanlv_status_'+account;
+const baseline='[{"id":1,"name":"保留"}]';
+function storage() {
+    const map = new Map([[db,baseline],[status,'{"1":{}}'],['game_equip_data_其他','[]']]);
+    return {
+        getItem:key=>map.get(key)??null, removeItem:key=>map.delete(key),
+        setItem:(key,val)=>map.set(key,val)
+    };
+}
+const commit=(store,rows)=>api.commit(store,account,rows,baseline,types=>types.join('/'));
+
+test('more than eight items, OCR units, Chengyin and Zhuanlv, no screenshot persisted',()=>{
+    const store=storage(), rows=parse(...Array.from({length:23},(_,i)=>sample(i)),sample(4));
+    api.assess(rows,[]);
+    assert.equal(rows.filter(x=>x.duplicate).length,1);
+    for (const row of rows) {
+        assert.equal(row.error,'');
+        assert.deepEqual(row.warn,[]);
+        row.selected=!row.duplicate;
+    }
+    assert.equal(commit(store,rows),23);
+    const items=JSON.parse(store.getItem(db)), z=JSON.parse(store.getItem(status));
+    assert.equal(items.length,24);
+    assert.deepEqual(items[0],JSON.parse(baseline)[0]);
+    assert.equal(store.getItem('game_equip_data_其他'),'[]');
+    assert.equal(new Set(items.map(x=>x.id)).size,24);
+    for (const item of items.slice(1)) {
+        assert.equal(item.weaponTypeId,'3');
+        assert.equal(item.isChengyin,true);
+        assert.equal(item.isTransmutable,true);
+        assert.equal(z[item.id].subStatIndex,0);
+        assert.equal(item.dingyinStat.type,'外功穿透');
+        assert.deepEqual(item.subStats[3],{type:'精准率',value:8.3,isPercent:true});
+        assert.ok(!('raw' in item || 'image' in item));
+    }
+    api.assess(rows,items);
+    assert.ok(rows.every(r=>r.duplicate && !r.selected));
+});
+
+test('unsupported input, low confidence, stale frame and mismatched stats require review',()=>{
+    for (const title of ['伞 120阶','伞 120级 110级 金装','长剑 120级 金装','伞 105级 金装','伞 金装 紫装 120级']) {
+        assert.ok(api.validate(parse({...sample(),title:lines(title)})[0]));
+    }
+    const bad=sample();
+    bad.stats[2].confidence=.4;
+    assert.ok(parse(bad)[0].warn.length);
+    assert.ok(parse({...sample(),unchanged:true})[0].warn.length);
+    for (const text of ['劲 -55','劲 999','不明 50']) {
+        bad.stats[2].text=text;
+        const [row]=parse(bad);
+        assert.ok(row.warn.length || api.validate(row));
+    }
+    assert.throws(()=>api.parse({items:[]}));
+    assert.throws(()=>parse({...sample(),stats:[null]}));
+    assert.equal(parse({...sample(),image:'https://example.org'})[0].image,'');
+});
+
+test('a second tab changing the library or a quota failure leaves the original records intact',()=>{
+    const store=storage(),rows=parse(sample());
+    rows[0].selected=true;
+    store.setItem(db,'[]');
+    assert.throws(()=>commit(store,rows),/装备库发生变化/);
+    store.setItem(db,baseline);
+    const set=store.setItem;
+    store.setItem=(key,val)=>{ if (key===db) throw Error('quota'); set(key,val); };
+    assert.throws(()=>commit(store,rows),/quota/);
+    assert.equal(store.getItem(db),baseline);
+    assert.equal(store.getItem(status),'{"1":{}}');
+    store.removeItem(status);
+    assert.throws(()=>commit(store,rows),/quota/);
+    assert.equal(store.getItem(status),null);
+});
