@@ -675,6 +675,10 @@
                     alert("JSON 数据格式错误：既不是完整备份，也不是包含 accountName 和 equipData 的旧版装备备份");
                     return;
                 }
+                if (typeof AppState === "undefined" || !AppState.currentAccount) {
+                    alert("这是旧版装备备份，请先新建或选择角色，再从导入菜单恢复。");
+                    return;
+                }
                 (payload.equipData || []).forEach(function(item) {
                     if (!Object.prototype.hasOwnProperty.call(item, "isTransmutable")
                         && isTransmutationLevel(item.level) && item.zhuanlv && "active" === item.zhuanlv.state
@@ -2579,13 +2583,8 @@
         return abbrs.length ? "（" + abbrs.join("/") + "）" : "";
     }
 
-    function buildZhuanlvTag(text, color) {
-        return '<span class="zhuanlv-badge" style="'
-            + 'font-size:0.72rem;border:1px solid ' + color + ';color:' + color + ';'
-            + 'display:inline-flex;align-items:center;max-width:100%;min-width:0;'
-            + 'padding:0 5px;border-radius:3px;white-space:normal;line-height:1.25;'
-            + 'overflow-wrap:anywhere;word-break:break-word;">'
-            + text + '</span>';
+    function buildZhuanlvTag(text, title) {
+        return '<span class="zhuanlv-badge" title="' + (title || text) + '">' + text + '</span>';
     }
 
     function renderZhuanlvBadgeOnCard(cardEl, status, isEligible, equip) {
@@ -2593,36 +2592,15 @@
         cardEl.querySelectorAll(".zhuanlv-badge,.zhuanlv-substat-marker,.zhuanlv-targets-hint")
             .forEach(function(el) { el.parentNode && el.parentNode.removeChild(el); });
         cardEl.querySelectorAll(".zhuanlv-substat-highlight")
-            .forEach(function(el) {
-                el.querySelectorAll(".sub-stat, .val").forEach(function(span) {
-                    span.style.fontWeight = "";
-                    span.style.color = "";
-                    span.style.flexShrink = "";
-                });
-                el.classList.remove("zhuanlv-substat-highlight");
-                el.style.background = "";
-                el.style.borderRadius = "";
-                el.style.paddingLeft = "";
-                el.style.paddingRight = "";
-                el.style.fontWeight = "";
-                el.style.color = "";
-            });
+            .forEach(function(el) { el.classList.remove("zhuanlv-substat-highlight"); });
 
         if (!isEligible) return;
 
-        // 找卡片 header 中的 flex 行（含等级标签的那行）
-        var flexRow = cardEl.querySelector(".card-header .card-title div[style]");
-        var cardTitle = cardEl.querySelector(".card-header .card-title");
-        if (cardTitle) cardTitle.style.minWidth = "0";
-        if (flexRow) {
-            flexRow.style.flexWrap = "wrap";
-            flexRow.style.alignItems = "center";
-            flexRow.style.minWidth = "0";
-            flexRow.style.maxWidth = "100%";
-        }
+        // 转律状态与流派、承音共用卡片底部的标签区，兼容旧版卡头。
+        var flexRow = cardEl.querySelector(".class-pills-row") || cardEl.querySelector(".card-header .card-title div[style]");
 
         if (!status || status.state === "none") {
-            if (flexRow) flexRow.insertAdjacentHTML("beforeend", buildZhuanlvTag("待转律", "#888"));
+            if (flexRow) flexRow.insertAdjacentHTML("beforeend", buildZhuanlvTag("待转律"));
             return;
         }
 
@@ -2635,50 +2613,27 @@
             var targetRow = subStatRows[idx];
             if (flexRow) {
                 flexRow.insertAdjacentHTML("beforeend",
-                    buildZhuanlvTag("已转律：第" + (idx + 1) + "条", "#f0a500"));
+                    buildZhuanlvTag("已转律", "已转律：第" + (idx + 1) + "条"));
             }
 
             // 标记选定副词条行（只选含 .sub-stat 的行）
             if (targetRow) {
                 targetRow.classList.add("zhuanlv-substat-highlight");
-                targetRow.style.background = "rgba(240,165,0,0.12)";
-                targetRow.style.borderRadius = "4px";
-                targetRow.style.paddingLeft = "4px";
-                targetRow.style.paddingRight = "4px";
-                targetRow.style.fontWeight = "700";
-                targetRow.style.color = "#f0a500";
-
                 var subStatSpan = targetRow.querySelector(".sub-stat");
                 if (subStatSpan) {
-                    subStatSpan.style.fontWeight = "700";
-                    subStatSpan.style.color = "#f0a500";
-                    // 找到文字节点（如 "· 精准率"），在 "· " 之后插入箭头
-                    var textNode = subStatSpan.firstChild;
                     var marker = document.createElement("span");
                     marker.className = "zhuanlv-substat-marker";
-                    marker.style.cssText = "color:#f0a500;font-weight:900;margin-right:3px;text-shadow:0 0 6px rgba(240,165,0,0.45);";
-                    marker.textContent = "►";
-                    if (textNode && textNode.nodeType === Node.TEXT_NODE) {
-                        // 把文字节点从 "· 精准率" 拆成 "· " 和 "精准率"，中间插箭头
-                        var dotEnd = textNode.textContent.indexOf(" ") + 1 || 2;
-                        var afterDot = textNode.splitText(dotEnd);
-                        subStatSpan.insertBefore(marker, afterDot);
-                    } else {
-                        subStatSpan.insertBefore(marker, subStatSpan.firstChild);
-                    }
+                    marker.textContent = "转";
+                    subStatSpan.appendChild(marker);
                 }
                 var valSpan = targetRow.querySelector(".val");
-                if (subStatSpan) subStatSpan.style.flexShrink = "0";
-                if (valSpan) valSpan.style.flexShrink = "0";
                 if (equip && equip.subStats && equip.subStats[idx]) {
                     var hintText = buildZhuanlvTargetHint(equip, idx, status);
                     if (hintText) {
                         var hintSpan = document.createElement("span");
                         hintSpan.className = "zhuanlv-targets-hint";
-                        hintSpan.style.cssText = "font-size:inherit;color:rgba(240,165,0,.75);"
-                            + "white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"
-                            + "min-width:0;flex:0 1 auto;margin-left:4px;margin-right:auto;";
                         hintSpan.textContent = hintText;
+                        hintSpan.title = hintText;
                         if (valSpan) targetRow.insertBefore(hintSpan, valSpan);
                         else targetRow.appendChild(hintSpan);
                     }

@@ -1,0 +1,701 @@
+@font-face {
+    font-family: "Ma Shan Zheng";
+    src: url("../fonts/ma-shan-zheng.woff2") format("woff2");
+    font-display: swap;
+}
+@font-face {
+    font-family: "Lucide";
+    src: url("../fonts/lucide.woff2") format("woff2");
+    font-display: block;
+}
+:root {
+    --paper: #f8f6f0;
+    --surface: #fffefa;
+    --ink: #252b2b;
+    --muted: #696c65;
+    --line: #dedbd1;
+    --accent: #ad3828;
+    --accent-hover: #902c20;
+    --serif: "Noto Serif CJK SC", "Songti SC", "STSong", SimSun, serif;
+    --sans: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    --cc-mono: "IBM Plex Mono", "Liberation Mono", Consolas, monospace;
+    --bg-color: var(--paper);
+    --card-bg: var(--surface);
+    --text-main: var(--ink);
+    --text-sub: var(--muted);
+    --border: var(--line);
+    --gold: #91601d;
+    --purple: #79518a;
+    --bar: 68px;
+    --gutter: clamp(16px, 1.75vw, 32px);
+}
+body.jianghu {
+    margin: 0;
+    padding: 0;
+    height: 100dvh;
+    background: #f3efe6;
+    color: var(--ink);
+    font: 14px/1.5 var(--sans);
+    font-variant-numeric: tabular-nums;
+    overflow: hidden;
+}
+.jianghu :is(.app-layout,.masthead), .jianghu :is(.app-layout,.masthead) * { box-sizing: border-box; }
+.jianghu :is(.masthead,.app-layout) :is(h1,h2,h3,p) { margin: 0; }
+.jianghu :is(button, input, select, textarea) { font-family: inherit; font-variant-numeric: tabular-nums; }
+.jianghu :is(button, summary, select) { cursor: pointer; }
+.jianghu button:disabled { cursor: default; }
+.jianghu :focus-visible { outline: 2px solid #ae432a; outline-offset: 2px; }
+.jianghu ::selection { background: #edcfba; color: #382018; }
+.jianghu * { scrollbar-width: thin; scrollbar-color: #ccc4b6 transparent; }
+.jianghu :is(input[type=text], input[type=number], input[type=file], textarea, select):not(.tiaolv-native-select) {
+    color: var(--ink);
+    background-color: var(--surface);
+    border: 1px solid #d5cfc2;
+    border-radius: 6px;
+}
+.jianghu select option { background: var(--surface); color: var(--ink); }
+.jianghu input { accent-color: var(--accent); }
+.jianghu :is(.masthead, .workspace-nav, .library-heading, .sim-header, .scheme-controls, .panel-heading, .start-actions, .account-actions, .settings-sheet, .bow-sets) button,
+.jianghu #open-grad-modal-btn, .jianghu .sim-slot, .jianghu .xinfa-slot, .jianghu #toggle-panel {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: transparent;
+    color: inherit;
+    padding: 0;
+    border: 0;
+    font-size: inherit;
+    box-shadow: none;
+    line-height: 1.45;
+}
+.jianghu :is(.primary-btn,.secondary-btn,.save-btn,.cancel-btn,.danger-btn),
+.jianghu :is(.library-actions,.start-actions) button:is(.primary-btn,.secondary-btn) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 36px;
+    padding: 7px 14px;
+    border: 1px solid #cfc8ba;
+    border-radius: 7px;
+    background: var(--surface);
+    color: #3c403a;
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+    box-shadow: none;
+    transition: background-color .15s, border-color .15s, color .15s;
+}
+.jianghu :is(.primary-btn,.save-btn), .jianghu :is(.library-actions,.start-actions) button.primary-btn {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+}
+.jianghu .danger-btn { color: #aa301c; background: #fff5ee; border-color: #e4bcac; }
+.jianghu :is(.secondary-btn,.cancel-btn,.danger-btn):hover:not(:disabled) {
+    color: var(--accent);
+    background: #faf2e8;
+    border-color: #bc856f;
+}
+.jianghu :is(.primary-btn,.save-btn):hover:not(:disabled),
+.jianghu :is(.library-actions,.start-actions) button.primary-btn:hover { background: var(--accent-hover); color: white; }
+.glyph, #recycle-bin-btn::before, #download-filled-excel-btn::before, .tiaolv-select-button::after {
+    display: inline-block;
+    font: normal 18px/1 Lucide;
+    -webkit-font-smoothing: antialiased;
+}
+.glyph.bag::before { content: "\e2c7"; }
+.glyph.swords::before { content: "\e2b3"; }
+.glyph.analysis::before { content: "\e610"; }
+.glyph.swap::before { content: "\e41b"; }
+.glyph.transfer::before { content: "\e04a"; }
+.glyph.help::before { content: "\e082"; }
+.glyph.user::before { content: "\e466"; }
+.glyph.plus::before { content: "\e140"; }
+.glyph.more::before { content: "\e0ba"; }
+.glyph.scan::before { content: "\e257"; }
+.glyph.trash::before, #recycle-bin-btn::before { content: "\e18d"; }
+.glyph.sort::before { content: "\e04b"; }
+.glyph.edit::before { content: "\e175"; }
+#download-filled-excel-btn::before { content: "\e0b6"; font-size: 15px; }
+.glyph.down::before, .tiaolv-select-button::after { content: "\e071"; }
+.glyph.upload::before { content: "\e19d"; }
+.glyph.settings::before { content: "\e244"; }
+.glyph.rename::before { content: "\e601"; }
+
+/* Navigation and role switcher */
+.jianghu .masthead {
+    position: relative;
+    z-index: 105;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 0 var(--gutter);
+    height: var(--bar);
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    box-shadow: none;
+}
+.site-brand, .workspace-nav, .masthead .header-controls, .masthead .account-select-group,
+.library-heading, .library-actions, .panel-heading, .bow-sets, .start-actions {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+.site-brand { white-space: nowrap; }
+.seal {
+    color: #fff8e7;
+    background: var(--accent);
+    font: 30px/38px "Ma Shan Zheng", var(--serif);
+    width: 38px;
+    border-radius: 6px 4px;
+    box-shadow: inset 0 0 0 2px var(--accent), inset 0 0 0 3px #f9e7d8;
+    text-align: center;
+    transform: rotate(-4deg);
+}
+.jianghu .site-brand h1 { display: block; font: 700 20px/1.45 var(--serif); letter-spacing: .035em; }
+#xinli-hint { color: var(--muted); font-size: 11px; line-height: 1.4; }
+.workspace-nav { height: 100%; gap: clamp(16px, 2.5vw, 46px); }
+.jianghu .workspace-nav button {
+    height: 100%;
+    border-bottom: 3px solid transparent;
+    padding-top: 3px;
+    font-size: 15px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+.jianghu .workspace-nav [aria-current] { color: var(--accent); border-color: currentColor; }
+.jianghu :is(.masthead,.scheme-controls,.library-actions,.panel-heading) button:not(.primary-btn):hover,
+.jianghu summary:hover { color: var(--accent); }
+.masthead .header-controls { gap: 10px; flex-wrap: nowrap; }
+.jianghu .header-controls > button, .masthead summary, .calc-settings summary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 32px;
+    min-height: 34px;
+    border: 0;
+    border-radius: 6px;
+    padding: 0;
+    color: var(--ink);
+}
+.jianghu #cloud-backup-btn { order: -1; background: transparent; position: relative; }
+#cloud-backup-btn span, #cloud-trigger-state {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+#cloud-backup-btn:is(:hover,:focus-visible) span {
+    inset: calc(100% + 2px) auto auto 50%;
+    transform: translateX(-50%);
+    clip-path: none;
+    width: auto;
+    height: auto;
+    font-size: 13px;
+    background: var(--ink);
+    color: white;
+    border-radius: 4px;
+    padding: 4px 8px;
+}
+#cloud-backup-btn:has([data-online=true])::after {
+    content: "";
+    position: absolute;
+    right: 3px;
+    top: 6px;
+    background: #307854;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+}
+.masthead .account-select-group { border-left: 1px solid var(--line); padding-left: 16px; gap: 5px; flex: none; }
+.account-select-group .user { font-size: 21px; }
+.masthead .account-select-group .tiaolv-select { flex: none; max-width: 9em; }
+.jianghu .tiaolv-select { color: var(--ink); font: inherit; }
+.jianghu .app-layout .tiaolv-select-button, .jianghu .masthead .tiaolv-select-button {
+    position: relative;
+    display: block;
+    text-align: left;
+    background: transparent;
+    padding: 6px 24px 6px 6px;
+    border: 0;
+    min-height: 32px;
+    color: inherit;
+}
+.tiaolv-select-button::after { position: absolute; right: 3px; top: 50%; transform: translateY(-50%); font-size: 14px; }
+.jianghu .tiaolv-select-list, .account-actions > div, .settings-sheet {
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    box-shadow: 0 8px 30px #382b191e;
+    border-radius: 9px;
+    padding: 5px;
+}
+.jianghu .tiaolv-select-list { min-width: max(100%, 150px); }
+.jianghu .tiaolv-select .tiaolv-select-option, .jianghu .account-actions button {
+    display: flex;
+    justify-content: flex-start;
+    padding: 9px 12px;
+    border-radius: 5px;
+    white-space: nowrap;
+}
+.jianghu .tiaolv-select-option:is(:hover,:focus-visible,[aria-selected=true]), .account-actions button:hover {
+    background: #f4ebe2;
+    color: var(--accent);
+}
+.account-select-group .tiaolv-select-list { right: 0; left: auto; }
+.account-actions { position: relative; }
+summary::-webkit-details-marker { display: none; }
+.account-actions > div { position: absolute; top: 100%; right: 0; z-index: 4; }
+.jianghu #delete-account-btn { color: var(--accent); }
+.jianghu .app-layout { display: flex; flex-direction: row; align-items: stretch; height: calc(100dvh - var(--bar)); min-height: 0; overflow: hidden; }
+
+/* New users and profiles without any equipment */
+body:has(#welcome-message:not(.hidden)) :is(.workspace-nav,#export-import-btn,#rename-account-btn,#delete-account-btn),
+body:has(#welcome-message:not(.hidden)) .account-select-group:not(:has(option:nth-child(2))) { display: none; }
+#welcome-message {
+    width: 100%;
+    align-items: center;
+    background: linear-gradient(90deg, #f4eada 2%, #f4eadae0 24%, transparent 55%), url(../images/jianghu.webp) 65% 50% / cover;
+}
+.start-copy { margin: 0 0 5vh 9vw; }
+.jianghu .start-copy h2 { font: clamp(52px,6vw,102px)/1.3 "Ma Shan Zheng",var(--serif); letter-spacing: .045em; }
+.jianghu .start-copy p { margin: 14px 0 32px; font-size: clamp(15px,1.2vw,20px); }
+.start-copy small { display: block; margin-top: 28px; color: #635847; font-size: 13px; }
+.jianghu .start-actions button:is(.primary-btn,.secondary-btn) { padding: 12px 22px; font-size: 16px; }
+.jianghu #empty-equip-message {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex: 1;
+    margin: 0;
+    text-align: center;
+    color: var(--muted);
+}
+#empty-equip-message i.bag { font-size: 46px; color: #a18a67; }
+#empty-equip-message h3 { font: bold 22px var(--serif); color: var(--ink); }
+#empty-equip-message button { margin-top: 12px; }
+.jianghu #empty-equip-message:not(.hidden) + #equipment-grid { display: none; }
+
+
+.jianghu #add-btn, .jianghu #add-btn:hover {
+    position: static;
+    width: auto;
+    transform: none;
+    border-radius: 7px;
+    padding: 8px 16px;
+    box-shadow: none;
+}
+.jianghu #add-btn:hover { background: var(--accent-hover); }
+
+/* Independent inventory and character columns */
+.jianghu #main-content {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    flex-direction: column;
+    padding: 0 var(--gutter) 12px;
+    color: var(--ink);
+}
+.library-heading { min-height: 72px; }
+.library-heading h2 { font: 700 25px var(--serif); }
+#library-count { color: var(--muted); white-space: nowrap; }
+.library-actions { margin-left: auto; gap: 16px; }
+.jianghu #rename-all-btn, .jianghu #recycle-bin-btn { padding: 0; color: var(--muted); border: none; background: transparent; min-height: 34px; }
+.jianghu #filter-bar {
+    position: static;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: none;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    padding: 0;
+    margin: 0 0 15px;
+    box-shadow: none;
+    border: none;
+    border-bottom: 1px solid #d9d2c5;
+    border-radius: 0;
+    flex-shrink: 0;
+}
+#filter-bar #filter-container, .filter-options, .sort-order {
+    display: flex;
+    align-items: center;
+    gap: clamp(9px, 1.2vw, 23px);
+    flex-wrap: nowrap;
+}
+#filter-bar #filter-container { min-width: 0; overflow-x: auto; max-width: 100%; scrollbar-width: none; }
+.jianghu #filter-bar button, .jianghu #sort-select {
+    position: static !important;
+    transform: none;
+    height: 42px;
+    width: auto;
+    min-width: 0;
+    flex: none;
+    padding: 0 3px;
+    border-radius: 0;
+    border: none;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    box-shadow: none;
+    color: #56554e;
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+.jianghu #filter-bar button:is(.active,:hover) { color: var(--accent); border-bottom-color: var(--accent); }
+.jianghu #filter-bar button.active-big { color: #97430f; }
+.jianghu #filter-bar :is(.active-small,.toggle-off) { color: #26695d; }
+.filter-options { margin-left: auto; }
+#filter-bar .filter-options button::after { content: "\e071"; font: 12px Lucide; margin-left: 5px; }
+.sort-order { gap: 4px; }
+.sort-order .glyph { font-size: 16px; }
+.jianghu #sort-select { appearance: none; }
+
+.jianghu #simulator-panel {
+    --side: clamp(16px, 1.5vw, 26px);
+    width: clamp(322px, 25vw, 440px);
+    max-width: none;
+    min-width: 0;
+    height: 100%;
+    max-height: none;
+    padding: 0 var(--side) 14px;
+    display: flex;
+    flex-direction: column;
+    background: #fbf8f1;
+    border: none;
+    border-right: 1px solid var(--line);
+    overflow-y: auto;
+    overflow-x: hidden;
+    position: relative;
+    box-shadow: none;
+}
+#simulator-panel > * { flex: none; }
+.jianghu #simulator-panel .sim-header {
+    cursor: default;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    justify-content: flex-start;
+    height: clamp(68px,9.4vh,106px);
+    padding: 0 var(--side);
+    margin: 0 calc(-1 * var(--side));
+    border: 0;
+    background: linear-gradient(90deg, #efe8da 0%,#f1e8d9ad 31%,transparent 70%), url(../images/jianghu.webp) 82% 54% / 112% auto;
+}
+#simulator-panel .sim-header::after, .jianghu #simulator-panel .scheme-controls::after, .jianghu #toggle-panel { display: none; }
+#simulator-panel #character-name {
+    color: #292a25;
+    font: 700 clamp(24px,2vw,34px)/1.4 "Kaiti SC", KaiTi, "AR PL UKai CN", var(--serif);
+    flex: none;
+    max-width: 49%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+#simulator-panel .sim-header .tiaolv-select { color: #963723; font-weight: 600; }
+.jianghu .scheme-controls { display: flex; align-items: center; margin: 12px 0 6px; gap: 9px; padding: 0; border: 0; position: relative; }
+.jianghu .app-layout .scheme-controls > .tiaolv-select > button { background: var(--surface); padding-left: 10px; border-radius: 5px; border: 1px solid var(--line); }
+.scheme-controls > button, .calc-settings summary { min-width: 25px; min-height: 34px; color: #6e6455; }
+.scheme-controls .glyph { font-size: 17px; }
+.settings-sheet {
+    position: absolute;
+    z-index: 20;
+    top: calc(100% + 2px);
+    right: 0;
+    width: 100%;
+    padding: 14px;
+}
+.settings-selects { display: flex; gap: 12px; }
+.settings-selects > div { min-width: 0; flex: 1; }
+.settings-selects > div:first-child { flex: 1.4; }
+.settings-selects label { color: var(--muted); font-size: 13px; }
+.settings-selects .tiaolv-select { display: block; border: 1px solid var(--line); border-radius: 5px; }
+.settings-selects .tiaolv-select-list { min-width: 100%; }
+.jianghu #simulator-panel .settings-sheet .panel-checkbox-container { display: flex; justify-content: space-between; flex-wrap: wrap; padding: 10px 0 0; margin: 0; background: none; }
+.jianghu .settings-sheet :is(.panel-checkbox-label,.panel-check-hint) { color: var(--ink); background: none; font-size: 13px; }
+#scheme-transmutation-summary { padding: 6px 8px; color: #825128; background: #f7eddc; font-size: 12px; border-radius: 5px; }
+.jianghu #open-grad-modal-btn {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0 6px;
+    text-align: left;
+    margin-bottom: 10px;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--line);
+}
+#open-grad-modal-btn .metric { display: grid; gap: 2px; color: var(--muted); font-size: 12px; }
+#open-grad-modal-btn [hidden] { display: none; }
+#open-grad-modal-btn strong { color: var(--ink); font: 600 20px/30px var(--cc-mono); }
+#open-grad-modal-btn #graduation-rate-display { font-size: 24px; color: var(--accent); }
+#open-grad-modal-btn .metric-subline { display: block; font: 12px/1.4 var(--sans); color: var(--muted); }
+.excel-preview { flex-basis: 100%; color: var(--muted); font-size: 11px; }
+.excel-preview .metric-main, #open-grad-modal-btn .excel-preview .metric-subline { display: inline; margin-left: 4px; }
+#open-grad-modal-btn:hover .excel-preview { color: var(--accent); }
+#simulator-panel #loadout-details { display: flex; flex: 1 0 auto; flex-direction: column; }
+.panel-heading { justify-content: space-between; color: var(--muted); font-size: 13px; }
+.panel-heading h3 { color: var(--ink); font: 700 17px/1.5 var(--serif); }
+.jianghu #simulator-panel .sim-slots-grid {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 8px;
+    margin: 10px 0 16px;
+    width: 100%;
+}
+.jianghu #simulator-panel .sim-slot {
+    min-height: 0;
+    max-height: none;
+    max-width: none;
+    height: 51px;
+    min-width: 0;
+    width: 100%;
+    aspect-ratio: auto;
+    padding: 6px 8px;
+    background: var(--surface);
+    justify-content: flex-start;
+    text-align: left;
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    transform: none;
+}
+#simulator-panel .sim-slot[data-slot-key=ring], #simulator-panel .sim-slot[data-slot-key=pendant] { grid-row: 2; }
+#simulator-panel .sim-slot[data-slot-key=ring] { grid-column: 1; }
+#simulator-panel .sim-slot[data-slot-key=pendant] { grid-column: 2; }
+.jianghu #simulator-panel .sim-slot:not(:disabled):hover { border-color: #ab7862; background: #f7eee1; }
+.jianghu #simulator-panel .sim-slot:disabled { border-style: dashed; background: #f5f1e9; justify-content: center; }
+.jianghu .sim-slot .slot-placeholder { color: var(--muted); font-size: 13px; }
+#simulator-panel .sim-slot img { position: static; width: 36px; height: 36px; border-radius: 4px; object-fit: cover; }
+.worn-label { min-width: 0; }
+.worn-label > * { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.worn-label b { font-size: 13px; font-weight: 500; }
+.worn-label small { font-size: 11px; color: var(--muted); }
+.bow-sets { gap: 6px; }
+#simulator-panel #bow-icon { width: 22px; height: 22px; border-radius: 4px; }
+#simulator-panel .bow-sets select { background: transparent; border: 0; padding: 4px 0; width: auto; max-width: 7em; font-size: 13px; color: var(--muted); }
+.jianghu #simulator-panel .xinfa-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 6px; padding: 0 0 11px; margin: 9px 0 12px; border-bottom: 1px solid var(--line); }
+.jianghu #simulator-panel .xinfa-slot {
+    opacity: 1;
+    display: flex; flex-direction: column; gap: 4px;
+    aspect-ratio: auto; height: auto; width: 100%; min-width: 0;
+    border: 0; border-radius: 0; background: none; box-shadow: none; transform: none;
+}
+#simulator-panel .xinfa-slot:after, #simulator-panel .xinfa-slot:before { display: none; }
+.jianghu #simulator-panel .xinfa-slot img { opacity: 1; position: static; width: 44px; height: 44px; border-radius: 50%; border: 1px solid #bfac82; object-fit: cover; }
+.jianghu #simulator-panel .xinfa-name { position: static; background: none; padding: 0; font: 12px/1.5 var(--sans); color: var(--muted); text-shadow: none; white-space: normal; }
+#simulator-panel .xinfa-slot:not(.xinfa-slot-locked):hover img { outline: 2px solid var(--accent); }
+#simulator-panel .xinfa-slot-locked { cursor: default; }
+.jianghu #download-filled-excel-btn { font-size: 13px; color: var(--muted); gap: 6px; }
+.jianghu #download-filled-excel-btn:hover { color: var(--accent); }
+.attributes-scroll { height: 0; min-height: 74px; flex: 1 0 auto; overflow: auto; margin-top: 6px; }
+.jianghu #stats-display { margin: 0; padding: 0; background: transparent; border: none; }
+.jianghu #stats-display .stat-row-display { display: flex; justify-content: space-between; align-items: baseline; padding: 2px 0; min-height: 24px; gap: 6px; border: none; font-size: 13px; background: none; }
+#stats-display .stat-label { color: var(--muted); white-space: normal; }
+#stats-display .stat-val { color: var(--ink); font: 500 14px/1.4 var(--cc-mono); text-align: right; }
+#home-stat-count-summary > div { background: #f2eee5 !important; margin-top: 8px; }
+.jianghu #simulator-panel .optimize { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; border: 0; background: #273c36; color: #fffdf8; border-radius: 6px; height: 42px; font-size: 15px; font-weight: 600; margin-top: 12px; }
+.jianghu #simulator-panel .optimize:hover { background: #345548; }
+
+
+@media (min-width: 901px) and (max-height: 900px) {
+    :root { --bar: 58px; }
+    .jianghu #simulator-panel .sim-header { height: 62px; }
+    .jianghu .scheme-controls { margin: 6px 0 2px; }
+    .jianghu #open-grad-modal-btn { margin-bottom: 6px; padding: 2px 0 4px; }
+    #open-grad-modal-btn strong { line-height: 25px; }
+    .panel-heading h3 { font-size: 15px; }
+    .jianghu #simulator-panel .sim-slots-grid { gap: 5px; margin: 6px 0 8px; }
+    .jianghu #simulator-panel .sim-slot { height: 42px; padding: 3px 6px; }
+    #simulator-panel .sim-slot img { width: 32px; height: 32px; }
+    .jianghu #simulator-panel .xinfa-grid { margin: 4px 0 6px; padding-bottom: 6px; }
+    .jianghu #simulator-panel .xinfa-slot img { width: 33px; height: 33px; }
+    .jianghu #simulator-panel .optimize { margin-top: 5px; height: 36px; }
+    .jianghu #stats-display .stat-row-display { min-height: 21px; padding-block: 1px; }
+    .library-heading { min-height: 56px; }
+    .jianghu #filter-bar { margin-bottom: 10px; }
+}
+@media (min-width: 901px) and (max-height: 750px) {
+    .jianghu #simulator-panel { padding-bottom: 8px; }
+    .jianghu #simulator-panel .sim-header { height: 54px; }
+    .jianghu #simulator-panel .sim-slots-grid { gap: 4px; }
+    .jianghu #simulator-panel .sim-slot { height: 40px; }
+}
+@media (min-width: 901px) and (max-height: 690px) {
+    .jianghu #simulator-panel .sim-slots-grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
+    .jianghu #simulator-panel .sim-slot { height: 57px; flex-direction: column; gap: 0; padding: 3px; }
+    .jianghu #simulator-panel .sim-slot[data-slot-key] { grid-area: auto; }
+    .worn-label b { max-width: 100%; font-size: 11px; }
+    .sim-slot .worn-label { width: 100%; text-align: center; }
+    .sim-slot .worn-label small { display: none; }
+    .jianghu #simulator-panel .xinfa-slot img { width: 27px; height: 27px; }
+    .attributes-scroll { min-height: 46px; }
+}
+@media (max-width: 1200px) {
+    .workspace-nav { gap: 18px; }
+    .workspace-nav .glyph { display: none; }
+    .masthead .header-controls { gap: 5px; }
+    .masthead .account-select-group .tiaolv-select { max-width: 7em; }
+    .jianghu #filter-bar { flex-wrap: nowrap; }
+    #filter-bar #filter-container, .filter-options { gap: 9px; }
+    .filter-options { flex: none; }
+    .library-actions { gap: 10px; }
+}
+@media (max-width: 1040px) {
+    .jianghu .site-brand h1 { font-size: 16px; }
+    .workspace-nav { gap: 11px; }
+    .jianghu .workspace-nav button { font-size: 14px; }
+    .masthead .account-select-group { padding-left: 7px; }
+    .masthead .account-select-group .user { display: none; }
+    .masthead .account-select-group .tiaolv-select { max-width: 6em; }
+}
+@media (max-width: 900px) {
+    :root { --bar: 102px; --gutter: 14px; }
+    body:has(#welcome-message:not(.hidden)) { --bar: 58px; }
+    .jianghu .masthead {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-rows: 58px auto;
+        gap: 0;
+        padding: 0 var(--gutter);
+    }
+    .masthead .header-controls, .masthead .account-select-group { width: auto; gap: 1px; }
+    .masthead .header-controls { grid-area: 1/2; }
+    .masthead .account-select-group .tiaolv-select { max-width: 7em; }
+    .workspace-nav {
+        grid-column: 1/-1;
+        justify-content: space-around;
+        border-top: 1px solid var(--line);
+        gap: 4px;
+    }
+    .workspace-nav .glyph { display: inline-block; }
+    .jianghu .workspace-nav button { flex: 1; min-height: 0; }
+    .jianghu .app-layout { flex-direction: column; }
+    .jianghu #main-content { min-height: 0; width: 100%; }
+    .jianghu #simulator-panel {
+        --side: 15px;
+        width: 100%;
+        border: 0;
+        height: auto;
+        max-height: 100%;
+        padding: 0 var(--side);
+        order: -1;
+        overflow: visible !important;
+        z-index: 95;
+    }
+    .jianghu #simulator-panel .sim-header {
+        flex-flow: row nowrap;
+        height: 48px;
+        align-items: center;
+        gap: 7px;
+        background-position: 80% 55%;
+    }
+    #simulator-panel #character-name { font-size: 22px; max-width: 37%; }
+    .jianghu #toggle-panel { display: flex; margin-left: auto; font-size: 13px; min-height: 32px; background: #fffcf1ea; padding: 0 9px; border-radius: 5px; gap: 4px; }
+    #toggle-panel[aria-expanded=true] i { transform: rotate(180deg); }
+    .jianghu #simulator-panel .scheme-controls { margin: 5px 0 0; flex-wrap: nowrap; gap: 7px; }
+    .scheme-controls > button, .calc-settings summary { min-width: 30px; min-height: 33px; }
+    .jianghu #open-grad-modal-btn { margin: 0; padding: 6px 0; }
+    #open-grad-modal-btn .metric { gap: 0; }
+    #open-grad-modal-btn strong { line-height: 24px; font-size: 17px; }
+    #open-grad-modal-btn #graduation-rate-display { font-size: 20px; }
+    .jianghu #simulator-panel:not(.show-details) :is(.panel-heading,.xinfa-grid,.optimize,.excel-preview,.worn-label,.attributes-scroll) { display: none; }
+    .jianghu #simulator-panel:not(.show-details) .sim-slots-grid {
+        grid-template-columns: repeat(8,minmax(0,1fr)) !important;
+        grid-template-rows: auto !important;
+        gap: 5px;
+        flex: none !important;
+        margin: 7px 0 !important;
+    }
+    .jianghu #simulator-panel:not(.show-details) .sim-slot {
+        grid-area: auto;
+        justify-content: center;
+        padding: 0;
+        height: 36px !important;
+        aspect-ratio: auto !important;
+    }
+    #simulator-panel:not(.show-details) .sim-slot img { height: 100%; width: 100%; object-fit: cover; }
+    .jianghu #simulator-panel:not(.show-details) .slot-placeholder { font-size: 10px; }
+    .jianghu #simulator-panel.show-details { height: 100%; padding-bottom: 10px; overflow-y: auto !important; }
+    #simulator-panel.show-details + #main-content { display: none; }
+    #simulator-panel.show-details .sim-header { position: sticky; top: 0; z-index: 5; }
+    #simulator-panel.show-details #loadout-details { padding-top: 8px; }
+    .jianghu #simulator-panel.show-details .sim-slots-grid {
+        grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+        grid-template-rows: repeat(4,auto) !important;
+        flex: none !important;
+        gap: 6px;
+        margin: 8px 0 !important;
+    }
+    .jianghu #simulator-panel.show-details .sim-slot { aspect-ratio: auto !important; height: 48px !important; }
+    .show-details .attributes-scroll { height: auto; overflow: visible; }
+    .library-heading { min-height: 56px; gap: 8px; }
+    .library-heading h2 { font-size: 20px; white-space: nowrap; }
+    .jianghu #filter-bar { margin-bottom: 9px; flex-wrap: wrap; gap: 0; }
+    .jianghu #filter-bar button, .jianghu #sort-select { min-height: 34px; height: 35px; font-size: 13px; }
+    .jianghu #filter-bar .filter-btn { padding: 0 6px !important; }
+    #filter-bar #filter-container { gap: 7px; }
+    .jianghu .library-actions button:is(.primary-btn,.secondary-btn), .jianghu #add-btn {
+        min-height: 34px; padding: 6px 10px; gap: 5px; font-size: 13px;
+    }
+    .jianghu .library-actions #recycle-bin-btn { font-size: 0; gap: 0; padding: 0; }
+    .start-copy { margin-left: 6vw; }
+    #welcome-message { height: 100%; }
+}
+@media (max-width: 620px) {
+    .workspace-nav .glyph, .masthead .seal { display: none; }
+    .jianghu .site-brand h1 { font-size: clamp(13px,3.7vw,17px); letter-spacing: 0; }
+    #xinli-hint { font-size: 9px; }
+    .masthead .account-select-group .tiaolv-select { max-width: 4.7em; }
+    .masthead .account-select-group { padding-left: 2px; }
+    .jianghu .masthead .header-controls > button, .masthead summary { min-width: 28px; min-height: 34px; }
+    .jianghu .masthead .tiaolv-select-button { font-size: 12px; padding: 0 18px 0 3px; min-height: 35px; }
+    .jianghu .masthead .tiaolv-select-option { font-size: 14px; }
+    .jianghu .workspace-nav button { font-size: 13px; }
+    #filter-bar .filter-options { margin-left: 0; width: 100%; justify-content: space-between; }
+    .library-actions { gap: 9px; }
+    .library-heading h2 { font-size: 18px; }
+    #library-count { font-size: 12px; }
+    .library-actions button .glyph { font-size: 16px; }
+    #welcome-message {
+        background: linear-gradient(#f5ebda 0%, #f5ebda 29%, transparent 58%), url(../images/jianghu.webp) 87% bottom / auto 72% no-repeat, #f5ebda;
+        justify-content: center;
+        align-items: flex-start;
+        text-align: center;
+        overflow: auto;
+    }
+    .start-copy { margin: 8vh 10px 0; }
+    .jianghu .start-copy p { font-size: 14px; margin: 10px 0 22px; }
+    .start-actions { justify-content: center; }
+    .jianghu .start-actions button:is(.primary-btn,.secondary-btn) { font-size: 14px; padding: 10px 13px; }
+    .start-copy small { margin-top: 18px; }
+}
+@media (max-width: 440px) {
+    :root { --gutter: 10px; }
+    .library-actions { gap: 7px; }
+    .jianghu .library-actions button:is(.primary-btn,.secondary-btn), .jianghu #add-btn { padding: 6px 8px; }
+    #batch-ocr-btn i, #add-btn i { display: none; }
+}
+@media (max-width: 370px) {
+    .jianghu .masthead .header-controls > button, .masthead summary { min-width: 24px; }
+    .masthead .account-select-group .tiaolv-select { max-width: 3.5em; }
+    .jianghu .site-brand h1 { font-size: 12px; }
+    #xinli-hint { font-size: 8px; }
+    #library-count { display: none; }
+    .jianghu #filter-bar .filter-btn { padding: 0 3px !important; }
+    #filter-bar #filter-container { gap: 3px; }
+    #simulator-panel .sim-header { font-size: 12px; }
+    #simulator-panel #character-name { max-width: 28%; }
+}
+@media (max-width: 900px) and (max-height: 580px) {
+    .jianghu .app-layout { overflow-y: auto; }
+    .jianghu #main-content { min-height: 450px; }
+    .jianghu #simulator-panel.show-details { min-height: 100%; }
+}

@@ -8,155 +8,172 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <title>燕云十六声装备调律器</title>
     <link rel="stylesheet" href="assets/css/style.css?v=202609050112">
-    <link rel="stylesheet" href="assets/css/ui-codex-command-classic.css?v=202610101740">
     <link rel="stylesheet" href="assets/css/custom-selects.css?v=202609151712">
+    <link rel="stylesheet" href="assets/css/jianghu.css?v=202612262006">
+    <link rel="stylesheet" href="assets/css/jianghu-equipment.css?v=202612262006">
+    <link rel="stylesheet" href="assets/css/jianghu-dialogs.css?v=202612262006">
     <script src="assets/js/tesseract.min.js" async></script>
 </head>
 
-<body class="ui-codex-command-classic">
-    <header>
-        <div class="header-title-container">
-            <div class="header-title-group">
-                <h1>燕云十六声装备调律器</h1><button onclick="showAuthorInfo()" class="info-icon-btn" title="关于本工具"><svg
-                        width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <circle cx="10" cy="10" r="9" stroke="currentColor" stroke-width="1.5" fill="none" />
-                        <path d="M10 6V10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-                        <circle cx="10" cy="13" r="1" fill="currentColor" />
-                    </svg></button>
-            </div>
-            <div class="header-meta-controls">
-                <span id="xinli-hint" class="xinli-hint" data-site-update-time="2026年12月26日 19:24:35" style="visibility:hidden">更新时间：2026年12月26日 19:24:35</span>
+<body class="jianghu">
+    <header class="masthead">
+        <div class="site-brand">
+            <span class="seal" aria-hidden="true">燕</span>
+            <div>
+                <h1>燕云十六声装备调律器</h1>
+                <span id="xinli-hint" data-site-update-time="2026年12月26日 20:06:08">更新时间：2026年12月26日 20:06:08</span>
             </div>
         </div>
+        <nav class="workspace-nav" aria-label="调律工具">
+            <button id="library-nav" aria-current="page"><i class="glyph bag" aria-hidden="true"></i>装备库</button>
+            <button data-analysis="best-build"><i class="glyph swords" aria-hidden="true"></i>最佳配装</button>
+            <button data-analysis="manual"><i class="glyph analysis" aria-hidden="true"></i>毕业率分析</button>
+            <button data-analysis="transmutation"><i class="glyph swap" aria-hidden="true"></i>转律建议</button>
+        </nav>
         <div class="header-controls">
-            <div class="account-select-group"><button id="rename-all-btn" class="secondary-btn" title="一键重命名当前角色全部装备">全部重命名</button><label>当前角色：</label> <select id="account-select">
-                    <option value="" disabled="disabled" selected="selected">-- 请选择/添加角色 --</option>
-                </select> <button id="rename-account-btn" class="secondary-btn" title="重命名当前角色">改名</button> <button id="delete-account-btn" class="danger-btn" title="删除当前选中的角色">删除</button></div><button
-                id="create-account-btn" class="secondary-btn">+ 新建角色</button> <button id="export-import-btn"
-                class="secondary-btn">导出/导入数据</button> <button id="batch-ocr-btn" class="secondary-btn">批量OCR</button>
+            <button id="export-import-btn" aria-label="导出/导入数据" title="导出/导入数据"><i class="glyph transfer" aria-hidden="true"></i></button>
+            <button onclick="showAuthorInfo()" title="关于本工具" aria-label="关于本工具"><i class="glyph help" aria-hidden="true"></i></button>
+            <div class="account-select-group">
+                <i class="glyph user" aria-hidden="true"></i>
+                <select aria-label="切换角色" id="account-select">
+                    <option value="" disabled selected>选择角色</option>
+                </select>
+            </div>
+            <details class="account-actions">
+                <summary title="角色管理" aria-label="角色管理"><i class="glyph more" aria-hidden="true"></i></summary>
+                <div>
+                    <button id="create-account-btn"><i class="glyph plus" aria-hidden="true"></i>新建角色</button>
+                    <button id="rename-account-btn"><i class="glyph edit" aria-hidden="true"></i>角色改名</button>
+                    <button id="delete-account-btn"><i class="glyph trash" aria-hidden="true"></i>删除角色</button>
+                </div>
+            </details>
         </div>
     </header>
     <div class="app-layout">
-        <div id="welcome-message" class="welcome-message hidden">
-            <div class="welcome-content">
-                <h2 class="welcome-title">欢迎使用燕云十六声装备调律器</h2>
-                <p class="welcome-text">请点击右上角 <strong class="text-accent">"+ 新建角色"</strong> 按钮创建新角色</p>
+        <div id="welcome-message" class="hidden">
+            <div class="start-copy">
+                <h2>装备调律器</h2>
+                <p>新建角色开始配装，或恢复已有的完整备份。</p>
+                <div class="start-actions">
+                    <button class="primary-btn" data-trigger="create-account-btn"><i class="glyph plus" aria-hidden="true"></i>新建角色</button>
+                    <button class="secondary-btn" data-trigger="import-json-file-input"><i class="glyph upload" aria-hidden="true"></i>恢复完整备份</button>
+                </div>
+                <small>角色和装备默认保存在当前浏览器中。</small>
             </div>
-        </div>
-        <div class="layout-left hidden" id="main-content">
-            <div id="filter-bar">
-                <div class="filter-capsule" id="filter-container"></div><div class="filter-toggle-group" id="filter-toggle-group"></div><button id="flow-filter-btn" class="flow-filter-btn" title="筛选大外流/小外流">大小外</button><select id="sort-select" style="position:absolute;right:calc(clamp(15px,2.5vw,20px) + 150px);top:50%;transform:translateY(-50%);width:120px;height:34px;background:#222;color:#ddd;border:1px solid #444;border-radius:6px;padding:0 8px;font-size:0.85rem;cursor:pointer;"><option value="default">录入顺序</option><option value="level_desc">等级降序</option></select><button id="add-btn"
-                    class="primary-btn"><span class="add-btn-icon">+</span> 录入装备</button>
-            </div>
-            <div id="empty-equip-message" class="empty-equip-message">当前数据库无装备，请点击右上角 <strong
-                    class="text-accent">录入装备</strong> 按钮进行装备录入。</div>
-            <main id="equipment-grid"></main>
         </div>
         <aside id="simulator-panel" class="hidden">
             <div class="sim-header">
-                <h2>面板</h2>
-                <div class="sim-header-controls">
-                    <div class="sim-control-field"><label class="sim-label">流派</label> <select
-                            id="class-select"></select></div>
-                    <div class="sim-control-field" id="flow-version-field"><label class="sim-label"
-                            id="flow-version-label">表格</label> <select id="flow-version-select"></select></div>
-                    <div class="sim-control-field"><label class="sim-label">武库</label> <select
-                            id="armory-select"></select></div>
-                </div>
+                <h2 id="character-name"></h2>
+                <select id="class-select" aria-label="流派"></select>
+                <button id="toggle-panel" aria-expanded="false" aria-controls="loadout-details" title="展开穿搭与属性">穿搭面板 <i class="glyph down" aria-hidden="true"></i></button>
             </div>
-            <div class="scheme-controls"
-                style="padding:10px 15px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px">
-                <label class="sim-label" style="margin:0">方案：</label> <select id="scheme-select"
-                    style="flex:1"></select> <button id="edit-scheme-name-btn" class="secondary-btn"
-                    style="padding:6px 12px;font-size:.85rem;white-space:nowrap" title="修改方案名">✎</button> <button
-                    id="delete-scheme-btn" class="danger-btn"
-                    style="padding:6px 12px;font-size:.85rem;white-space:nowrap" title="删除方案"><svg width="14"
-                        height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"
-                        style="display:inline-block;vertical-align:middle">
-                        <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"
-                            fill="currentColor" />
-                    </svg></button> <button id="new-scheme-btn" class="secondary-btn"
-                    style="padding:6px 12px;font-size:.85rem;white-space:nowrap">+ 新增</button>
+            <div class="scheme-controls">
+                <select id="scheme-select" aria-label="配装方案"></select>
+                <button id="edit-scheme-name-btn" title="修改方案名" aria-label="修改方案名"><i class="glyph edit" aria-hidden="true"></i></button>
+                <button id="new-scheme-btn" title="新增方案" aria-label="新增方案"><i class="glyph plus" aria-hidden="true"></i></button>
+                <button id="delete-scheme-btn" title="删除方案" aria-label="删除方案"><i class="glyph trash" aria-hidden="true"></i></button>
+                <details class="calc-settings">
+                    <summary aria-label="配装设置" title="表格版本、武库与面板设置"><i class="glyph settings" aria-hidden="true"></i></summary>
+                    <div class="settings-sheet">
+                        <div class="settings-selects">
+                            <div id="flow-version-field"><label for="flow-version-select" id="flow-version-label">表格</label><select id="flow-version-select"></select></div>
+                            <div><label for="armory-select">武库</label><select id="armory-select"></select></div>
+                        </div>
+                        <div class="panel-checkbox-container">
+                            <div class="panel-checkbox-wrapper">
+                                <label class="panel-checkbox-label" id="panel-checkbox-label-season">
+                                    <input type="checkbox" id="early-season-bonus-check" class="panel-checkbox-input">
+                                    <span>提前获得下半赛季属性（毕业率将虚高）</span>
+                                </label>
+                                <label class="panel-checkbox-label" id="panel-checkbox-label-bossplayer">
+                                    <input type="checkbox" id="pvp-mode-check" class="panel-checkbox-input">
+                                    <span>首领视为玩家</span>
+                                </label>
+                                <label class="panel-checkbox-label">
+                                    <input type="checkbox" id="loan-dingyin-check" class="panel-checkbox-input">
+                                    <span>贷款满定音</span>
+                                </label>
+                            </div>
+                            <button class="panel-check-hint align-self-center" onclick="showPanelCheckHint()">面板不对？</button>
+                        </div>
+                    </div>
+                </details>
             </div>
-            <div id="scheme-transmutation-summary" hidden
-                style="margin:0 15px;padding:8px 10px;border:1px solid rgba(255,193,7,.28);border-radius:0 0 6px 6px;background:rgba(255,193,7,.08);color:#ddd;font-size:.82rem;line-height:1.55"></div>
-            <div class="xinfa-section">
-                <div class="xinfa-grid">
-                    <div class="xinfa-slot"><img id="xinfa-img-0" src="index.html">
-                        <div class="xinfa-name" id="xinfa-name-0"></div>
-                    </div>
-                    <div class="xinfa-slot"><img id="xinfa-img-1" src="index.html">
-                        <div class="xinfa-name" id="xinfa-name-1"></div>
-                    </div>
-                    <div class="xinfa-slot"><img id="xinfa-img-2" src="index.html">
-                        <div class="xinfa-name" id="xinfa-name-2"></div>
-                    </div>
-                    <div class="xinfa-slot"><img id="xinfa-img-3" src="index.html">
-                        <div class="xinfa-name" id="xinfa-name-3"></div>
-                    </div>
-                </div>
-            </div>
-            <div class="sim-layout-container">
+            <div id="scheme-transmutation-summary" hidden></div>
+            <button id="open-grad-modal-btn" title="查看毕业率分析">
+                <span class="metric"><span>当前毕业率</span><strong id="graduation-rate-display">计算中…</strong></span>
+                <span class="metric"><span id="dps-caption">轴期望秒伤</span><strong id="total-damage-display">--</strong></span>
+                <span class="metric" id="rdps-metric"><span>RDPS</span><strong id="rdps-display">--</strong></span>
+                <span class="excel-preview">Excel 表格显示 <span id="excel-rate-display">--</span></span>
+            </button>
+            <div id="loadout-details">
+                <div class="panel-heading"><h3>当前穿戴</h3><span id="equipped-count">0 / 8</span></div>
                 <div class="sim-slots-grid">
-                    <div class="sim-slot" data-slot-key="weapon1" onclick='unequipItem("weapon1")'>
-                        <div class="slot-placeholder">武器1</div>
-                    </div>
-                    <div class="sim-slot" data-slot-key="weapon2" onclick='unequipItem("weapon2")'>
-                        <div class="slot-placeholder">武器2</div>
-                    </div>
-                    <div class="sim-slot" data-slot-key="head" onclick='unequipItem("head")'>
-                        <div class="slot-placeholder">冠胄</div>
-                    </div>
-                    <div class="sim-slot" data-slot-key="chest" onclick='unequipItem("chest")'>
-                        <div class="slot-placeholder">胸甲</div>
-                    </div>
-                    <div class="sim-slot" data-slot-key="ring" onclick='unequipItem("ring")'>
-                        <div class="slot-placeholder">环</div>
-                    </div>
-                    <div class="sim-slot" data-slot-key="pendant" onclick='unequipItem("pendant")'>
-                        <div class="slot-placeholder">佩</div>
-                    </div>
-                    <div class="sim-slot" data-slot-key="legs" onclick='unequipItem("legs")'>
-                        <div class="slot-placeholder">胫甲</div>
-                    </div>
-                    <div class="sim-slot" data-slot-key="hands" onclick='unequipItem("hands")'>
-                        <div class="slot-placeholder">腕甲</div>
-                    </div>
+                    <button class="sim-slot" data-slot-key="weapon1" onclick='unequipItem("weapon1")'><span class="slot-placeholder">武器1</span></button>
+                    <button class="sim-slot" data-slot-key="weapon2" onclick='unequipItem("weapon2")'><span class="slot-placeholder">武器2</span></button>
+                    <button class="sim-slot" data-slot-key="head" onclick='unequipItem("head")'><span class="slot-placeholder">冠胄</span></button>
+                    <button class="sim-slot" data-slot-key="chest" onclick='unequipItem("chest")'><span class="slot-placeholder">胸甲</span></button>
+                    <button class="sim-slot" data-slot-key="ring" onclick='unequipItem("ring")'><span class="slot-placeholder">环</span></button>
+                    <button class="sim-slot" data-slot-key="pendant" onclick='unequipItem("pendant")'><span class="slot-placeholder">佩</span></button>
+                    <button class="sim-slot" data-slot-key="legs" onclick='unequipItem("legs")'><span class="slot-placeholder">胫甲</span></button>
+                    <button class="sim-slot" data-slot-key="hands" onclick='unequipItem("hands")'><span class="slot-placeholder">腕甲</span></button>
                 </div>
-                <div class="sim-side-panel">
-                    <div class="sim-slot bow-slot"><img id="bow-icon" src="assets/images/icon9_1.jpg" alt="弓诀"
-                            onerror='this.src=""'></div>
-                    <div class="sim-controls"><select id="bow-select" class="mini-select" title="选择弓诀">
+                <div class="panel-heading">
+                    <h3>心法</h3>
+                    <div class="bow-sets">
+                        <img id="bow-icon" src="assets/images/icon9_1.jpg" alt="">
+                        <select id="bow-select" title="选择弓诀" aria-label="选择弓诀">
                             <option value="precision">精准弓</option>
                             <option value="crit">会心弓</option>
                             <option value="intent">会意弓</option>
-                        </select> <select id="set-select" class="mini-select" title="选择套装"></select></div>
+                        </select>
+                        <select id="set-select" title="选择套装" aria-label="选择套装"></select>
+                    </div>
+                </div>
+                <div class="xinfa-grid">
+                    <button class="xinfa-slot"><img id="xinfa-img-0" alt=""><span class="xinfa-name" id="xinfa-name-0"></span></button>
+                    <button class="xinfa-slot"><img id="xinfa-img-1" alt=""><span class="xinfa-name" id="xinfa-name-1"></span></button>
+                    <button class="xinfa-slot"><img id="xinfa-img-2" alt=""><span class="xinfa-name" id="xinfa-name-2"></span></button>
+                    <button class="xinfa-slot"><img id="xinfa-img-3" alt=""><span class="xinfa-name" id="xinfa-name-3"></span></button>
+                </div>
+                <div class="panel-heading">
+                    <h3>角色面板</h3>
+                    <button id="download-filled-excel-btn" title="下载填好的 Excel 表格">导出表格</button>
+                </div>
+                <div class="attributes-scroll" tabindex="0" aria-label="角色属性与词条数量">
+                    <div id="stats-display" class="stats-panel"></div>
+                    <div id="home-stat-count-summary" aria-live="polite" hidden></div>
                 </div>
             </div>
-            <div class="panel-checkbox-container">
-                <div class="panel-checkbox-wrapper"><label class="panel-checkbox-label"
-                        id="panel-checkbox-label-season"><input type="checkbox" id="early-season-bonus-check"
-                            class="panel-checkbox-input"> <span>提前获得下半赛季属性（毕业率将虚高）</span></label> <label
-                        class="panel-checkbox-label" id="panel-checkbox-label-bossplayer"><input type="checkbox"
-                            id="pvp-mode-check" class="panel-checkbox-input"> <span>首领视为玩家</span></label> <label
-                        class="panel-checkbox-label"><input type="checkbox" id="loan-dingyin-check"
-                            class="panel-checkbox-input"> <span>贷款满定音</span></label></div><span
-                    class="panel-check-hint align-self-center" onclick="showPanelCheckHint()">面板不对？</span>
-            </div>
-            <div class="graduation-banner" id="open-grad-modal-btn">
-                <div class="banner-content"><span class="banner-label">当前毕业率</span> <span id="graduation-rate-display"
-                        class="banner-value">计算中…</span></div>
-                <div class="banner-footer banner-footer-content"><span class="banner-footer-text">Excel表格显示：<span
-                            id="excel-rate-display" class="text-bbb">--</span> </span><span
-                        class="banner-footer-text">轴期望秒伤：<span id="total-damage-display"
-                            class="text-e0 font-bold">--</span></span></div>
-                <div class="banner-arrow">›</div>
-            </div>
-            <div class="excel-export-actions"><button type="button" id="download-filled-excel-btn"
-                    class="secondary-btn">下载填好的表格</button></div>
-            <div id="stats-display" class="stats-panel"></div>
-            <div id="home-stat-count-summary" aria-live="polite" hidden style="margin-top:12px;"></div>
+            <button class="optimize" data-analysis="best-build"><i class="glyph swords" aria-hidden="true"></i>最佳配装</button>
         </aside>
+        <div class="hidden" id="main-content">
+            <div class="library-heading">
+                <h2>装备库</h2><span id="library-count"></span>
+                <div class="library-actions">
+                    <button id="rename-all-btn" title="一键重命名当前角色全部装备" aria-label="全部重命名"><i class="glyph rename" aria-hidden="true"></i></button>
+                    <button id="batch-ocr-btn" class="secondary-btn"><i class="glyph scan" aria-hidden="true"></i>批量 OCR</button>
+                    <button id="add-btn" class="primary-btn"><i class="glyph plus" aria-hidden="true"></i>录入装备</button>
+                </div>
+            </div>
+            <div id="filter-bar">
+                <div id="filter-container"></div>
+                <div class="filter-options">
+                    <div id="filter-toggle-group"></div>
+                    <button id="flow-filter-btn" title="筛选大外流/小外流">大小外</button>
+                    <label class="sort-order"><i class="glyph sort" aria-hidden="true"></i><select id="sort-select" aria-label="装备排序">
+                        <option value="default">录入顺序</option><option value="level_desc">等级降序</option>
+                    </select></label>
+                </div>
+            </div>
+            <div id="empty-equip-message">
+                <i class="glyph bag" aria-hidden="true"></i>
+                <h3>装备库为空</h3>
+                <p>录入第一件装备，或使用批量 OCR 添加装备。</p>
+                <button data-trigger="add-btn" class="primary-btn"><i class="glyph plus" aria-hidden="true"></i>录入装备</button>
+            </div>
+            <main id="equipment-grid" aria-label="装备卡片"></main>
+        </div>
     </div>
     <div id="account-modal" class="modal hidden">
         <div class="modal-content modal-content-small">
@@ -493,10 +510,11 @@
     <script src="assets/js/generated-best40-stats.js?v=202608212157"></script>
     <script src="assets/js/engine-runtime-adapter.js?v=202610101740"></script>
     <script src="assets/js/equip-recycle-bin.js?v=202609171353"></script>
-    <script src="assets/js/local-customizations.js?v=202610302358"></script>
+    <script src="assets/js/local-customizations.js?v=202612262006"></script>
     <script src="assets/js/best-build-algorithms.js?v=202609080954"></script>
-    <script src="assets/js/app.min.js?v=202612261924"></script>
+    <script src="assets/js/app.min.js?v=202612262006"></script>
     <script src="assets/js/custom-selects.js?v=202610101740"></script>
+    <script src="assets/js/jianghu.js?v=202612262006"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
     <script src="assets/js/cloud-backup.js?v=202611111411"></script>
     <script src="assets/js/excel-export.js?v=202611111402"></script>
