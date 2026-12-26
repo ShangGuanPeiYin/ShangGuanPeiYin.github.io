@@ -1,0 +1,178 @@
+/* 录入与编辑共用表单。左右分区共用同一个滚动区，转律和保存占满整行。 */
+.jianghu #modal #modal-icon-preview {
+    border-color: var(--line);
+    border-radius: 6px;
+    background: var(--paper);
+}
+.jianghu #modal #equip-form .stat-row:has(.zhuanlv-slot-radio:checked) .stat-select {
+    background-color: #fff4ec !important;
+    border-color: #c5816e !important;
+}
+.jianghu #modal #equip-form :is(input, select):disabled {
+    color: var(--muted) !important;
+    background-color: var(--paper) !important;
+}
+.jianghu #modal #equip-form .zhuanlv-slot-radio:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+.jianghu #modal #equip-form .zhuanlv-slot-radio:checked { background: var(--accent) !important; }
+.jianghu #modal #equip-form .modal-footer-right { margin-left: auto; }
+.jianghu #modal #available-classes-container .option:has(input:disabled) { opacity: .55; }
+.jianghu #modal #available-classes-container .option:first-child { border-bottom-color: var(--line) !important; }
+
+@media (min-width: 860px) {
+    .jianghu #modal {
+        --inset: clamp(18px, 2vw, 26px);
+        --editor-gap: clamp(16px, 2vw, 25px);
+    }
+    .jianghu #modal .equip-modal-content {
+        width: min(1080px, calc(100% - 40px));
+        max-width: none;
+        max-height: 94dvh;
+    }
+    .jianghu #modal .equip-modal-header {
+        grid-template-columns: 1fr minmax(350px, 50%) auto;
+        gap: var(--editor-gap);
+    }
+    .jianghu #modal .equip-name-header-field input { font-size: 15px; height: 38px; }
+    .jianghu #modal .modal-body { scroll-padding-bottom: 84px; }
+    .jianghu #modal #equip-form {
+        display: grid;
+        grid-template-columns: minmax(0, .84fr) 1px minmax(0, 1.16fr);
+        column-gap: var(--editor-gap);
+    }
+    .jianghu #modal #equip-form > div { min-width: 0; }
+    .jianghu #modal #equip-form > hr {
+        grid-area: 1 / 2 / 5 / 3;
+        margin: 0;
+        border: none;
+        background: var(--line);
+        height: auto;
+        width: 1px;
+    }
+    .jianghu #modal #equip-form .form-row { margin: 0; }
+    .jianghu #modal #equip-form h3 { margin: 0 0 8px; }
+    .jianghu #modal #equip-form .equip-basic-row {
+        grid-area: 1 / 1 / 3 / 2;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-content: start;
+        gap: 14px 10px;
+        padding-bottom: 18px;
+    }
+    .jianghu #modal #equip-form .equip-basic-row:has(#weapon-type-group:not(.hidden)) {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .jianghu #modal #equip-form .equip-basic-row::before {
+        content: "装备信息";
+        grid-column: 1 / -1;
+        font: 700 17px/1.45 var(--serif);
+    }
+    .jianghu #modal #equip-form .equip-basic-row .form-group-flex-row {
+        grid-column: 1 / -1;
+        display: flex;
+        gap: 16px;
+        padding: 11px 12px;
+        background: var(--paper);
+        border-radius: 7px;
+    }
+    .jianghu #modal #equip-form .checkbox-input {
+        width: 16px;
+        height: 16px;
+        margin: 0;
+    }
+    .jianghu #modal #equip-form :is(.checkbox-label, .checkbox-label-purple) { cursor: pointer; }
+    .jianghu #modal #equip-form > div:has(#available-classes-display) {
+        grid-area: 3 / 1 / 5 / 2;
+        align-self: end;
+    }
+    .jianghu #modal #equip-form .form-row:has(#available-classes-display) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+    .jianghu #modal #equip-form .form-group { min-width: 0; }
+    .jianghu #modal #equip-form :is(select, .available-classes-select-display, input[type=number]) {
+        width: 100%;
+        font-size: 14px !important;
+        font-variant-numeric: tabular-nums;
+    }
+    .jianghu #modal #available-classes-container.options-list.show {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        bottom: calc(100% + 4px);
+        top: auto;
+        max-height: min(212px, 35dvh);
+        box-shadow: 0 6px 22px rgb(30 33 29 / 14%);
+        scrollbar-width: thin;
+        box-sizing: border-box;
+    }
+    .jianghu #modal #available-classes-container .option {
+        min-height: 33px;
+        padding: 5px 6px;
+        border-radius: 4px;
+        white-space: nowrap;
+    }
+    .jianghu #modal #available-classes-container .option input { margin-inline: 0 5px; }
+
+    .jianghu #modal #equip-form > div:has(#main-stat-type) { grid-area: 1 / 3 / 2 / 4; }
+    .jianghu #modal #equip-form > div:has(#sub-stats-container) {
+        grid-area: 2 / 3 / 4 / 4;
+        padding-block: 14px;
+    }
+    .jianghu #modal #equip-form > div:has(#dingyin-stat-type) { grid-area: 4 / 3 / 5 / 4; }
+    .jianghu #modal #sub-stats-container .stat-row + .stat-row { margin-top: 8px; }
+    .jianghu #modal #equip-form .stat-row .form-group.shrink { flex: 0 0 min(43%, 204px); }
+    .jianghu #modal #equip-form .quality-tag { min-width: 52px; }
+    .jianghu #modal #equip-form .zhuanlv-slot-radio { margin: 0; }
+    .jianghu #modal #equip-form #zhuanlv-section {
+        grid-column: 1 / -1;
+        margin-top: 18px;
+        padding-top: 14px;
+    }
+    .jianghu #modal #equip-form .zhuanlv-section-title {
+        float: left;
+        margin: 0 16px 0 0;
+    }
+    .jianghu #modal #equip-form .zhuanlv-section-hint { line-height: 25px; }
+    .jianghu #modal #equip-form #zhuanlv-target-list { clear: both; }
+    .jianghu #modal #equip-form #zhuanlv-target-checkboxes {
+        grid-template-columns: repeat(auto-fit, minmax(172px, 1fr));
+    }
+    .jianghu #modal #equip-form .modal-footer {
+        grid-column: 1 / -1;
+        margin-top: 20px;
+        padding-block: 13px;
+    }
+    .jianghu #modal #equip-form .modal-footer button { min-height: 38px; padding-inline: 21px; }
+}
+@media (min-width: 860px) and (max-width: 1030px) {
+    .jianghu #modal #available-classes-container.options-list.show { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .jianghu #modal #equip-form .equip-basic-row select { padding-inline: 5px; }
+}
+@media (min-width: 860px) and (max-height: 740px) {
+    .jianghu #modal { --inset: 16px; }
+    .jianghu #modal .equip-modal-header, .jianghu #modal #equip-form .modal-footer { padding-block: 10px; }
+    .jianghu #modal #equip-form > div:has(#sub-stats-container) { padding-block: 10px; }
+    .jianghu #modal #equip-form .modal-footer { margin-top: 14px; }
+}
+@media (max-width: 768px) {
+    .jianghu #modal .modal-body { scroll-padding-bottom: 68px; }
+    .jianghu #modal #equip-form #zhuanlv-target-checkboxes {
+        grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+    }
+    .jianghu #modal #equip-form .zhuanlv-target-item {
+        column-gap: 4px;
+        padding-inline: 6px;
+    }
+    .jianghu #modal #equip-form .zhuanlv-section-title { margin-top: 0; }
+}
+@media (max-width: 374px) {
+    .jianghu #modal #equip-form .stat-row .input-wrapper {
+        flex: 0 0 110px;
+        max-width: none;
+    }
+    .jianghu #modal #equip-form .stat-select { padding-inline: 5px; font-size: 14px; }
+    .jianghu #modal #equip-form .quality-tag { position: absolute; top: 100%; right: 0; }
+    .jianghu #modal #equip-form .stat-row:has(.quality-tag:not(:empty)) { padding-bottom: 15px; }
+}

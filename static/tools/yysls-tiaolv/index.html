@@ -11,7 +11,12 @@
     <link rel="stylesheet" href="assets/css/custom-selects.css?v=202609151712">
     <link rel="stylesheet" href="assets/css/jianghu.css?v=202612262006">
     <link rel="stylesheet" href="assets/css/jianghu-equipment.css?v=202612262006">
-    <link rel="stylesheet" href="assets/css/jianghu-dialogs.css?v=202612262006">
+    <link rel="stylesheet" href="assets/css/jianghu-dialogs.css?v=202612262021">
+    <link rel="stylesheet" href="assets/css/jianghu-analysis.css?v=202612262021">
+    <link rel="stylesheet" href="assets/css/jianghu-manual.css?v=202612262021">
+    <link rel="stylesheet" href="assets/css/jianghu-advice.css?v=202612262021">
+    <link rel="stylesheet" href="assets/css/jianghu-build.css?v=202612262021">
+    <link rel="stylesheet" href="assets/css/jianghu-editor.css?v=202612262021">
     <script src="assets/js/tesseract.min.js" async></script>
 </head>
 
@@ -21,14 +26,14 @@
             <span class="seal" aria-hidden="true">燕</span>
             <div>
                 <h1>燕云十六声装备调律器</h1>
-                <span id="xinli-hint" data-site-update-time="2026年12月26日 20:06:08">更新时间：2026年12月26日 20:06:08</span>
+                <span id="xinli-hint" data-site-update-time="2026年12月26日 20:21:59">更新时间：2026年12月26日 20:21:59</span>
             </div>
         </div>
         <nav class="workspace-nav" aria-label="调律工具">
             <button id="library-nav" aria-current="page"><i class="glyph bag" aria-hidden="true"></i>装备库</button>
-            <button data-analysis="best-build"><i class="glyph swords" aria-hidden="true"></i>最佳配装</button>
+            <button data-analysis="best-build" data-tab="best-build"><i class="glyph swords" aria-hidden="true"></i>最佳配装</button>
             <button data-analysis="manual"><i class="glyph analysis" aria-hidden="true"></i>毕业率分析</button>
-            <button data-analysis="transmutation"><i class="glyph swap" aria-hidden="true"></i>转律建议</button>
+            <button data-analysis="transmutation" data-tab="transmutation"><i class="glyph swap" aria-hidden="true"></i>转律建议</button>
         </nav>
         <div class="header-controls">
             <button id="export-import-btn" aria-label="导出/导入数据" title="导出/导入数据"><i class="glyph transfer" aria-hidden="true"></i></button>
@@ -174,6 +179,81 @@
             </div>
             <main id="equipment-grid" aria-label="装备卡片"></main>
         </div>
+        <section id="graduation-modal" class="analysis-workspace hidden" aria-labelledby="analysis-title">
+            <div class="analysis-heading">
+                <h2 id="analysis-title">毕业率分析</h2>
+                <div class="analysis-tools">
+                    <button type="button" id="jump-to-panel">最终面板</button>
+                    <button type="button" id="toggle-yields" aria-expanded="false" aria-controls="grad-current-equip-list">承音收益 <i class="glyph down" aria-hidden="true"></i></button>
+                    <details class="analysis-meta">
+                        <summary>表格信息 <i class="glyph down" aria-hidden="true"></i></summary>
+                        <dl>
+                            <dt>表格版本</dt><dd id="grad-version"></dd>
+                            <dt>表格作者</dt><dd id="grad-author"></dd>
+                            <dt>数据更新</dt><dd id="grad-update-time"></dd>
+                            <dt>当前毕业率</dt><dd id="grad-modal-current-rate"></dd>
+                            <dt>表格毕业率</dt><dd id="grad-excel-rate"></dd>
+                        </dl>
+                    </details>
+                </div>
+            </div>
+            <nav class="grad-tabs" aria-label="毕业率分析方式">
+                <button class="grad-tab active" data-tab="manual">手动试算</button>
+                <button class="grad-tab" data-tab="stat-priority">词条优先级</button>
+                <button class="grad-tab" data-tab="cultivation">培养建议</button>
+                <button class="grad-tab" data-tab="compare">单件装备对比</button>
+            </nav>
+            <div class="grad-tab-content">
+                <div class="analysis-slots">
+                    <p class="yields-key">同阶承音收益 <span>每件装备分别显示词条满值率和承音后的毕业率变化</span></p>
+                    <div id="grad-current-equip-list" aria-label="选择装备部位"></div>
+                    <div id="equip-detail-float" class="hidden">
+                        <div id="equip-detail-content"></div>
+                        <button type="button" aria-label="收起装备详情" onclick="GradModal.closeEquipDetailFloat()">&times;</button>
+                    </div>
+                </div>
+                <div id="tab-compare" class="tab-pane">
+                    <div class="compare-header"><span id="compare-slot-title"
+                            class="compare-slot-title">请选择上方装备部位</span>
+                        <div class="compare-header-controls"><label class="chengyin-toggle"
+                                title="使用当前部位装备的定音词条进行计算"><input type="checkbox" id="compare-freeze-dingyin"
+                                    checked="checked"> 冻结当前定音</label> <label class="chengyin-toggle"
+                                title="将对比装备的所有数值拉满至94%"><input type="checkbox" id="compare-assume-chengyin">
+                                假设满承音</label></div>
+                    </div>
+                    <div class="compare-list" id="grad-compare-list"></div>
+                </div>
+                <div id="tab-transmutation" class="tab-pane">
+                    <p class="tab-placeholder">请选择上方装备部位后开始分析…</p>
+                </div>
+                <div id="tab-best-build" class="tab-pane"></div>
+                <div id="tab-stat-priority" class="tab-pane">
+                    <div class="stat-priority-container">
+                        <div class="stat-priority-panel">
+                            <h3 class="stat-priority-title-red">在当前配装的基础上，再新增的词条收益</h3>
+                            <div id="stat-priority-gain-list" class="stat-priority-list">
+                                <p class="tab-placeholder">计算中...</p>
+                            </div>
+                        </div>
+                        <div class="stat-priority-panel">
+                            <h3 class="stat-priority-title-green">在当前配装的基础上，扣除某词条会损失</h3>
+                            <div id="stat-priority-loss-list" class="stat-priority-list">
+                                <p class="tab-placeholder">计算中...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div id="tab-cultivation" class="tab-pane">
+                    <div id="cultivation-content" class="cultivation-content-inline">
+                        <p class="tab-placeholder">计算中...</p>
+                    </div>
+                </div>
+                <div id="tab-manual" class="tab-pane active">
+                    <p class="tab-placeholder">加载中...</p>
+                </div>
+                <div id="analysis-results" tabindex="-1"></div>
+            </div>
+        </section>
     </div>
     <div id="account-modal" class="modal hidden">
         <div class="modal-content modal-content-small">
@@ -330,90 +410,6 @@
             </div>
         </div>
     </div>
-    <div id="graduation-modal" class="modal hidden">
-        <div class="modal-content modal-content-xlarge">
-            <div class="modal-header">
-                <h2>毕业率分析</h2><span class="close-btn" id="close-grad-modal">&times;</span>
-            </div>
-            <div class="modal-body grad-layout-container grad-layout-container-inline">
-                <div class="grad-left-panel" id="grad-left-panel"><button class="grad-left-panel-toggle"
-                        id="grad-left-panel-toggle" title="展开/收起左侧面板"><span class="toggle-icon">‹</span></button>
-                    <div class="grad-left-panel-content">
-                        <div class="current-rate-box">
-                            <div class="label">当前毕业率</div>
-                            <div class="value" id="grad-modal-current-rate">0.00%</div>
-                        </div>
-                        <div class="grad-excel-rate-box">
-                            <div class="grad-excel-rate-text">Excel表格显示：<span id="grad-excel-rate"
-                                    class="text-bbb">--</span></div>
-                        </div>
-                        <div class="grad-meta-info grad-meta-info-inline">
-                            <div class="grad-meta-text">
-                                <div class="grad-meta-item">数据库更新时间：<span id="grad-update-time"
-                                        class="text-white">--</span></div>
-                                <div class="grad-meta-item">版本：<span id="grad-version" class="text-white">--</span>
-                                </div>
-                                <div class="grad-meta-item">表格作者：<span id="grad-author" class="text-white">--</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="current-equip-list" id="grad-current-equip-list"></div>
-                    </div>
-                </div>
-                <div class="grad-right-panel">
-                    <div class="grad-tabs">
-                        <div class="grad-tab active" data-tab="manual">手动填写表格</div>
-                        <div class="grad-tab" data-tab="best-build">最佳配装</div>
-                        <div class="grad-tab" data-tab="stat-priority">词条优先级</div>
-                        <div class="grad-tab" data-tab="cultivation">培养建议</div>
-                        <div class="grad-tab" data-tab="transmutation">转律建议</div>
-                        <div class="grad-tab" data-tab="compare">单件装备对比</div>
-                    </div>
-                    <div class="grad-tab-content">
-                        <div id="tab-compare" class="tab-pane">
-                            <div class="compare-header"><span id="compare-slot-title"
-                                    class="compare-slot-title">请点击左侧装备选择部位</span>
-                                <div class="compare-header-controls"><label class="chengyin-toggle"
-                                        title="使用当前部位装备的定音词条进行计算"><input type="checkbox" id="compare-freeze-dingyin"
-                                            checked="checked"> 冻结当前定音</label> <label class="chengyin-toggle"
-                                        title="将对比装备的所有数值拉满至94%"><input type="checkbox" id="compare-assume-chengyin">
-                                        假设满承音</label></div>
-                            </div>
-                            <div class="compare-list" id="grad-compare-list"></div>
-                        </div>
-                        <div id="tab-transmutation" class="tab-pane">
-                            <p class="tab-placeholder">请选择左侧装备部位后开始分析...</p>
-                        </div>
-                        <div id="tab-best-build" class="tab-pane"></div>
-                        <div id="tab-stat-priority" class="tab-pane">
-                            <div class="stat-priority-container">
-                                <div class="stat-priority-panel">
-                                    <h3 class="stat-priority-title-red">在当前配装的基础上，再新增的词条收益</h3>
-                                    <div id="stat-priority-gain-list" class="stat-priority-list">
-                                        <p class="tab-placeholder">计算中...</p>
-                                    </div>
-                                </div>
-                                <div class="stat-priority-panel">
-                                    <h3 class="stat-priority-title-green">在当前配装的基础上，扣除某词条会损失</h3>
-                                    <div id="stat-priority-loss-list" class="stat-priority-list">
-                                        <p class="tab-placeholder">计算中...</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div id="tab-cultivation" class="tab-pane">
-                            <div id="cultivation-content" class="cultivation-content-inline">
-                                <p class="tab-placeholder">计算中...</p>
-                            </div>
-                        </div>
-                        <div id="tab-manual" class="tab-pane active">
-                            <p class="tab-placeholder">加载中...</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
     <div id="equip-picker-modal" class="modal hidden ocr-modal-z-index">
         <div class="modal-content modal-content-picker">
             <div class="modal-header">
@@ -422,30 +418,31 @@
             <div class="modal-body picker-list-container" id="picker-list-container"></div>
         </div>
     </div>
-    <div id="equip-detail-float" class="equip-detail-float-window hidden">
-        <div class="equip-detail-float-header"><span class="float-window-title">装备详情</span> <button
-                class="equip-detail-float-close" onclick="GradModal.closeEquipDetailFloat()">&times;</button></div>
-        <div class="equip-detail-float-body">
-            <div id="equip-detail-content"></div>
-        </div>
-    </div>
     <div id="export-import-modal" class="modal hidden ocr-modal-z-index">
         <div class="modal-content modal-content-export">
             <div class="modal-header">
                 <h2>导出/导入数据</h2><span class="close-btn" id="close-export-import-modal">&times;</span>
             </div>
             <div class="modal-body export-import-body">
-                <div class="export-import-buttons"><button id="export-data-btn" class="primary-btn">导出数据</button>
-                    <button id="download-data-btn" class="secondary-btn">下载为文件</button> <label for="import-file-input"
-                        class="secondary-btn cursor-pointer inline-flex"><input type="file" id="import-file-input"
-                            accept=".txt" class="hidden"> 上传文件导入</label> <button id="paste-import-btn"
-                        class="secondary-btn">粘贴导入</button>
+                <div class="export-import-buttons">
+                    <section>
+                        <h3>导出</h3>
+                        <button id="export-data-btn" class="primary-btn">导出数据</button>
+                        <button id="download-data-btn" class="secondary-btn">下载为文件</button>
+                    </section>
+                    <section>
+                        <h3>导入</h3>
+                        <label for="import-file-input"
+                            class="secondary-btn cursor-pointer inline-flex"><input type="file" id="import-file-input"
+                                accept=".txt" class="hidden"> 上传文件导入</label>
+                        <button id="paste-import-btn" class="secondary-btn">粘贴导入</button>
+                    </section>
                 </div>
-                <div class="export-import-textarea-container"><label class="export-import-label">数据内容：</label> <textarea
+                <div class="export-import-textarea-container"><label class="export-import-label" for="export-import-textarea">角色装备数据</label> <textarea
                         id="export-import-textarea" class="export-import-textarea"
                         placeholder="点击导出数据按钮生成数据，或粘贴/上传数据文件进行导入"></textarea></div>
                 <div id="import-warning" class="import-warning">
-                    <p class="import-warning-title">⚠️ 警告</p>
+                    <p class="import-warning-title">确认覆盖装备数据？</p>
                     <p class="import-warning-text">导入数据将完全覆盖当前角色（<span id="import-warning-account-name"
                             class="font-bold"></span>）的所有装备数据！</p>
                     <div class="flex-center-gap12"><button id="confirm-import-btn" class="danger-btn">确认导入</button>
@@ -458,23 +455,28 @@
     <div id="batch-ocr-modal" class="modal hidden ocr-modal-z-index">
         <div class="modal-content modal-content-export">
             <div class="modal-header">
-                <h2>批量OCR</h2><span class="close-btn" id="close-batch-ocr-modal">&times;</span>
+                <h2>批量 OCR</h2><span class="close-btn" id="close-batch-ocr-modal">&times;</span>
             </div>
             <div class="modal-body batch-ocr-body">
-                <p class="batch-ocr-text">批量OCR功能主要是借助外部工具（仅限PC端使用），支持用户直接从背包界面、培养界面或他人方案界面批量OCR，识别全部装备词条并快速导入到本工具中。</p>
-                <p class="batch-ocr-text">使用方法：<a
-                        href="https://www.bilibili.com/video/BV1HGzJBWEQV/?p=2&share_source=copy_web&vd_source=020ca6bd0263b45a9350658c3af448e7"
-                        target="_blank" rel="noopener noreferrer">B站链接</a></p>
-                <p class="batch-ocr-text">外部工具下载链接：<a href="https://pan.baidu.com/s/1usCHzPvv2k3Mg4FMp4CvXg?pwd=qtwd"
-                        target="_blank" rel="noopener noreferrer">点击下载</a>（更新日期：2026年1月31日，支持带鱼屏）</p>
-                <p class="batch-ocr-text">常见问题：1、鼠标不会动：请右键以管理员模式运行。2、弹窗报错：确保路径下无任何中文字符（包括中文标点符号）。</p>
+                <section class="ocr-guide">
+                    <h3>获取装备数据</h3>
+                    <p>在电脑上用外部工具识别背包、培养界面或他人方案中的装备，再把识别结果粘贴到下方。</p>
+                    <div>
+                        <a href="https://www.bilibili.com/video/BV1HGzJBWEQV/?p=2&share_source=copy_web&vd_source=020ca6bd0263b45a9350658c3af448e7" target="_blank" rel="noopener noreferrer">查看视频教程 ↗</a>
+                        <a href="https://pan.baidu.com/s/1usCHzPvv2k3Mg4FMp4CvXg?pwd=qtwd" target="_blank" rel="noopener noreferrer">下载识别工具 ↗</a>
+                    </div>
+                    <details>
+                        <summary>工具版本和常见问题</summary>
+                        <p>更新于 2026 年 1 月 31 日，支持带鱼屏。若程序报错，请检查安装路径中是否有中文或中文标点。鼠标无法移动时，请检查程序的操作权限。</p>
+                    </details>
+                </section>
                 <div class="batch-ocr-form-group">
-                    <div><label class="batch-ocr-label">选择流派：</label> <select id="batch-ocr-class-select"
+                    <div><label class="batch-ocr-label" for="batch-ocr-class-select">选择流派</label> <select id="batch-ocr-class-select"
                             class="batch-ocr-select">
                             <option value="" disabled="disabled" selected="selected">-- 请选择流派 --</option>
                         </select></div>
                 </div>
-                <div class="batch-ocr-textarea-container"><label class="batch-ocr-label">粘贴OCR识别结果：</label> <textarea
+                <div class="batch-ocr-textarea-container"><label class="batch-ocr-label" for="batch-ocr-textarea">识别结果</label> <textarea
                         id="batch-ocr-textarea" class="batch-ocr-textarea" placeholder="请粘贴识别结果的数据"></textarea></div>
                 <div class="batch-ocr-footer"><button type="button" class="cancel-btn"
                         id="cancel-batch-ocr-btn">取消</button> <button type="button" class="primary-btn"
@@ -510,11 +512,14 @@
     <script src="assets/js/generated-best40-stats.js?v=202608212157"></script>
     <script src="assets/js/engine-runtime-adapter.js?v=202610101740"></script>
     <script src="assets/js/equip-recycle-bin.js?v=202609171353"></script>
-    <script src="assets/js/local-customizations.js?v=202612262006"></script>
+    <script src="assets/js/local-customizations.js?v=202612262021"></script>
     <script src="assets/js/best-build-algorithms.js?v=202609080954"></script>
-    <script src="assets/js/app.min.js?v=202612262006"></script>
+    <script src="assets/js/app.min.js?v=202612262021"></script>
     <script src="assets/js/custom-selects.js?v=202610101740"></script>
-    <script src="assets/js/jianghu.js?v=202612262006"></script>
+    <script src="assets/js/jianghu.js?v=202612262021"></script>
+    <script src="assets/js/jianghu-manual.js?v=202612262021"></script>
+    <script src="assets/js/jianghu-advice.js?v=202612262021"></script>
+    <script src="assets/js/jianghu-build.js?v=202612262021"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
     <script src="assets/js/cloud-backup.js?v=202611111411"></script>
     <script src="assets/js/excel-export.js?v=202611111402"></script>

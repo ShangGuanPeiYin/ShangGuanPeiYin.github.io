@@ -29,7 +29,8 @@ Q7 是唯一引擎。上游负责数值配置、面板、伤害、毕业率、WA
 | 方案转律覆盖 | transmutationSelections、effectiveEquippedItems、applySchemeTransmutationSelections | 覆盖层计算不改写库；备份白名单与主页/分析入口同步维护 |
 | 流向与流派标签 | resolveEquipFlowType、matchesFlowTypeFilter、buildFlowTypeTagHtml、buildClassPillsHtml | 保留大小外均可语义，列表筛选不变成搜索隐含条件；颜色与全部流派区别保留 |
 | Excel回填 | excel-export、ensureExcel | 等待对应模板就绪；导出使用当前Q7资源；保留workbookPatch公式/下拉补丁和no-store模板请求 |
-| 外观和选择器 | custom-selects、style.css、jianghu.css、jianghu-equipment.css、jianghu-dialogs.css、jianghu.js | 保留 J 版固定穿搭栏、独立滚动卡片与手机穿搭面板，保留承音文字着色、等宽数字、结果统计位置及标签样式 |
+| 外观和选择器 | custom-selects、style.css、jianghu.css、jianghu-equipment.css、jianghu-dialogs.css、jianghu-editor.css、jianghu.js | 保留 J 版固定穿搭栏、独立滚动卡片与手机穿搭面板，保留承音文字着色、等宽数字、结果统计位置及标签样式 |
+| 页内分析与结果 | GradModal、jianghu-analysis.css、jianghu-build、jianghu-manual、jianghu-advice 的脚本和样式 | 顶栏直接切换配装、毕业率、转律与装备库，保留装备库滚动位置。分析时点击穿戴栏只能查看或选择装备，切换角色和流派后重新计算，六个分析视图与最终面板均在页内显示 |
 
 ## 必须一起维护的链路
 

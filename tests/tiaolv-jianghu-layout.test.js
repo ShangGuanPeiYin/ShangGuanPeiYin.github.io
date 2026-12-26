@@ -23,7 +23,7 @@ const page = fs.readFileSync(path.join(root, "index.html"), "utf8")
             localStorage.setItem("game_equip_data_测试", JSON.stringify(items));
         </script>`)
     .replace("</body>", `<script>
-        window.addEventListener("load", () => {
+        window.addEventListener("load", async () => {
             const el = s => document.querySelector(s);
             const grid = el("#equipment-grid");
             const slots = el(".sim-slots-grid");
@@ -43,6 +43,29 @@ const page = fs.readFileSync(path.join(root, "index.html"), "utf8")
             result.expanded = el(".attributes-scroll").offsetHeight > 0 && grid.offsetWidth === 0;
             el("#library-nav").click();
             result.restored = grid.offsetWidth > 0 && grid.scrollTop === 0;
+            // The file-only layout probe has no HTTP endpoint for the Q7 workbook.
+            Calculator.ensureExcel = async () => {};
+            Calculator.calculateGraduationRate = () => ({ graduationRate: "50.00%" });
+            grid.scrollTop = 360;
+            result.views = [];
+            for (const id of ["best-build", "transmutation", "manual", "stat-priority", "cultivation", "compare"]) {
+                const tab = el('.workspace-nav [data-analysis="' + id + '"]') || el('.grad-tab[data-tab="' + id + '"]');
+                tab.click();
+                await new Promise(resolve => setTimeout(resolve, 40));
+                const pane = el("#tab-" + id);
+                const content = el(".grad-tab-content");
+                const current = el('.workspace-nav [aria-current="page"]').dataset.analysis;
+                const expected = ["best-build", "transmutation"].includes(id) ? id : "manual";
+                if (pane.offsetWidth && grid.offsetWidth === 0 && slots.offsetWidth > 0 &&
+                        current === expected && !el(".modal:not(.hidden)") &&
+                        content.scrollWidth <= content.clientWidth + 1) result.views.push(id);
+            }
+            el("#library-nav").click();
+            result.keptScroll = grid.offsetWidth > 0 && grid.scrollTop === 360;
+            el('header [aria-label="关于本工具"]').click();
+            result.about = el("#author-info-modal .modal-body").innerText;
+            el("#author-info-modal button").click();
+            result.closed = !el("#author-info-modal");
             parent.document.body.dataset.layoutProbe = JSON.stringify(result);
         });
     </script></body>`);
@@ -76,6 +99,10 @@ for (const [width, height, visible] of [[1536, 1024, 12], [1280, 720, 8], [390, 
         assert.equal(result.fixed, true);
         assert.equal(result.overflow, false);
         assert.equal(result.restored, true);
+        assert.deepEqual(result.views, ["best-build", "transmutation", "manual", "stat-priority", "cultivation", "compare"]);
+        assert.equal(result.keptScroll, true);
+        assert.match(result.about, /装备.*毕业率.*转律/);
+        assert.equal(result.closed, true);
         if (width > 900) {
             assert.ok(result.stats > 0);
             assert.ok(result.button > 0 && result.button <= height);

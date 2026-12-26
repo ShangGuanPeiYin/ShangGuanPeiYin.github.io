@@ -1,0 +1,194 @@
+/* 分析和装备库共享同一视口与人物栏 */
+.jianghu .app-layout:has(.analysis-workspace:not(.hidden)) #main-content { display: none; }
+.jianghu .analysis-workspace {
+    --inset: var(--gutter);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    flex: 1;
+    padding: 0 var(--gutter);
+    overflow: hidden;
+    color: var(--ink);
+    container-type: inline-size;
+}
+.analysis-heading, .analysis-tools, .analysis-tools summary, #toggle-yields {
+    display: flex;
+    align-items: center;
+}
+.analysis-heading { flex: none; justify-content: space-between; height: 72px; }
+.analysis-heading h2 { font: 700 25px var(--serif); }
+.analysis-tools { gap: 22px; color: var(--muted); }
+.analysis-tools summary, #toggle-yields {
+    list-style: none;
+    gap: 6px;
+    min-height: 36px;
+    border: none;
+    padding: 0;
+    background: transparent;
+    color: inherit;
+    font-size: 14px;
+}
+.analysis-tools .glyph { font-size: 14px; }
+.analysis-meta { position: relative; }
+.analysis-meta dl {
+    position: absolute;
+    inset: 100% 0 auto auto;
+    z-index: 15;
+    width: min(340px, 94cqw);
+    margin: 0;
+    padding: 16px;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: 0 6px 24px #382b1922;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 10px 20px;
+    font-size: 13px;
+}
+.analysis-meta dd { color: var(--ink); margin: 0; text-align: right; }
+.analysis-tools :is(summary:hover, [open] summary), #toggle-yields:is(:hover, [aria-expanded=true]) { color: var(--accent); }
+.analysis-tools :is([open] summary, [aria-expanded=true]) i { transform: rotate(180deg); }
+#graduation-modal .grad-tabs {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: clamp(12px, 2vw, 32px);
+    background: transparent;
+    padding: 0;
+    margin: -4px 0 18px;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    overflow-x: auto;
+}
+#graduation-modal .grad-tab {
+    flex: none;
+    font-size: 15px;
+    font-weight: 500;
+    padding: 8px 3px 12px;
+    color: var(--muted);
+    border: 0;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    background: none;
+}
+#graduation-modal .grad-tab:is(:hover, .active) { color: var(--accent); border-color: currentColor; }
+#graduation-modal:is([data-view=best-build],[data-view=transmutation]) .grad-tabs { display: none; }
+#graduation-modal .grad-tab-content {
+    margin: 0;
+    padding: 0 0 24px;
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    background: none;
+    overscroll-behavior: contain;
+}
+#graduation-modal .tab-pane { min-width: 0; height: auto; overflow: visible; padding: 0; margin: 0; }
+#graduation-modal .tab-pane:not(.active) { display: none; }
+#graduation-modal:not([data-view=compare],[data-view=transmutation],.show-yields) .analysis-slots { display: none; }
+#grad-current-equip-list {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 16px;
+}
+#grad-current-equip-list .grad-equip-item {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+    min-width: 0;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    padding: 10px;
+    font-size: 13px;
+    text-align: left;
+    margin: 0;
+    box-shadow: none;
+    transform: none;
+}
+#grad-current-equip-list .grad-equip-item:is(.active, :hover) { background: #fff8ef !important; border-color: #b44a36 !important; color: var(--accent); }
+#grad-current-equip-list .slot-type { display: flex; gap: 6px; align-items: center; font-weight: 600; min-height: 30px; }
+#grad-current-equip-list .slot-type img { width: 30px; height: 30px; border-radius: 4px; min-width: 0; }
+#grad-current-equip-list .grad-equip-name { max-width: 100%; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; font-size: 12px; color: var(--muted); font-weight: 400; }
+#grad-current-equip-list :is(.grad-equip-sub,.grad-chengyin-diff) { display: none; }
+.show-yields #grad-current-equip-list .grad-equip-sub:not(:empty) { display: block; font-size: 12px; color: var(--muted); }
+.show-yields #grad-current-equip-list .grad-chengyin-diff { display: block; font-weight: 600; color: #187059; }
+#equip-detail-float { display: flex; margin-bottom: 14px; gap: 14px; align-items: center; padding: 10px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+#equip-detail-content { display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: 6px 18px; min-width: 0; overflow-wrap: anywhere; }
+#equip-detail-content .stat-line { min-width: auto; margin: 0; border: none !important; padding: 0 !important; font-size: 13px; gap: 6px; }
+#equip-detail-content .stat-line span { color: var(--ink) !important; }
+#analysis-results .best-build-panel {
+    position: static;
+    width: 100%;
+    padding: 16px 20px;
+    max-height: none;
+    margin-top: 18px;
+    box-shadow: none !important;
+    border-radius: 9px;
+    font-size: 14px;
+}
+#analysis-results .best-build-panel > div:first-child { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+#analysis-results h3 { font: 700 18px var(--serif); }
+#analysis-results button, #equip-detail-float > button { padding: 0; border: 0; background: none; color: var(--muted); font-size: 22px; width: 30px; height: 30px; }
+#analysis-results :is(#best-build-panel-stats, #grad-manual-stat-count-final-stats) {
+    display: grid;
+    gap: 6px 28px;
+    grid-template-columns: repeat(auto-fit, minmax(min(240px,100%),1fr));
+}
+@container (max-width: 840px) {
+    #grad-current-equip-list { grid-template-columns: repeat(4, minmax(0,1fr)); }
+    #grad-current-equip-list .grad-equip-item { padding: 6px 8px; gap: 2px; }
+}
+@media (min-width: 901px) and (max-height: 900px) {
+    .analysis-heading { height: 60px; }
+    #graduation-modal .grad-tabs { margin-bottom: 12px; }
+}
+@media (max-width: 900px) {
+    .jianghu .analysis-workspace { width: 100%; }
+    #simulator-panel.show-details ~ #graduation-modal { display: none; }
+    .analysis-heading { height: 55px; }
+    .analysis-heading h2 { font-size: 19px; }
+    .analysis-tools { gap: 12px; }
+    #toggle-yields, .analysis-tools summary { font-size: 12px; gap: 3px; }
+    #graduation-modal .grad-tabs { gap: 8px; margin: -2px 0 10px; justify-content: space-between; }
+    #graduation-modal .grad-tab { font-size: 13px; padding: 5px 0 10px; }
+    #grad-current-equip-list { gap: 6px; margin-bottom: 10px; }
+    #grad-current-equip-list .slot-type img { width: 22px; height: 22px; }
+    #grad-current-equip-list .slot-type { min-height: 23px; font-size: 12px; gap: 3px; }
+    #grad-current-equip-list .grad-equip-name { font-size: 11px; }
+}
+@media (max-width: 900px) and (max-height: 580px) {
+    .jianghu .analysis-workspace { min-height: 480px; }
+}
+
+/* 两种按部位分析的页面和左侧穿戴栏同步选中。 */
+.jianghu #simulator-panel .sim-slot.selected-slot {
+    border-color: var(--accent);
+    background: #fff6e9;
+    box-shadow: inset 0 0 0 1px var(--accent);
+}
+.analysis-slots .yields-key { display: none; }
+.show-yields .analysis-slots .yields-key {
+    display: block;
+    font: 700 16px/1.6 var(--serif);
+    margin-bottom: 10px;
+}
+.analysis-slots .yields-key span { font: 13px/1.5 var(--sans); color: var(--muted); margin-left: 8px; }
+#jump-to-panel { display: none; font-size: 14px; color: #246153; background: transparent; border: 0; padding: 0; }
+.analysis-workspace:has(#analysis-results > *) #jump-to-panel { display: block; }
+#analysis-results:focus { outline: none; }
+#analysis-results:empty { display: none; }
+@media (max-width: 900px) {
+    .jianghu #graduation-modal:not(.show-yields) #grad-current-equip-list { display: none; }
+    #jump-to-panel { font-size: 12px; }
+    .show-yields .analysis-slots .yields-key span { display: block; margin-left: 0; }
+}
+@media (max-width: 365px) {
+    .analysis-tools { gap: 7px; }
+    .analysis-tools .glyph { display: none; }
+    .analysis-heading h2 { font-size: 17px; }
+}

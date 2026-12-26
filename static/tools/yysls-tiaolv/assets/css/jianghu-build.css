@@ -1,0 +1,315 @@
+/* 搜索条件与转律并排。按实际工作区宽度折行，兼容穿搭栏展开、收起。 */
+.jianghu #graduation-modal #tab-best-build {
+    container: bestbuild / inline-size;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    --build-gap: clamp(14px, 2cqi, 24px);
+}
+.jianghu #graduation-modal #tab-best-build .best-build-container {
+    padding: 0;
+    font-size: 14px;
+}
+.jianghu #graduation-modal #tab-best-build .build-config {
+    display: grid;
+    grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr);
+    gap: var(--build-gap);
+}
+.jianghu #graduation-modal #tab-best-build :is(.build-config section, .best-build-solution, .best-build-loading) {
+    min-width: 0;
+    padding: var(--build-gap);
+    border: 1px solid var(--line);
+    background: var(--surface);
+    border-radius: 12px;
+}
+.jianghu #graduation-modal #tab-best-build .build-heading,
+.jianghu #graduation-modal #tab-best-build .build-planning > h3 {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    min-height: 34px;
+    padding-bottom: 14px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--line);
+    box-sizing: content-box;
+}
+.jianghu #graduation-modal #tab-best-build h3 {
+    color: var(--ink) !important;
+    font: 700 18px/1.4 var(--serif) !important;
+    margin: 0;
+}
+.jianghu #graduation-modal #tab-best-build .build-heading button {
+    color: var(--accent);
+    border-color: #dec8ba;
+    min-height: 32px;
+    font-size: 13px;
+    padding: 5px 11px;
+}
+.jianghu #graduation-modal #tab-best-build #bestbuild-bow-types-row {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 16px !important;
+    margin: 0 !important;
+}
+.jianghu #graduation-modal #tab-best-build :is(#bestbuild-bow-types-checks, #best-build-algorithm-hint,
+    label:has(#best-build-algorithm-select, #ignore-available-classes-checkbox)) {
+    grid-column: 1 / -1;
+}
+.jianghu #graduation-modal #tab-best-build #bestbuild-bow-types-checks {
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px !important;
+}
+.jianghu #graduation-modal #tab-best-build #bestbuild-bow-types-checks > span {
+    grid-column: 1 / -1;
+    font-size: 14px !important;
+}
+.jianghu #graduation-modal #tab-best-build #bestbuild-bow-types-checks label {
+    justify-content: center;
+    padding: 9px 0;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    font-size: 14px !important;
+}
+.jianghu #graduation-modal #tab-best-build #bestbuild-bow-types-checks label:has(:checked) {
+    color: var(--accent) !important;
+    background: #fcf0e9;
+    border-color: #ce8d78;
+}
+.jianghu #graduation-modal #tab-best-build #bestbuild-bow-types-checks label:hover {
+    border-color: var(--accent);
+}
+.jianghu #graduation-modal #tab-best-build input[type=checkbox] {
+    margin: 0;
+    width: 15px !important;
+    height: 15px !important;
+}
+.jianghu #graduation-modal #tab-best-build label:has(select) {
+    min-width: 0;
+    flex-flow: column nowrap !important;
+    align-items: stretch !important;
+    gap: 7px !important;
+    font-size: 14px !important;
+}
+/* 忽略装备的流派资格时，外功流派仍参与搜索，始终可查看并调整。 */
+.jianghu #graduation-modal #tab-best-build #bestbuild-flowtype-filter-label {
+    display: flex !important;
+}
+.jianghu #graduation-modal #tab-best-build label:has(#ignore-available-classes-checkbox) {
+    color: var(--muted) !important;
+    font-size: 13px !important;
+}
+.jianghu #graduation-modal #tab-best-build select {
+    min-width: 0;
+    width: 100%;
+    height: 40px;
+    font-size: 14px;
+    padding: 7px 10px !important;
+    color: var(--ink) !important;
+    background: var(--surface) !important;
+    border: 1px solid #d5cfc2 !important;
+    border-radius: 7px !important;
+}
+.jianghu #graduation-modal #tab-best-build select:hover { border-color: #b48a73 !important; }
+.jianghu #graduation-modal #tab-best-build #best-build-algorithm-hint,
+.jianghu #graduation-modal #tab-best-build .build-mode > div,
+.jianghu #graduation-modal #tab-best-build .best-build-intro p {
+    font-size: 13px !important;
+    color: var(--muted) !important;
+    line-height: 1.65 !important;
+}
+.jianghu #graduation-modal #tab-best-build #best-build-algorithm-hint { margin-top: -7px; }
+.jianghu #graduation-modal #tab-best-build .build-limits {
+    padding: 10px 12px !important;
+    color: #3b6050 !important;
+    background: #f0f5ef !important;
+    border: 1px solid #cbdaca !important;
+    border-radius: 6px !important;
+    font-size: 13px !important;
+}
+
+.jianghu #graduation-modal #tab-best-build .build-planning {
+    display: flex;
+    flex-direction: column;
+}
+.jianghu #graduation-modal #tab-best-build .build-mode {
+    max-width: none !important;
+    margin: 0 0 16px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: none !important;
+}
+.jianghu #graduation-modal #tab-best-build .build-inventory {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.3fr;
+    padding: 14px 0;
+    margin: 16px 0 10px;
+    background: var(--paper);
+    border-radius: 8px;
+    text-align: center;
+}
+.jianghu #graduation-modal #tab-best-build .build-inventory > div + div { border-left: 1px solid var(--line); }
+.jianghu #graduation-modal #tab-best-build .build-inventory dd {
+    font-size: 23px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.3;
+    margin: 4px 0 0;
+}
+.jianghu #graduation-modal #tab-best-build .build-inventory small {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 400;
+    margin-left: 4px;
+}
+.jianghu #graduation-modal #tab-best-build .build-inventory small:first-child:not(:only-child) {
+    margin: 0 4px 0 0;
+}
+.jianghu #graduation-modal #tab-best-build .best-build-actions {
+    align-items: stretch !important;
+    flex-direction: column;
+    gap: 12px !important;
+    text-align: left;
+    margin: auto 0 0;
+    border-top: 1px solid var(--line);
+    padding-top: 14px;
+}
+.jianghu #graduation-modal #tab-best-build .best-build-intro,
+.jianghu #graduation-modal #tab-best-build .best-build-intro p { margin: 0 !important; }
+.jianghu #graduation-modal #tab-best-build .best-build-start-btn {
+    min-height: 46px;
+    font-size: 16px;
+    letter-spacing: .04em;
+}
+.jianghu #graduation-modal #tab-best-build .best-build-start-btn::before {
+    font: normal 18px/1 Lucide;
+    content: "\e2b3";
+}
+
+/* 搜索进度和结果共用独立区域。 */
+.jianghu #graduation-modal #tab-best-build .best-build-results {
+    overflow-wrap: anywhere;
+    margin: var(--build-gap) 0 0;
+    scroll-margin-top: 12px;
+}
+.jianghu #graduation-modal #tab-best-build .best-build-results:empty { display: none; }
+.jianghu #graduation-modal #tab-best-build .best-build-loading { text-align: center; }
+.jianghu #graduation-modal #tab-best-build .progress-bar-container { background: #ebe6db; }
+.jianghu #graduation-modal #tab-best-build #best-build-progress-fill { background: var(--accent); }
+.jianghu #graduation-modal #tab-best-build #best-build-cancel-btn {
+    color: var(--accent) !important;
+    min-height: 36px;
+}
+.jianghu #graduation-modal #tab-best-build .best-build-summary { padding: 0; }
+.jianghu #graduation-modal #tab-best-build .best-build-solution { margin-bottom: 0; }
+.jianghu #graduation-modal #tab-best-build .best-build-solution > div:first-child,
+.jianghu #graduation-modal #tab-best-build .best-build-solution > div:first-child > div {
+    flex-wrap: wrap;
+    gap: 8px !important;
+}
+.jianghu #graduation-modal #tab-best-build .best-build-solution > p {
+    font-size: 13px !important;
+    line-height: 1.7;
+    margin-top: 0;
+}
+.jianghu #graduation-modal #tab-best-build .best-build-solution > p [style*="#ffc107"] {
+    color: #885019 !important;
+    background: #faf0dd;
+}
+.jianghu #graduation-modal #tab-best-build .best-build-solution > p [style*="#ff5252"] { color: var(--accent) !important; }
+.jianghu #graduation-modal #tab-best-build .best-build-solution > p [style*="#4caf50"] { color: #25654b !important; }
+.jianghu #graduation-modal #tab-best-build .best-build-solution > div:has(+ .best-build-equips) {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: auto auto;
+    grid-auto-flow: column;
+    gap: 4px 8px;
+    background: var(--paper);
+    padding: 13px 16px;
+    border-radius: 8px;
+    align-items: center;
+}
+.jianghu #graduation-modal #tab-best-build .best-build-solution > div:has(+ .best-build-equips) > span {
+    margin: 0 !important;
+    font-size: 13px;
+}
+.jianghu #graduation-modal #tab-best-build .best-build-solution > div:has(+ .best-build-equips) > span:nth-child(even) {
+    font-size: 19px;
+    font-weight: 600 !important;
+}
+.jianghu #graduation-modal #tab-best-build .best-build-solution > div:has(+ .best-build-equips) > span:nth-child(2) {
+    color: var(--accent) !important;
+    font-size: 23px !important;
+}
+.jianghu #graduation-modal #tab-best-build .best-build-equips > div {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px !important;
+}
+.jianghu #graduation-modal #tab-best-build .best-build-equips > div > div {
+    display: block !important;
+    width: auto !important;
+    min-height: 0 !important;
+    padding: 12px !important;
+    background: var(--surface) !important;
+    border-color: var(--line) !important;
+}
+.jianghu #graduation-modal #tab-best-build .best-build-equips img {
+    width: 38px !important;
+    height: 38px !important;
+    border-color: var(--line) !important;
+    float: right;
+    margin: 0 0 6px 6px !important;
+}
+.jianghu #graduation-modal #tab-best-build .best-build-equips img + div { text-align: left !important; }
+.jianghu #graduation-modal #tab-best-build .best-build-equips img + div > div {
+    font-size: 12px !important;
+    line-height: 1.55 !important;
+}
+.jianghu #graduation-modal #tab-best-build .best-build-equips img + div > div:first-child { font-size: 14px !important; }
+.jianghu #graduation-modal #tab-best-build .best-build-equips img + div > div:nth-child(3) {
+    clear: both;
+    border-top: 1px solid var(--line);
+    padding-top: 6px;
+    font-weight: 600;
+    color: var(--ink) !important;
+}
+.jianghu #graduation-modal #tab-best-build .best-build-equips [style*="#ffa726"],
+.jianghu #graduation-modal #tab-best-build .best-build-equips [style*="#ffb300"] { color: #915812 !important; }
+.jianghu #graduation-modal #tab-best-build .best-build-equips [style*="#4caf50"] { color: #25654b !important; }
+.jianghu #graduation-modal #tab-best-build .best-build-equips [style*="#ff0000"] { color: var(--accent) !important; }
+.jianghu #graduation-modal #tab-best-build .best-build-equips [style*="#2196f3"] { color: #326f96 !important; }
+.jianghu #graduation-modal #tab-best-build .best-build-equips + div {
+    background: var(--paper) !important;
+    border: none !important;
+    border-radius: 8px !important;
+}
+.jianghu #graduation-modal #tab-best-build .best-build-equips + div > div > span { background: var(--surface) !important; }
+
+@container bestbuild (max-width: 750px) {
+    .jianghu #graduation-modal #tab-best-build .build-config { grid-template-columns: minmax(0, 1fr); }
+    .jianghu #graduation-modal #tab-best-build .best-build-equips > div { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container bestbuild (max-width: 520px) {
+    .jianghu #graduation-modal #tab-best-build .best-build-solution > div:has(+ .best-build-equips) {
+        grid-template-rows: none;
+        grid-template-columns: 1fr auto;
+        grid-auto-flow: row;
+        gap: 6px;
+        padding: 10px 12px;
+    }
+    .jianghu #graduation-modal #tab-best-build .best-build-solution > div:has(+ .best-build-equips) > span:nth-child(even) {
+        font-size: 15px;
+        text-align: right;
+    }
+    .jianghu #graduation-modal #tab-best-build .best-build-equips > div > div { padding: 8px !important; }
+    .jianghu #graduation-modal #tab-best-build .best-build-equips img { width: 30px !important; height: 30px !important; }
+    .jianghu #graduation-modal #tab-best-build #bestbuild-bow-types-row { gap: 12px !important; }
+    .jianghu #graduation-modal #tab-best-build #bestbuild-bow-types-checks label { font-size: 13px !important; }
+}
+@container bestbuild (max-width: 335px) {
+    .jianghu #graduation-modal #tab-best-build #bestbuild-bow-types-checks { gap: 4px !important; }
+    .jianghu #graduation-modal #tab-best-build #bestbuild-bow-types-checks label { gap: 3px !important; }
+    .jianghu #graduation-modal #tab-best-build .best-build-equips > div { grid-template-columns: minmax(0, 1fr); }
+    .jianghu #graduation-modal #tab-best-build .build-inventory dd { font-size: 18px; }
+}

@@ -1,0 +1,288 @@
+/* 手动试算共用原表单，工作区宽度独立于左侧装备栏。 */
+.jianghu #graduation-modal #tab-manual {
+    container: manual / inline-size;
+    --manual-gap: clamp(12px, 1.8cqi, 22px);
+    --manual-rule: #e9e5db;
+    color: var(--ink);
+    font: 14px/1.5 var(--sans);
+    font-variant-numeric: tabular-nums;
+}
+.jianghu #graduation-modal #tab-manual * { box-sizing: border-box; min-width: 0; }
+.jianghu #graduation-modal #tab-manual :is(input[type=number],select) {
+    min-width: 0 !important;
+    height: 36px;
+    padding: 5px 9px !important;
+    border: 1px solid #d7d1c4 !important;
+    border-radius: 6px !important;
+    color: var(--ink) !important;
+    background-color: var(--surface) !important;
+    font-size: 14px;
+}
+.jianghu #graduation-modal #tab-manual input[type=number] {
+    text-align: right;
+    text-overflow: ellipsis;
+    font-family: var(--cc-mono);
+    font-size: 15px;
+    appearance: textfield;
+}
+.jianghu #graduation-modal #tab-manual input::-webkit-inner-spin-button { appearance: none; }
+.jianghu #graduation-modal #tab-manual :is(input[type=number],select):focus {
+    outline: 2px solid #efd5c6;
+    outline-offset: 0;
+    border-color: var(--accent) !important;
+}
+.jianghu #graduation-modal #tab-manual button {
+    padding: 6px 11px;
+    min-height: 36px;
+    font-size: 13px;
+}
+.jianghu #graduation-modal #tab-manual button:disabled { opacity: .5; }
+.jianghu #graduation-modal #tab-manual #grad-manual-stat-count-controls {
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+}
+.jianghu #graduation-modal #tab-manual .manual-toolbar {
+    align-items: center !important;
+    gap: 10px var(--manual-gap) !important;
+    padding: 12px var(--manual-gap);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+}
+.jianghu #graduation-modal #tab-manual .manual-toolbar label {
+    align-items: center;
+    flex-direction: row !important;
+    font-size: 13px !important;
+}
+.jianghu #graduation-modal #tab-manual .manual-toolbar select {
+    width: auto;
+    font-weight: 600;
+    cursor: pointer;
+}
+.jianghu #graduation-modal #tab-manual .manual-result {
+    flex: 1 1 235px;
+    margin: 0 !important;
+    text-align: right;
+}
+.jianghu #graduation-modal #tab-manual .manual-result > div {
+    color: #5b594e !important;
+    font-size: 13px !important;
+}
+.jianghu #graduation-modal #tab-manual .manual-result .metric-gold {
+    display: inline-block;
+    vertical-align: middle;
+    color: var(--accent);
+    font: 700 27px/1.2 var(--cc-mono);
+}
+.jianghu #graduation-modal #tab-manual .manual-result .metric-subline { font-size: 13px; }
+
+/* 攻击与穿透矩阵，右侧从上至下为三率和各流派增效。 */
+.jianghu #graduation-modal #tab-manual .manual-editor { padding: var(--manual-gap) 0 0 !important; }
+.jianghu #graduation-modal #tab-manual .manual-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    gap: var(--manual-gap);
+    align-items: start;
+}
+.jianghu #graduation-modal #tab-manual :is(.manual-layout section,#grad-manual-stat-category-panels section,#grad-manual-other-stats,#grad-manual-stat-corrections) {
+    border: 1px solid var(--line) !important;
+    border-radius: 11px !important;
+    background: var(--surface) !important;
+    padding: 14px var(--manual-gap) !important;
+}
+.jianghu #graduation-modal #tab-manual :is(h4,caption,#grad-manual-other-stats summary,#grad-manual-stat-corrections strong) {
+    color: var(--ink) !important;
+    font: 700 17px/1.45 var(--serif) !important;
+    text-align: left;
+    margin: 0 !important;
+}
+.jianghu #graduation-modal #tab-manual .manual-attacks {
+    grid-row: span 2;
+    align-self: stretch;
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    border: 1px solid var(--line);
+    border-top: 0;
+    border-radius: 0 0 11px 11px;
+    padding: 0 var(--manual-gap) 14px;
+    background: var(--surface);
+    table-layout: fixed;
+}
+.jianghu #graduation-modal #tab-manual .manual-attacks caption {
+    padding: 14px var(--manual-gap) 10px;
+    border: 1px solid var(--line);
+    border-bottom: 0;
+    border-radius: 11px 11px 0 0;
+    background: var(--surface);
+}
+.jianghu #graduation-modal #tab-manual .manual-attacks :is(th,td) {
+    padding: 7px 5px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 500;
+}
+.jianghu #graduation-modal #tab-manual .manual-attacks thead th {
+    color: var(--muted);
+    background: var(--paper);
+    font-size: 13px;
+}
+.jianghu #graduation-modal #tab-manual .manual-attacks th:first-child { width: 15%; }
+.jianghu #graduation-modal #tab-manual .manual-attacks tbody tr:not(:first-child) > * {
+    border-top: 1px solid var(--manual-rule);
+}
+.jianghu #graduation-modal #tab-manual .manual-attacks tbody tr:is(:hover,:focus-within) { background: var(--paper); }
+.jianghu #graduation-modal #tab-manual .manual-attacks tr:focus-within th { color: var(--accent); }
+.jianghu #graduation-modal #tab-manual .manual-field {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(80px, 32%);
+    align-items: center;
+    gap: 6px;
+    padding: 7px 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+}
+.jianghu #graduation-modal #tab-manual .manual-field label {
+    color: var(--ink) !important;
+    font-size: 14px !important;
+    font-weight: 400 !important;
+    margin: 0 !important;
+}
+.jianghu #graduation-modal #tab-manual .manual-layout h4 {
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 10px;
+    margin-bottom: 4px !important;
+}
+.jianghu #graduation-modal #tab-manual .manual-layout section .manual-field:last-child { padding-bottom: 0 !important; }
+.jianghu #graduation-modal #tab-manual .manual-attacks .manual-field { display: block; padding: 0 !important; }
+.jianghu #graduation-modal #tab-manual .manual-attacks .manual-field input { padding-inline: 5px !important; }
+.jianghu #graduation-modal #tab-manual .manual-attacks label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+/* 组合操作、分配总量和各分类计数。 */
+.jianghu #graduation-modal #tab-manual #grad-manual-stat-preset-bar {
+    padding: 0 0 12px !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    border-bottom: 1px solid var(--line) !important;
+    background: transparent !important;
+}
+.jianghu #graduation-modal #tab-manual :is(#grad-manual-stat-preset-new,#grad-manual-stat-add-btn,#grad-manual-stat-correction-add-btn) {
+    background: var(--accent);
+    color: white;
+    border-color: transparent;
+}
+.jianghu #graduation-modal #tab-manual :is(#grad-manual-stat-preset-new,#grad-manual-stat-add-btn,#grad-manual-stat-correction-add-btn):hover { background: var(--accent-hover); }
+.jianghu #graduation-modal #tab-manual .manual-totals { margin: 0 0 12px !important; }
+.jianghu #graduation-modal #tab-manual .manual-totals > span:last-child { flex: 1 1 100%; }
+.jianghu #graduation-modal #tab-manual #grad-manual-stat-count-message { color: var(--accent) !important; }
+.jianghu #graduation-modal #tab-manual #grad-manual-stat-count-message:empty { display: none; }
+.jianghu #graduation-modal #tab-manual .manual-totals strong { color: var(--ink) !important; font: 700 18px var(--cc-mono); }
+.jianghu #graduation-modal #tab-manual #grad-manual-stat-count-total { color: var(--accent) !important; }
+.jianghu #graduation-modal #tab-manual #grad-manual-stat-clear-btn { order: 1; margin-left: auto; }
+.jianghu #graduation-modal #tab-manual #grad-manual-stat-category-panels {
+    grid-template-columns: repeat(4, minmax(0,1fr)) !important;
+    align-items: stretch;
+}
+.jianghu #graduation-modal #tab-manual #grad-manual-stat-category-panels section { padding: 12px !important; }
+.jianghu #graduation-modal #tab-manual #grad-manual-stat-category-panels h4 {
+    padding-bottom: 9px;
+    border-bottom: 1px solid var(--line);
+}
+.jianghu #graduation-modal #tab-manual #grad-manual-stat-category-panels section > div {
+    gap: 0 !important;
+    border-color: var(--line) !important;
+}
+.jianghu #graduation-modal #tab-manual .grad-manual-stat-count-row {
+    grid-template-columns: 1fr 31px 36px 31px !important;
+    padding: 9px 0 !important;
+    gap: 3px 0 !important;
+    background: transparent !important;
+    border-radius: 0 !important;
+}
+.jianghu #graduation-modal #tab-manual .grad-manual-stat-count-row + .grad-manual-stat-count-row { border-top: 1px solid var(--manual-rule); }
+.jianghu #graduation-modal #tab-manual .grad-manual-stat-count-row[data-fixed=false] { grid-template-columns: 1fr 31px 36px 31px 36px !important; }
+.jianghu #graduation-modal #tab-manual .grad-manual-stat-count-row span:first-child { padding-right: 3px; font-size: 13px !important; text-wrap: balance; }
+.jianghu #graduation-modal #tab-manual .grad-manual-stat-count-row span:last-child {
+    font-size: 12px !important;
+    text-align: left !important;
+}
+.jianghu #graduation-modal #tab-manual :is(.grad-manual-stat-plus,.grad-manual-stat-minus) {
+    min-height: 32px;
+    border-color: #d7d1c4;
+    border-radius: 6px 0 0 6px;
+    font-size: 17px;
+    background: var(--paper);
+    color: var(--ink);
+}
+.jianghu #graduation-modal #tab-manual .grad-manual-stat-plus { color: var(--accent); border-radius: 0 6px 6px 0; }
+.jianghu #graduation-modal #tab-manual input.grad-manual-stat-row-count {
+    height: 32px;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    border-inline: 0 !important;
+    font-weight: 600;
+}
+.jianghu #graduation-modal #tab-manual .grad-manual-stat-count-row:has(.grad-manual-stat-minus:enabled) > :is(input,span:first-child) {
+    color: var(--accent) !important;
+    font-weight: 600;
+}
+.jianghu #graduation-modal #tab-manual :is(.grad-manual-stat-correction-remove,.grad-manual-stat-remove) {
+    position: static;
+    width: 34px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--accent);
+    font-size: 20px;
+}
+.jianghu #graduation-modal #tab-manual .grad-manual-stat-correction-row {
+    grid-template-columns: minmax(0,1fr) 92px 34px !important;
+    background: var(--paper) !important;
+}
+.jianghu #graduation-modal #tab-manual #grad-manual-stat-corrections strong { font-size: 16px !important; }
+.jianghu #graduation-modal #tab-manual #grad-manual-other-stats summary { cursor: pointer; }
+.jianghu #graduation-modal #tab-manual #grad-manual-other-stats summary::marker { color: var(--accent); }
+
+@container manual (876px <= width <= 930px) {
+    .jianghu #graduation-modal #tab-manual #grad-manual-stat-category-panels section { padding-inline: 8px !important; }
+}
+@container manual (max-width: 875px) {
+    .jianghu #graduation-modal #tab-manual #grad-manual-stat-category-panels { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
+}
+@container manual (max-width: 730px) {
+    .jianghu #graduation-modal #tab-manual .manual-layout { grid-template-columns: minmax(0,1fr); }
+    .jianghu #graduation-modal #tab-manual .manual-toolbar label { flex: 1 1 200px; }
+    .jianghu #graduation-modal #tab-manual .manual-toolbar select { flex: 1; }
+    .jianghu #graduation-modal #tab-manual .manual-result { text-align: center; }
+    .jianghu #graduation-modal #tab-manual #grad-manual-stat-preset-bar { display: grid !important; grid-template-columns: auto 1fr auto auto; gap: 7px !important; }
+    .jianghu #graduation-modal #tab-manual #grad-manual-stat-preset-select { grid-column: 2/-1; }
+    .jianghu #graduation-modal #tab-manual #grad-manual-stat-preset-bar button { padding-inline: 7px; }
+}
+@container manual (max-width: 480px) {
+    .jianghu #graduation-modal #tab-manual #grad-manual-stat-category-panels { grid-template-columns: minmax(0,1fr) !important; }
+    .jianghu #graduation-modal #tab-manual .manual-toolbar label { justify-content: space-between; }
+    .jianghu #graduation-modal #tab-manual .manual-toolbar select { flex: 0 1 60%; }
+    .jianghu #graduation-modal #tab-manual .manual-attacks :is(th,td) { padding: 6px 2px; font-size: 12px; }
+    .jianghu #graduation-modal #tab-manual .manual-attacks th:first-child { width: 14%; }
+    .jianghu #graduation-modal #tab-manual .manual-attacks input[type=number] { padding-inline: 3px !important; text-align: center; }
+    .jianghu #graduation-modal #tab-manual :is(#grad-manual-stat-select,#grad-manual-stat-correction-select) { flex: 1 1 100% !important; }
+    .jianghu #graduation-modal #tab-manual :is(#grad-manual-stat-add-btn,#grad-manual-stat-correction-add-btn) { flex: 1; }
+    .jianghu #graduation-modal #tab-manual .manual-totals > span:last-child { font-size: 12px; gap: 5px !important; justify-content: space-between; }
+    .jianghu #graduation-modal #tab-manual .manual-totals strong { font-size: 15px; }
+    .jianghu #graduation-modal #tab-manual :is(input[type=number],select) { font-size: 16px; height: 40px; }
+    .jianghu #graduation-modal #tab-manual :is(.grad-manual-stat-plus,.grad-manual-stat-minus) { min-height: 40px; }
+    .jianghu #graduation-modal #tab-manual .grad-manual-stat-count-row { grid-template-columns: 1fr 40px 42px 40px !important; }
+    .jianghu #graduation-modal #tab-manual .grad-manual-stat-count-row[data-fixed=false] { grid-template-columns: 1fr 40px 42px 40px 34px !important; }
+}
+@container manual (max-width: 320px) {
+    .jianghu #graduation-modal #tab-manual #grad-manual-stat-preset-bar { grid-template-columns: 1fr 1fr; }
+    .jianghu #graduation-modal #tab-manual #grad-manual-stat-preset-select { grid-column: auto; }
+}
