@@ -43,6 +43,7 @@ def scroll_shift(before, after, pitch):
 
 @dataclass
 class Layout:
+    bottom_margin = .32
     first: tuple
     last: tuple
     columns: int
@@ -72,6 +73,14 @@ class Layout:
                     raise ValueError("详情和定位标记必须在装备点击网格外")
         if gray(frame.crop(self.anchor)).std() < 10:
             raise ValueError("请用固定文字或图标作为定位标记，不要框选纯色区域")
+
+    def selected(self, frame, point):
+        return False
+
+    def read_detail(self, image, recognize, point):
+        header, stats = image.crop(self.title), image.crop(self.stats)
+        return dict(title=read_lines(recognize,header), stats=read_lines(recognize,stats),
+                    image=thumbnail(header,stats))
 
 
 def read_lines(recognize, crop):
@@ -118,11 +127,13 @@ def scan(device, layout, reference, recognize, emit, pages=40, delay=.55):
     previous = None
     repeats = 0
     for page in range(pages):
-        while next_y <= y1 + .32*pitch:
+        while next_y <= y1 + layout.bottom_margin*pitch:
             for col in range(layout.columns):
                 point = (round(x0+col*layout.dx),round(next_y))
-                frame()
-                device.click(point)
+                before = frame()
+                # Only the initial selection can be reused. Two frames can appear highlighted during a switch.
+                if previous is not None or not layout.selected(before,point):
+                    device.click(point)
                 time.sleep(delay)
                 a = frame()
                 for attempt in range(5):
@@ -139,8 +150,7 @@ def scan(device, layout, reference, recognize, emit, pages=40, delay=.55):
                 repeats = repeats+1 if same else 0
                 previous = header,stats
                 emit(dict(page=page+1, point=point, unchanged=same,
-                          title=read_lines(recognize,header), stats=read_lines(recognize,stats),
-                          image=thumbnail(header,stats)))
+                          **layout.read_detail(b,recognize,point)))
                 if repeats >= 3:
                     raise InterruptedError("多次点击后详情都未改变，可能已到空格或点击无效，请核对末行")
             next_y += pitch

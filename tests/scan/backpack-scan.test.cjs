@@ -98,3 +98,19 @@ test('a low-level scan retains the marked substat without a separate eligibility
     rows[0].stats[1]={type:'',value:''};
     assert.match(api.validate(rows[0]),/转律位置/);
 });
+
+test('survival affixes use zero-value slots and retain the raw OCR text and transfer index',()=>{
+    const store=storage();
+    const rows=parse({...sample(),stats:lines('御 55.2','气血最大值 4484','体 77.3','[转]精准率 7.0%','外功防御 38','外功抗性 17.6')});
+    const row=rows[0];
+    assert.equal(api.validate(row),'');
+    assert.match(row.raw,/气血最大值 4484/);
+    row.selected=true;
+    commit(store,rows);
+    const item=JSON.parse(store.getItem(db))[1];
+    assert.deepEqual(item.mainStat,{type:'生存类词条',value:0,isPercent:false});
+    assert.deepEqual(item.subStats.map(s=>s.type),['生存类词条','生存类词条','精准率','生存类词条']);
+    assert.equal(item.dingyinStat.type,'外功抗性');
+    assert.equal(JSON.parse(store.getItem(status))[item.id].subStatIndex,2);
+    assert.ok(api.validate(parse({...sample(),stats:lines('未知防御 30')})[0]));
+});

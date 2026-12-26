@@ -6,7 +6,8 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 SOURCE = Path(__file__).resolve().parent
 TARGET = SOURCE.parents[1]/"static/tools/yysls-tiaolv/backpack-scanner.zip"
-FILES = ("README.md", "start.cmd", "requirements.txt", "scanner.py", "capture.py", "inventory.py")
+FILES = ("README.md", "start.cmd", "requirements.txt", "scanner.py", "capture.py", "inventory.py",
+         "mobile.py", "replay.py", "probe.py")
 
 
 def package():

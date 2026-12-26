@@ -1,0 +1,66 @@
+"""Synthetic layout tests. The private recording is never packaged."""
+from pathlib import Path
+import sys
+import unittest
+
+import numpy as np
+from PIL import Image
+
+sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'tools/tiaolv-scan'))
+from mobile import preset, read_card, project
+from replay import stable_cards
+
+
+def screen(score=80, offset=0, selected=0):
+    image = np.full((592,1280,3),25,np.uint8)
+    for x in (173,477):
+        image[26:98,x:x+124:3] = 145
+        image[161:482,x:x+278] = 225
+    image[119:152,480:566] = score
+    image[8:45,856:937:4] = 220
+    for y in (378,442,505):
+        for x in range(879,1195,63):
+            image[y-2+offset:y+2+offset,x-22:x+22] = 185
+    if selected is not None:
+        x = 879 + selected*63
+        image[326:383,x-28:x+29] = 211
+        image[328:381,x-26:x+27] = 58
+    return Image.fromarray(image)
+
+
+class MobileTest(unittest.TestCase):
+    def test_grid_and_selection(self):
+        image = screen()
+        layout = preset(screen(selected=None))
+        self.assertEqual(layout.first,(879,354))
+        self.assertEqual(layout.last,(1194,482))
+        self.assertEqual(project((1920,1080),(879,354)),(1188,646))
+        self.assertTrue(layout.selected(image,layout.first))
+        self.assertFalse(layout.selected(image,(942,354)))
+        with self.assertRaises(InterruptedError):
+            layout.read_detail(image,None,(942,354))
+        self.assertIsNone(preset(screen(offset=-19,selected=None)))
+        self.assertIsNone(preset(Image.new('RGB',(1280,592))))
+
+    def test_same_stats_different_score(self):
+        frames = [screen(80),screen(80),screen(80),screen(120),screen(120),screen(120)]
+        self.assertEqual(len(list(stable_cards(enumerate(frames)))),2)
+
+    def test_armor_with_banner(self):
+        frame = screen()
+        frame.paste('black',(480,229,494,243))
+        frame.paste('black',(478,267,494,287))
+        frame.paste('black',(628,168,760,200))
+        frame.paste('red',(695,298,756,309))
+        class Recognizer:
+            def text_rec(_,crops):
+                self.assertEqual(crops[8][10,20].tolist(),[0,0,255])
+                words = ['冠胃','120阶','精准率荐','[转|劲荐','套装']+['']*3+['11.7%','88.4']+['']*4
+                return [(word,.99) for word in words],0
+        item = read_card(frame,Recognizer())
+        self.assertEqual([row['text'] for row in item['title']],['冠胄'])
+        self.assertEqual([row['text'] for row in item['stats']],['精准率 11.7%','[转]劲 88.4'])
+
+
+if __name__=='__main__':
+    unittest.main()

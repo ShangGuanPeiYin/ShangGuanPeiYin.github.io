@@ -9,11 +9,13 @@
         ]);
         const levels = [120,115,110,105,100,96];
         const percent = new Set(schema.PERCENT_STATS);
+        const survival = "生存类词条";
+        const survivalNames = ["气血最大值","最大气血值","气血上限","外功防御","体","御","生存向",survival];
         const ding = new Set(Object.values(schema.DINGYIN_RULES).flat().filter(x=>x!=="无"));
-        const sub = [...schema.BASE_SUB_STATS,"最小无相攻击","最大无相攻击",...weapons.map(w=>w.stat),
+        const sub = [...schema.BASE_SUB_STATS.filter(x=>!survivalNames.includes(x)),"最小无相攻击","最大无相攻击",...weapons.map(w=>w.stat),
             "全武学增效","全奇术增伤","单体类奇术增伤","群体类奇术增伤","对首领单位增伤","对玩家单位增效","生存类词条"];
-        const main = [...new Set(Object.values(schema.MAIN_STAT_RULES).flat())];
-        const names = [...new Set([...main,...sub,...ding])].sort((a,b)=>b.length-a.length);
+        const main = [...new Set(Object.values(schema.MAIN_STAT_RULES).flat())].filter(x=>x===survival || !survivalNames.includes(x));
+        const names = [...new Set([...main,...sub,...ding,...survivalNames])].sort((a,b)=>b.length-a.length);
         function clean(s) {
             return s.normalize("NFKC").replace(/\s+/g,"").replaceAll("绳镖","绳标")
                 .replaceAll("手甲","拳甲").replaceAll("舞绫鼓","鼓").replaceAll("唐刀","横刀")
@@ -31,9 +33,10 @@
             const match = s.match(/(?<![-.\d])(\d+(?:\.\d+)?)(%?)$/);
             let label = s.slice(0,match?.index ?? s.length).replace(/[+:]/g,"").replace(/武学增伤$/,"武学增效");
             if (/[·・].*(增效|增伤|增疗)$/.test(label)) label="指定武学技能增伤";
-            const type = names.find(x=>label.endsWith(x)) || "";
-            const value = match ? Number(match[1]) : "";
-            const prefix = type ? label.slice(0,-type.length) : label;
+            const name = names.find(x=>label.endsWith(x)) || "";
+            const prefix = name ? label.slice(0,-name.length) : label;
+            const type = survivalNames.includes(name) && /^(?:\[转\]|【转】|转|主词条|调律)?$/.test(prefix) ? survival : name;
+            const value = type===survival ? 0 : match ? Number(match[1]) : "";
             return {type,value,transfer:/转/.test(prefix),
                 suspect:!match || !type || line.confidence<.9 || !!match[2]!==percent.has(type)
                     || !/^(?:\[转\]|【转】|转|定音|主词条|调律)?$/.test(prefix)};
@@ -83,7 +86,7 @@
             for (const [i,stat] of row.stats.entries()) {
                 const {type,value} = stat;
                 if (i>0 && !type && value==="") { gap=true; continue; }
-                if (!type || !Number.isFinite(value) || value<=0) return "请检查第 "+(i+1)+" 行";
+                if (!type || !Number.isFinite(value) || (type===survival ? value!==0 : value<=0)) return "请检查第 "+(i+1)+" 行";
                 if (gap && i<5) return "请按顺序填写副词条";
                 const allowed = i===0 ? schema.MAIN_STAT_RULES[slot] : i===5 ? schema.DINGYIN_RULES[slot] : sub;
                 if (!allowed.includes(type)) return "词条与部位不符";
@@ -149,7 +152,7 @@
             }
             return added.length;
         }
-        return {parse,assess,validate,commit,kinds,levels,main,sub,ding:[...ding],percent};
+        return {parse,assess,validate,commit,kinds,levels,main,sub,ding:[...ding],percent,survival};
     }
 
     if (typeof module!=="undefined" && module.exports) { module.exports=scanner; return; }
@@ -244,7 +247,17 @@
             val.value=stat.value;
             val.setAttribute("aria-label",title+"数值");
             val.oninput=()=>{stat.value=val.value===""?"":Number(val.value);changed();};
-            const showUnit=()=>{unit.textContent=api.percent.has(stat.type)?"%":"";};
+            const showUnit=()=>{
+                val.disabled=stat.type===api.survival;
+                val.value=val.disabled?"":stat.value;
+                val.placeholder=val.disabled?"占位":"";
+                unit.textContent=api.percent.has(stat.type)?"%":"";
+            };
+            type.addEventListener("change",()=>{
+                if (stat.type===api.survival) stat.value=0;
+                else if (val.disabled) stat.value="";
+                changed();
+            });
             type.addEventListener("change",showUnit);
             showUnit();
             field.append(el("span",title),type,val,unit);

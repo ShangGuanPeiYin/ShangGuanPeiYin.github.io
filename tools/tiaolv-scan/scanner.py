@@ -10,6 +10,7 @@ from rapidocr_onnxruntime import RapidOCR
 
 from capture import Desktop, Mumu, check_stop, init_windows
 from inventory import Layout, checkpoint, scan
+from mobile import preset
 
 
 STEPS = ["点左上第一格的中心", "点右下最后一格的中心（完整行列）",
@@ -18,7 +19,7 @@ STEPS = ["点左上第一格的中心", "点右下最后一格的中心（完整
          "点背包固定标题或标签左上角", "点该固定标记右下角（避开数量和动态背景）"]
 
 
-def calibrate(root, image, cols, rows):
+def calibrate(root, image, cols, rows, suggested=None):
     dialog = tk.Toplevel(root)
     dialog.title("在静态预览上标记位置 · 此时不会操作游戏")
     instructions = tk.StringVar()
@@ -30,10 +31,19 @@ def calibrate(root, image, cols, rows):
     canvas.pack()
     canvas.create_image(0,0,anchor="nw",image=photo)
     points = []
+    if suggested:
+        coords = [suggested.first,suggested.last]
+        for box in (suggested.title,suggested.stats,suggested.anchor):
+            coords.extend([box[:2],box[2:]])
+        points = [(round(x*preview.width/image.width),round(y*preview.height/image.height))
+                  for x,y in coords]
+    initial = points.copy()
     result = []
     def update():
         canvas.delete("marks")
         instructions.set(f"{len(points)+1}/8  {STEPS[len(points)]}" if len(points)<8 else "核对所有点击位置和框选区域，确认后返回")
+        if suggested and points==initial:
+            instructions.set("培养页预设 · 请确认绿点仅覆盖右下背包，黄框和蓝框位于右侧详情")
         for x,y in points:
             canvas.create_oval(x-3,y-3,x+3,y+3,outline="white",fill="#de4029",tags="marks")
         if len(points)>=2:
@@ -52,7 +62,8 @@ def calibrate(root, image, cols, rows):
     def finish():
         coords = [(round(x*image.width/preview.width),round(y*image.height/preview.height)) for x,y in points]
         try:
-            grid = Layout(*coords[:2],cols,rows,*(coords[i]+coords[i+1] for i in (2,4,6)))
+            grid = suggested if suggested and points==initial else Layout(
+                *coords[:2],cols,rows,*(coords[i]+coords[i+1] for i in (2,4,6)))
             grid.validate(image)
             result.append(grid)
             dialog.destroy()
@@ -86,7 +97,7 @@ class App:
             ("客户端",["PC 前台窗口","MuMu SDK"]),
             ("PC 窗口标题含","燕云"),("MuMu 安装目录",r"D:\Software 1\mumu\MuMuPlayer"),
             ("MuMu 实例编号","0"),("包名（留空取屏幕 0）",""),
-            ("完整列数","5"),("完整行数","4"),("最多扫描屏数","40"),("点击后等待秒数","0.6")]):
+            ("完整列数","6"),("完整行数","3"),("最多扫描屏数","40"),("点击后等待秒数","0.6")]):
             ttk.Label(panel,text=label).grid(row=i,column=0,sticky="w",padx=6,pady=4)
             if isinstance(value,list):
                 field = ttk.Combobox(panel,values=value,state="readonly")
@@ -151,7 +162,8 @@ class App:
                 self.device = Desktop(title) if mode.startswith("PC") else Mumu(folder,instance,package)
                 self.reference = self.device.capture()
                 self.root.deiconify()
-                self.layout = calibrate(self.root,self.reference,cols,rows)
+                suggested = preset(self.reference) if mode.startswith("MuMu") and (cols,rows)==(6,3) else None
+                self.layout = calibrate(self.root,self.reference,cols,rows,suggested)
                 self.calibrated = args[:7]
                 self.status.set("校准已完成，请试扫两格。" if self.layout else "校准已取消。")
                 return
