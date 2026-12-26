@@ -37,7 +37,8 @@
             const prefix = name ? label.slice(0,-name.length) : label;
             const type = survivalNames.includes(name) && /^(?:\[转\]|【转】|转|主词条|调律)?$/.test(prefix) ? survival : name;
             const value = type===survival ? 0 : match ? Number(match[1]) : "";
-            return {type,value,transfer:/转/.test(prefix),
+            const transfer=/^(?:\[转\]|【转】|转)$/.test(prefix);
+            return {type,value,transfer,invalidTransfer:/转/.test(prefix) && !transfer,
                 suspect:!match || !type || line.confidence<.9 || !!match[2]!==percent.has(type)
                     || !/^(?:\[转\]|【转】|转|定音|主词条|调律)?$/.test(prefix)};
         }
@@ -66,7 +67,8 @@
                 if (item.unchanged) warn.push("画面未变化");
                 if (affixes.length!==5 || last.length!==1) warn.push("词条不完整或多行");
                 if (rows.some(x=>x.suspect) || item.title.some(x=>x.confidence<.9)) warn.push("文字或单位待核对");
-                if (pos===0 || last.some(x=>x.transfer) || affixes.filter(x=>x.transfer).length>1) warn.push("转律位置待核对");
+                const ambiguous = rows.some(x=>x.invalidTransfer) || pos===0 || pos>4 ||
+                    last.some(x=>x.transfer) || affixes.filter(x=>x.transfer).length>1;
                 if (possible.length>1 || (purple && gold)) warn.push("标题中存在多组等级或品质");
                 if (/承音/.test(text) && !/已承音|未承音|可承音/.test(text)) warn.push("请确认是否已承音");
                 const stats = Array.from({length:6},(_,i)=>(i===5 ? last[0] : affixes[i]) || {type:"",value:""});
@@ -74,14 +76,15 @@
                     /^\/9j\/[A-Za-z0-9+/=]+$/.test(item.image) ? "data:image/jpeg;base64,"+item.image : "";
                 return {index,title,raw:item.stats.map(x=>x.text).join("\n"),image,kind,quality,level:level||"",
                     chengyin:/已承音/.test(text),
-                    transfer:pos>0 && pos<5 ? pos:0,stats,warn,selected:false};
+                    transfer:ambiguous ? null : Math.max(0,pos),stats,warn,selected:false};
             });
         }
         function validate(row) {
             if (!kinds.has(row.kind) || !levels.includes(row.level) || !["金装","紫装"].includes(row.quality))
                 return "请补齐部位、等级和品质";
             const [slot,weapon] = row.kind.split("/");
-            if (row.transfer && !row.stats[row.transfer]?.type) return "请核对转律位置";
+            if (!Number.isInteger(row.transfer) || row.transfer<0 || row.transfer>4 ||
+                (row.transfer && !row.stats[row.transfer]?.type)) return "请核对转律位置";
             let gap = false;
             for (const [i,stat] of row.stats.entries()) {
                 const {type,value} = stat;
@@ -179,6 +182,11 @@
     options(ui("scan-level"),api.levels,"","缺失等级");
     options(ui("scan-quality"),qualities,"","缺失品质");
 
+    function transferText(row) {
+        if (row.transfer===null) return "转律位置待核对";
+        if (!row.transfer) return "待转律 · 未指定词条";
+        return "已转律 · 副 "+row.transfer+" · "+(row.stats[row.transfer].type || "词条缺失");
+    }
     function refresh() {
         api.assess(rows,existing);
         let count=0, needs=0, duplicates=0;
@@ -192,6 +200,7 @@
             label.classList.toggle("needs-review",!!reason);
             button.textContent=(i+1)+" · "+(api.kinds.get(r.kind)||"部位未知")+" "+(r.level||"")+" "+r.quality+" · "+
                 (r.duplicate?"疑似重复":r.error?"待补齐":r.warn.length?"待核对":"可录入");
+            button.append(el("br"),el("span",transferText(r)));
             if (r.selected) count++;
             if (r.duplicate) duplicates++;
             else if (reason) needs++;
@@ -199,6 +208,7 @@
         ui("scan-count").textContent="已选 "+count+" / "+rows.length+"　待核对 "+needs+"　疑似重复 "+duplicates;
         ui("scan-save").disabled=!count;
         const r=rows[current];
+        ui("scan-transfer").textContent=transferText(r);
         ui("scan-warning").textContent=[r.error,...r.warn,r.duplicate?"相同词条已在库中或本批出现，请确认是另一件装备再勾选":""].filter(Boolean).join(" · ");
     }
     function edit(i) {
@@ -208,7 +218,7 @@
         function select(choices,obj,field,label,numeric=false) {
             const input=options(el("select"),choices,obj[field],label);
             input.onchange=()=>{
-                obj[field]=numeric&&input.value?Number(input.value):input.value;
+                obj[field]=numeric && input.value!=="" ? Number(input.value) : input.value;
                 changed();
             };
             return input;
@@ -216,7 +226,10 @@
         detail.replaceChildren(el("strong","第 "+(i+1)+" 格　"+(r.title || "未识别到标题")));
         const warning=el("p");
         warning.id="scan-warning";
-        detail.append(warning);
+        const status=el("div");
+        status.id="scan-transfer";
+        status.setAttribute("aria-live","polite");
+        detail.append(status,warning);
         if (r.image) {
             const img=el("img");
             img.src=r.image;
@@ -233,8 +246,11 @@
         cy.onchange=()=>{ r.chengyin=cy.checked; changed(); };
         label.prepend(cy);
         bar.append(select(api.kinds,r,"kind","部位"),select(api.levels,r,"level","等级",true),
-            select(qualities,r,"quality","品质"),label,select([[1,"副 1 已转律"],[2,"副 2 已转律"],[3,"副 3 已转律"],[4,"副 4 已转律"]],r,"transfer","未标转律",true));
-        bar.lastChild.value=r.transfer||"";
+            select(qualities,r,"quality","品质"),label,select([[0,"待转律 · 未指定词条"],[1,"副 1 已转律"],[2,"副 2 已转律"],[3,"副 3 已转律"],[4,"副 4 已转律"]],r,"transfer","请核对转律位置",true));
+        const transfer=bar.lastChild;
+        transfer.setAttribute("aria-label","转律位置");
+        transfer.options[0].disabled=true;
+        transfer.value=r.transfer??"";
         detail.append(info,bar);
         for (const [j,stat] of r.stats.entries()) {
             const field=el("div"), title=["主词条","副 1","副 2","副 3","副 4","定音"][j];

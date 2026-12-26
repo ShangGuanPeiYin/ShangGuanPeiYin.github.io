@@ -114,3 +114,31 @@ test('survival affixes use zero-value slots and retain the raw OCR text and tran
     assert.equal(JSON.parse(store.getItem(status))[item.id].subStatIndex,2);
     assert.ok(api.validate(parse({...sample(),stats:lines('未知防御 30')})[0]));
 });
+
+test('unmarked gear leaves no transfer entry, including gear with only a main stat',()=>{
+    const store=storage(), plain=sample();
+    plain.stats[1].text='最大外功攻击 77.8';
+    const rows=parse(plain,{...plain,stats:plain.stats.slice(0,1)},sample(1));
+    assert.deepEqual(rows.map(r=>r.transfer),[0,0,1]);
+    for(const r of rows) r.selected=true;
+    assert.equal(commit(store,rows),3);
+    const [,full,partial,marked]=JSON.parse(store.getItem(db));
+    const map=JSON.parse(store.getItem(status));
+    for(const gear of [full,partial]){
+        assert.equal(Object.hasOwn(map,gear.id),false);
+        assert.equal(Object.hasOwn(gear,'subStatIndex'),false);
+    }
+    assert.equal(map[marked.id].subStatIndex,0);
+});
+
+test('conflicting, malformed and misplaced transfer tags require a manual choice',()=>{
+    for(const i of [0,1,2,5]){
+        const item=sample();
+        item.stats[i].text='[转]'+item.stats[i].text;
+        const [row]=parse(item);
+        assert.equal(row.transfer,null);
+        assert.match(api.validate(row),/转律位置/);
+        row.transfer=0;
+        assert.equal(api.validate(row),'');
+    }
+});
