@@ -315,7 +315,7 @@ body:has(#welcome-message:not(.hidden)) .account-select-group:not(:has(option:nt
     justify-content: space-between;
     background: none;
     flex-wrap: wrap;
-    gap: 4px 12px;
+    gap: 0 clamp(20px, 2.5vw, 48px);
     padding: 0;
     margin: 0 0 15px;
     box-shadow: none;
@@ -330,7 +330,14 @@ body:has(#welcome-message:not(.hidden)) .account-select-group:not(:has(option:nt
     gap: clamp(9px, 1.2vw, 23px);
     flex-wrap: nowrap;
 }
-#filter-bar #filter-container { min-width: 0; overflow-x: auto; max-width: 100%; scrollbar-width: none; }
+#filter-bar #filter-container {
+    flex: 1 0 auto;
+    min-width: 0;
+    max-width: 960px;
+    gap: clamp(8px, 2vw - 16px, 22px);
+    overflow-x: auto;
+    scrollbar-width: none;
+}
 .jianghu #filter-bar button, .jianghu #sort-select {
     position: static !important;
     transform: none;
@@ -349,10 +356,19 @@ body:has(#welcome-message:not(.hidden)) .account-select-group:not(:has(option:nt
     font-weight: 500;
     white-space: nowrap;
 }
+.jianghu #filter-container .filter-btn {
+    flex: 1 0 auto;
+    min-width: 44px;
+    height: 48px;
+    padding: 0 4px;
+    font-size: 16px;
+    font-weight: 600;
+    transition: color .15s, border-color .15s;
+}
 .jianghu #filter-bar button:is(.active,:hover) { color: var(--accent); border-bottom-color: var(--accent); }
 .jianghu #filter-bar button.active-big { color: #97430f; }
 .jianghu #filter-bar :is(.active-small,.toggle-off) { color: #26695d; }
-.filter-options { margin-left: auto; }
+.filter-options { margin-left: auto; flex: none; }
 #filter-bar .filter-options button::after { content: "\e071"; font: 12px Lucide; margin-left: 5px; }
 .sort-order { gap: 4px; }
 .sort-order .glyph { font-size: 16px; }
@@ -543,9 +559,7 @@ body:has(#welcome-message:not(.hidden)) .account-select-group:not(:has(option:nt
     .workspace-nav .glyph { display: none; }
     .masthead .header-controls { gap: 5px; }
     .masthead .account-select-group .tiaolv-select { max-width: 7em; }
-    .jianghu #filter-bar { flex-wrap: nowrap; }
-    #filter-bar #filter-container, .filter-options { gap: 9px; }
-    .filter-options { flex: none; }
+    .filter-options { gap: 9px; }
     .library-actions { gap: 10px; }
 }
 @media (max-width: 1040px) {
@@ -638,10 +652,14 @@ body:has(#welcome-message:not(.hidden)) .account-select-group:not(:has(option:nt
     .show-details .attributes-scroll { height: auto; overflow: visible; }
     .library-heading { min-height: 56px; gap: 8px; }
     .library-heading h2 { font-size: 20px; white-space: nowrap; }
-    .jianghu #filter-bar { margin-bottom: 9px; flex-wrap: wrap; gap: 0; }
+    .jianghu #filter-bar { margin-bottom: 9px; }
     .jianghu #filter-bar button, .jianghu #sort-select { min-height: 34px; height: 35px; font-size: 13px; }
-    .jianghu #filter-bar .filter-btn { padding: 0 6px !important; }
-    #filter-bar #filter-container { gap: 7px; }
+    .jianghu #filter-container .filter-btn {
+        height: 44px;
+        padding: 0 10px !important;
+        font-size: 15px !important;
+    }
+    #filter-bar #filter-container { width: 100%; flex: none; }
     .jianghu .library-actions button:is(.primary-btn,.secondary-btn), .jianghu #add-btn {
         min-height: 34px; padding: 6px 10px; gap: 5px; font-size: 13px;
     }
@@ -689,8 +707,6 @@ body:has(#welcome-message:not(.hidden)) .account-select-group:not(:has(option:nt
     .jianghu .site-brand h1 { font-size: 12px; }
     #xinli-hint { font-size: 8px; }
     #library-count { display: none; }
-    .jianghu #filter-bar .filter-btn { padding: 0 3px !important; }
-    #filter-bar #filter-container { gap: 3px; }
     #simulator-panel .sim-header { font-size: 12px; }
     #simulator-panel #character-name { max-width: 28%; }
 }

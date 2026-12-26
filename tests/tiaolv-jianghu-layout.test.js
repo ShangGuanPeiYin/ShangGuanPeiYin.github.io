@@ -26,11 +26,15 @@ const page = fs.readFileSync(path.join(root, "index.html"), "utf8")
         window.addEventListener("load", async () => {
             const el = s => document.querySelector(s);
             const grid = el("#equipment-grid");
+            const filters = el("#filter-container");
             const slots = el(".sim-slots-grid");
             const before = slots.getBoundingClientRect().top;
             const cards = [...grid.querySelectorAll(".equip-card")];
             const result = {
                 total: cards.length,
+                filterWidth: Math.min(...Array.from(filters.children, button => button.offsetWidth)),
+                filterHeight: filters.firstElementChild.offsetHeight,
+                filterOverflow: filters.scrollWidth - filters.clientWidth,
                 visible: cards.filter(c => c.getBoundingClientRect().bottom <= innerHeight).length,
                 slots: [...slots.children].filter(s => s.offsetHeight > 0).length,
                 stats: el(".attributes-scroll").offsetHeight,
@@ -94,6 +98,9 @@ for (const [width, height, visible] of [[1536, 1024, 12], [1280, 720, 8], [390, 
     test(`keeps eight slots visible when scrolling 128 equipment cards at ${width}x${height}`, () => {
         const result = probe(width, height);
         assert.equal(result.total, 128);
+        assert.ok(result.filterHeight >= (width > 900 ? 48 : 44));
+        assert.ok(result.filterWidth >= 44);
+        if (width > 900) assert.equal(result.filterOverflow, 0);
         assert.equal(result.slots, 8);
         assert.ok(result.visible >= visible, JSON.stringify(result));
         assert.equal(result.fixed, true);
