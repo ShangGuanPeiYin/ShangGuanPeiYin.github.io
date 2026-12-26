@@ -164,7 +164,12 @@ class App:
                 self.device = Desktop(title) if mode.startswith("PC") else Mumu(folder,instance,package)
                 self.reference = self.device.capture()
                 self.root.deiconify()
-                suggested = preset(self.reference) if mode.startswith("MuMu") and (cols,rows)==(6,3) else None
+                suggested = preset(self.reference) if mode.startswith("MuMu") and cols==6 and rows in (3,4,5) else None
+                if suggested:
+                    rows = suggested.rows
+                    self.fields[6].delete(0,tk.END)
+                    self.fields[6].insert(0,str(rows))
+                    args[6] = str(rows)
                 self.layout = calibrate(self.root,self.reference,cols,rows,suggested)
                 self.calibrated = args[:7]
                 self.status.set("校准已完成，请试扫两格。" if self.layout else "校准已取消。")

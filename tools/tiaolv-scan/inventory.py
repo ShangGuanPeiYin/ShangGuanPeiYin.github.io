@@ -77,6 +77,9 @@ class Layout:
     def check_page(self, frame):
         """Additional guards for recognized layouts."""
 
+    def empty(self, frame, point):
+        return False
+
     def selected(self, frame, point):
         return False
 
@@ -135,6 +138,8 @@ def scan(device, layout, reference, recognize, emit, pages=40, delay=.55):
             for col in range(layout.columns):
                 point = (round(x0+col*layout.dx),round(next_y))
                 before = frame()
+                if layout.empty(before,point):
+                    return "检测到空格，已停止点击，请核对末行和当前筛选"
                 # Only the initial selection can be reused. Two frames can appear highlighted during a switch.
                 if previous is not None or not layout.selected(before,point):
                     device.click(point)

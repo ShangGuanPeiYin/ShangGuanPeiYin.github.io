@@ -1,4 +1,4 @@
-"""培养 → 装备. All coordinates refer to the 1280 × 592 recording, anchored right."""
+"""培养 → 装备. 1280 × 592 recording and 1920 × 1080 MuMu profiles."""
 import re
 
 import cv2
@@ -14,6 +14,10 @@ def project(size, coords):
 
 
 def region(image, box):
+    if image.size == (1920,1080):
+        # The desktop emulator uses a taller viewport, with two fixed-width cards.
+        return image.crop(tuple(round(v*1.48 if i%2==0 else v*1.46+12)
+                                for i,v in enumerate(box)))
     return image.crop(project(image.size,box))
 
 
@@ -26,6 +30,27 @@ def has_card(image, left=False):
 
 def preset(image):
     """Offer a preview only for the six-column grid when aligned to full rows."""
+    if image.size == (1920,1080):
+        fifth = gray(image.crop((1268,937,1328,944))).mean(1).max()
+        rows = 5 if fifth-gray(image.crop((1268,947,1328,951))).mean()>35 else 4
+        layout = MobileLayout((1298,528),(1767,903 if rows==5 else 810),6,rows,(686,48,1129,302),
+                              (686,354,1129,667),(1261,27,1391,76))
+        if not has_card(image) or not has_card(image,True):
+            return None
+        for y in (528,622,716,810,903)[:rows]:
+            for x in (1298,1392,1486,1580,1673,1767):
+                tile = gray(image.crop((x-33,y-33,x+33,y+33)))
+                if tile.std()<10 and y==layout.last[1]:
+                    continue
+                edge = gray(image.crop((x-30,y+34,x+30,y+42)))
+                gap = gray(image.crop((x-30,y+43,x+30,y+48)))
+                if edge.mean(1).max()-gap.mean()<35:
+                    return None
+        try:
+            layout.validate(image)
+        except ValueError:
+            return None
+        return layout
     if image.height<450 or image.width/image.height<1.6:
         return None
     # Confirm the bottom edges of each of the six tiles, not just a bright area.
@@ -50,6 +75,12 @@ def preset(image):
 class MobileLayout(Layout):
     # A partial bottom row cannot show all four edges of the selection.
     bottom_margin = .035
+
+    def empty(self, frame, point):
+        if self.rows not in (4,5):
+            return False
+        x,y = point
+        return gray(frame.crop((x-33,y-33,x+33,y+33))).std()<10
 
     def check_page(self, frame):
         if not has_card(frame) or not has_card(frame, True):
@@ -88,9 +119,27 @@ def read_card(image, recognize):
         if (gray(region(image,(521,y-8,617,y+8)))<180).mean()<.01:
             boxes[i+2] = (493,y-10,570,y+11)
     crops = [np.asarray(region(image,box).convert('RGB'))[:,:,::-1].copy() for box in boxes]
+    if image.size == (1920,1080):
+        # Exclude pale background lettering after short affixes without a 荐 tag.
+        for i,crop in enumerate(crops[2:8],2):
+            # The grey recommendation badge can be read as a leading "1" in a value.
+            badge = (np.ptp(crop,axis=2)<10) & (crop[:,:,1]<152)
+            columns = np.flatnonzero(badge.mean(axis=0)>.45)
+            if columns.size>=12 and columns[0]>=25:
+                crop = crop[:,:columns[0]]
+            ink = np.flatnonzero((cv2.cvtColor(crop,cv2.COLOR_BGR2GRAY)<175).any(axis=0))
+            if ink.size:
+                crops[i] = crop[:,:max(65,ink[-1]+10)].copy()
+        for i,crop in enumerate(crops[8:],8):
+            ink = np.flatnonzero((cv2.cvtColor(crop,cv2.COLOR_BGR2GRAY)<177).any(axis=0))
+            if ink.size:
+                crops[i] = crop[:,max(0,ink[0]-6):].copy()
     results, _ = recognize.text_rec(crops)
     (kind,k_score),(grade,g_score) = results[:2]
-    kind = re.sub('^冠[胃青宵]?$','冠胄',kind).replace('腔甲','胫甲')
+    kind = re.sub('^冠[胃青宵育]?$','冠胄',kind).replace('腔甲','胫甲')
+    if image.size == (1920,1080):
+        kind = re.sub(r"^月?腕甲電?$", "腕甲", kind).removesuffix("電")
+        grade = re.sub(r"^[^0-9已未需可承]*(?=承音|[0-9]{2,3}阶)", "", grade)
     title = [dict(text=kind,confidence=float(k_score))]
     grade = re.sub(r'(\d{2,3})价',r'\1阶',grade)
     if gray(region(image,boxes[1])).mean()>195 and re.search(r'\d{2,3}阶',grade):
@@ -99,12 +148,14 @@ def read_card(image, recognize):
     r,g,b = np.asarray(region(image,(712,151,758,160))).mean((0,1))
     if r>b+25 and g>b+14:
         title.append(dict(text='金装（按底色推测）', confidence=.8))
-    elif b>g+18 and r>g+8:
+    elif b>g+18 and (r>g+8 or (image.size==(1920,1080) and b>r+20 and r>g)):
         title.append(dict(text='紫装（按底色推测）', confidence=.8))
 
     stats = []
     fallback = None
     for i,((label,a),(value,b)) in enumerate(zip(results[2:8],results[8:])):
+        if image.size==(1920,1080) and i and crops[8+i].min()>145 and not re.search(r'\d',value):
+            break  # no numeric affix below a partially tuned piece
         if '套装' in label or '件套' in label:
             break
         if i and not label and not value:

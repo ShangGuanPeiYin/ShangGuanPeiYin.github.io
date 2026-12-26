@@ -31,6 +31,40 @@ def screen(score=80, offset=0, selected=0):
 
 
 class MobileTest(unittest.TestCase):
+    def test_mumu_1080_grid_and_empty_tail(self):
+        a = np.full((1080,1920,3),25,np.uint8)
+        a[27:76,1261:1391:4] = 220
+        for x in (234,686):
+            a[50:150,x:x+220:4] = 155
+            a[246:610,x:x+440] = 225
+        for y in (528,622,716,810,903):
+            for x in (1298,1392,1486,1580,1673,1767):
+                if x==1767 and y>=810:
+                    continue
+                a[y-32:y+32,x-30:x+30:4] = 130
+                a[y+36:y+39,x-32:x+32] = 210
+            if y==810:
+                frame = Image.fromarray(a)
+                grid = preset(frame)
+                self.assertEqual(grid.rows,4)
+                self.assertTrue(grid.empty(frame,grid.last))
+                self.assertFalse(grid.empty(frame,grid.first))
+                empty = frame.copy()
+                empty.paste("black",(1260,490,1336,566))
+                device = Mock()
+                device.capture.return_value = empty
+                self.assertIn("空格",scan(device,grid,frame,None,None))
+                device.click.assert_not_called()
+                device.scroll.assert_not_called()
+                a[778:842,1737:1797:4] = 130
+                a[846:849,1735:1799] = 210
+        frame = Image.fromarray(a)
+        grid = preset(frame)
+        self.assertEqual(grid.rows,5)
+        self.assertEqual(grid.last,(1767,903))
+        a[550:580,1260:1340] = 25
+        self.assertIsNone(preset(Image.fromarray(a)))
+
     def test_grid_and_selection(self):
         image = screen()
         layout = preset(screen(selected=None))
