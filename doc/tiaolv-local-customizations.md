@@ -26,7 +26,7 @@
 | 转律词库及目标过滤 | getTransmutationVariants、installTransmutationVariantFilter | 保留武器专属过滤/补齐、用户excludedTargets、原词条候选和副词条互斥 |
 | 转律编辑实时刷新 | buildZhuanlvTargetView、readSubStatsByRow、resolveZhuanlvExcludedTargets | 使用当前表单；保留各槽位草稿排除目标；保存仍是单个选定位置 |
 | 最佳配装三模式 | bestBuildTransmutationMode、getTransmutationStateDigest | 模式与排除设置进入候选/缓存语义；同实体互斥用getOriginalEquipId |
-| 最佳配装算法 | best-build-algorithms、legacy-exhaustive、遗传搜索 | 算法注册与主脚本加载依赖保留；承音阈值、弓多选、限制、取消、进度ETA与Top20不丢失 |
+| 最佳配装算法 | best-build-algorithms、legacy-exhaustive、遗传搜索 | 保留算法注册、承音阈值、弓多选、限制、取消与 Top20。遍历按实际弓数计算总数，区分检查与跳过，显示速度及预计剩余时间。遗传搜索从初始种群起更新候选数、代数与复核进度。 |
 | 方案转律覆盖 | transmutationSelections、effectiveEquippedItems、applySchemeTransmutationSelections | 覆盖层计算不改写库；备份白名单与主页/分析入口同步维护 |
 | 流向与流派标签 | resolveEquipFlowType、matchesFlowTypeFilter、buildFlowTypeTagHtml、buildClassPillsHtml | 保留大小外均可语义，列表筛选不变成搜索隐含条件；颜色与全部流派区别保留 |
 | Excel回填 | excel-export、ensureExcel | 等待对应模板就绪；导出使用当前大鹅家模板与有效方案；保留workbookPatch公式/下拉补丁和no-store模板请求 |
