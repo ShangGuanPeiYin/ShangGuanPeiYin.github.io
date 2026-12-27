@@ -1,0 +1,4 @@
+interface:
+  display_name: "调律器数据更新"
+  short_description: "核对大鹅家最新公式与数据，独立编译并验证全部流派，保护自研引擎"
+  default_prompt: "请用 $tiaolv-update-data 只更新大鹅家的数值和公式，保留本站引擎并逐流派核对。"

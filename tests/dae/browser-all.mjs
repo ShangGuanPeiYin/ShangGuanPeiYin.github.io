@@ -17,7 +17,7 @@ console.log('Artifacts:', out);
 const expected = JSON.parse(fs.readFileSync(new URL('expected.json',import.meta.url),'utf8'));
 globalThis.window = globalThis;
 for (const file of ['js/equipment-schema','engines/dae/tables','engines/dae/model',
-    'engines/dae/config','engines/dae/panel','engines/dae/damage','js/engine-runtime-adapter']) {
+    'engines/dae/config','engines/dae/panel','engines/dae/fast-engine','engines/dae/damage','js/engine-runtime-adapter']) {
     await import(new URL('../../static/tools/yysls-tiaolv/assets/'+file+'.js',import.meta.url));
 }
 const {classes, metadata} = DaeConfig;

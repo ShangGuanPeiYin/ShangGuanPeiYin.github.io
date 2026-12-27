@@ -8,6 +8,5 @@ z_local_cal/
 .aider*
 __pycache__/
 *.pyc
-/logs/backpack/
-/logs/tiaolv-mumu/
-/logs/tiaolv-windows/
+/logs/*
+!/logs/codex_changes.md

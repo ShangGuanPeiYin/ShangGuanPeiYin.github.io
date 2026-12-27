@@ -11,6 +11,25 @@ window.DaePanel = (() => {
         const value = Number(stat.value) || 0;
         return {description, source, value:model.isPercentAffix(description) ? value/100 : value};
     }
+    function oneItem(item, slot, options, custom) {
+        const affixes = [];
+        function add(stat, source) {
+            if (stat?.type && !["无","生存向","生存类词条"].includes(stat.type)) {
+                affixes.push(affix(stat, options.className, source));
+            }
+        }
+        // 原装备按实录值计算。搜索传入的装备已包含方案中选择的承音和转律。
+        add(item.mainStat,"首词条");
+        for (const s of item.subStats || []) add(s,"调律");
+        if (!custom) add(item.dingyinStat,"定音");
+        const translated = {slot,chengyin:!!item.isChengyin,quality:item.isPurple ? "purple" : "gold",affixes};
+        translated.affixes = model.applyLoan(translated, {
+            dingyin:!!options.loanDingyin && !custom,
+            affix:!!options.classInputOverrides?.loan_affix
+        });
+        return translated;
+    }
+
     function translate(options) {
         const items = [];
         const max = config.metadata.maxValues;
@@ -20,20 +39,7 @@ window.DaePanel = (() => {
         for (const [key,slot] of Object.entries(slots)) {
             const item = options.equippedItems?.[key];
             if (!item) continue;
-            const affixes = [];
-            const add = (s,source) => {
-                if (s?.type && !["无","生存向","生存类词条"].includes(s.type)) affixes.push(affix(s,options.className,source));
-            };
-            // 原装备按实际录入值算。承音模拟和转律方案已在候选生成时换好词条。
-            add(item.mainStat,"首词条");
-            for (const s of item.subStats || []) add(s,"调律");
-            if (!custom) add(item.dingyinStat,"定音");
-            const translated = {slot,chengyin:!!item.isChengyin,quality:item.isPurple ? "purple" : "gold",affixes};
-            translated.affixes = model.applyLoan(translated, {
-                dingyin:!!options.loanDingyin && !custom,
-                affix:!!options.classInputOverrides?.loan_affix
-            });
-            items.push(translated);
+            items.push(oneItem(item, slot, options, custom));
         }
         const extra = [];
         if (custom) {
@@ -90,6 +96,40 @@ window.DaePanel = (() => {
         return {raw, panel:display(raw)};
     }
 
+    // 单次搜索内装备对象不可变。分槽缓存，换角色、版本、弓或心法时由调用方新建上下文。
+    function createSearch(ctx, options) {
+        if (options.modifiers || (options.loanDingyin && options.loanDingyinValue?.some(Number))) {
+            return equippedItems => calculate({...options, equippedItems}, ctx);
+        }
+        const enabled = options.talentsEnabled ?? !options.classInputOverrides?.disable_talents;
+        const sum = model.createPanel(ctx, enabled);
+        const cache = Object.entries(slots).map(([key, slot]) => ({key, slot, items:new WeakMap()}));
+        const compiled = [];
+        return (equippedItems, needsPanel) => {
+            compiled.length = 0;
+            for (let i = 0; i < cache.length; i++) {
+                const {key,slot,items} = cache[i];
+                const item = equippedItems[key];
+                if (!item) continue;
+                let code = items.get(item);
+                if (!code) {
+                    code = model.compileItem(oneItem(item, slot, options, false));
+                    items.set(item, code);
+                }
+                compiled.push(code);
+            }
+            const raw = sum(compiled);
+            const panel = needsPanel ? {
+                最小外功攻击:raw.最小外功攻击,
+                最大外功攻击:raw.最大外功攻击,
+                实际精准率:model.rate("精准率", raw.精准率),
+                实际会心率:model.rate("会心率", raw.会心率),
+                实际会意率:model.rate("会意率", raw.会意率)
+            } : null;
+            return {raw, panel};
+        };
+    }
+
     // 手填模式接受已折算的最终值。以当前流派表的单位还原，避免二次折算。
     function fromDisplay(panel, ctx) {
         const raw = {};
@@ -106,5 +146,5 @@ window.DaePanel = (() => {
         }
         return {raw,panel};
     }
-    return {calculate, fromDisplay};
+    return {calculate, fromDisplay, createSearch};
 })();

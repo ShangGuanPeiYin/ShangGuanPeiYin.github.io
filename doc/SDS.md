@@ -2,16 +2,17 @@
 
 > 编写日期：2026-11-08。代码基线：`fa6a1a9b9de81f81415e710f7131d6e827bc598f`。业务依据：本轮用户逐项确认。实现与验证状态见 [SRS](SRS.md) 和 [验证说明](verification.md)。
 
-本文描述基线代码及下文标注的2026-11-11上游兼容增量；未来目标见 [SRS](SRS.md)。用户存储与迁移格式保持不变；引擎导出数据新增上游workbookPatch字段，见下节。未实现的需承音持久化、整体恢复等需求不能直接从本文推导为可用功能。
+计算和搜索部分已于 2026 年 12 月 27 日更新。11 月的 Q7 快照记录保留在文末，供历史复核。当前数值链路见[计算流程](装备面板与毕业率计算流程.md)，需求见 [SRS](SRS.md)。
 
 ## 模块与加载
 
 | 源文件 | 当前职责与定位符号 |
 | --- | --- |
 | [index.html](../static/tools/yysls-tiaolv/index.html) | DOM、脚本顺序、查询版本与页面更新时间 |
-| [engine-bootstrap.js](../static/tools/yysls-tiaolv/assets/js/engine-bootstrap.js) | 固定 q7、引擎资源加载 |
-| [engine-runtime-adapter.js](../static/tools/yysls-tiaolv/assets/js/engine-runtime-adapter.js) | 应用和 Q7 的运行时适配 |
-| [Q7 runtime](../static/tools/yysls-tiaolv/assets/engines/q7/excel-runtime.js) | calculate、calculatePanel、calculateFromPanel、ensureExcel |
+| [engine-bootstrap.js](../static/tools/yysls-tiaolv/assets/js/engine-bootstrap.js) | 加载 `dae` 目录内的静态数据和本站自研模块 |
+| [engine-runtime-adapter.js](../static/tools/yysls-tiaolv/assets/js/engine-runtime-adapter.js) | 提供 YYSLSCalculation 的 calculate、calculatePanel、calculateFromPanel、exportClassInputData、createSearch 等接口 |
+| [面板规则与数据映射](../static/tools/yysls-tiaolv/assets/engines/dae/model.js)、[面板输入](../static/tools/yysls-tiaolv/assets/engines/dae/panel.js) | 按流派、版本及配置汇总原始属性，转换为面板或工作簿输入 |
+| [公式编译器](../tools/tiaolv-compiler/)、[生成物](../static/tools/yysls-tiaolv/assets/engines/dae/fast-engine.js)、[输出适配](../static/tools/yysls-tiaolv/assets/engines/dae/damage.js) | 构建时解析公式、生成 WASM，浏览器按表初始化、计算毕业率或全量输出 |
 | [app.min.js](../static/tools/yysls-tiaolv/assets/js/app.min.js) | AppState、UIManager、GradModal；装备、方案和搜索主流程 |
 | [local-customizations.js](../static/tools/yysls-tiaolv/assets/js/local-customizations.js) | 备份校验恢复、转律扩展、数量分配、显示及历史迁移 |
 | [best-build-algorithms.js](../static/tools/yysls-tiaolv/assets/js/best-build-algorithms.js) | 算法注册、品质候选去重、遗传核心 |
@@ -19,17 +20,17 @@
 | [cloud-backup.js](../static/tools/yysls-tiaolv/assets/js/cloud-backup.js) | 登录、摘要、延迟上传、冲突和快照 |
 | [excel-export.js](../static/tools/yysls-tiaolv/assets/js/excel-export.js) | 当前数据回填工作簿并下载 |
 
-页面先加载 bootstrap，再载入 best40 数据、runtime adapter、回收站、本地扩展、算法注册中心和主脚本；之后是 custom-selects、固定 Supabase 2.57.4 SDK、云备份、Excel 导出。OCR 依赖 Tesseract 异步加载。动态引擎资源顺序由 bootstrap 管理，不沿用历史文档的静态双 WASM 顺序。
+页面先加载装备存档结构和 bootstrap。bootstrap 依次加载 `tables`、`model`、`config`、`panel`、`fast-engine`、`damage`，再由运行时适配器向业务模块提供统一接口。第三方计算站点无需联网访问。
 
-生产为 Q7 单体 `assets/wasm/q7/yysls_calc.wasm`，引擎资源位于 `assets/engines/q7/`，模板位于 `excels/q7/`。`YYSLS_ACTIVE_ENGINE` 固定 q7；`YYSLSExcelRuntime` 暴露 ready、panelReady、ensureExcel、calculate、calculatePanel、calculateFromPanel、exportClassInputData、clearCache。契约不提供 compiled best-build 方法；历史文档中对应接口不能当作当前公共能力。
+数据命名空间 `YYSLS_ACTIVE_ENGINE = "dae"` 保持存档兼容。运行库和计算表位于 `assets/engines/dae/`，工作簿位于 `excels/dae/`。编译器根据每张表的输出坐标构造依赖图，对常量求值并复用有相同运算和操作数顺序的表达式，保留浮点运算次序。生成的 WASM 模块内嵌在 `fast-engine.js`，由 `TiaolvEngine` 按表惰性实例化。入口 `scorer` 固定表格并返回初筛回调，`calculate` 返回全部结果。两条路径都使用同一张表的双精度毕业率计算。手写源码和生成文件边界见[项目技能](../.agents/skills/tiaolv-update-data/SKILL.md)。
 
 ## 数据流
 
 ```mermaid
 flowchart TD
   A[当前角色装备与方案] --> B[应用有效模拟与计算环境]
-  B --> C[Q7 运行时生成面板]
-  C --> D[对应流派输出与毕业基准]
+  B --> C[本站面板生成未舍入属性]
+  C --> D[自研 WASM 计算对应流派版本的输出]
   D --> E[秒伤与毕业率]
   A --> F[候选过滤及承音转律变体]
   F --> G[搜索 满定音 条件检查]
@@ -60,7 +61,7 @@ flowchart TD
 
 算法注册对象包含 id、name、description、search(context)，公开到 `YYSLSBestBuildAlgorithms`。遗传核心 `GENETIC_DEFAULTS` 当前为：4 岛、每岛种群 64、最多 40 代、精英 8、锦标赛 4、交叉率 0.85、变异率范围 0.12～0.35、每 5 代迁移 4 个、停滞阈值 10 代、档案容量 200。这些是源码默认设置，不是实际每次必定运行的代数，也不是强化学习训练或 checkpoint 参数。
 
-默认遍历结果按 rate、sequence 排序，遗传终排按 rate；最终方案身份包含原始装备与承音状态。用户目标的成本次排序、完整等价关系合并需参见 SRS 差异表。取消标志为 bestBuildCancelled，循环与复核阶段会检查，取消结果不保留本次中间解；旧结果保留语义仍有差异。
+耦合搜索环境的预处理只在一次搜索内复用。每种弓分别建立 `createSearch` 评分器，按槽位复用已转换的装备词条。面板限制在完整评分前检查。默认遍历与遗传共用 `createShortlist`，按实物与承音安排保留最佳变体。复核后按未舍入毕业率降序、需承音件数升序、实际转律件数升序和首次顺序排序。取消时检查 `bestBuildCancelled`，丢弃本次中间结果，同角色同流派的上次完成结果仅供查看。
 
 ## 方案应用与重载
 
@@ -73,7 +74,7 @@ flowchart LR
   E --> F[重载时查当前装备库]
 ```
 
-`applyBuild` 从原始 ID 查库，当前还有名称与部位回退查找；这条回退与“缺失不自动替换”的目标需要专项检查。`saveSimulatorState` 保存 ID 和覆盖设置，重载以库中记录为准。当前未见需承音安排独立保存，不能保证重载保留承音模拟；搜索满定音是否持续同样需动态验证。记录这些缺口，不在文档任务中设计或发布新 schema。
+`applyBuild` 通过原始 ID 关联装备，方案中单独存储承音、转律和满定音设置。重载后按最新原始装备叠加仍有效的模拟项，再调用本地计算接口。
 
 ## 云备份与恢复现状
 

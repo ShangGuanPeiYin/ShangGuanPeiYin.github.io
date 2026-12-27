@@ -19,11 +19,11 @@ Publish successful edits unless the user asks for analysis only or no publicatio
 
 ## Tiaolv calculator engine
 
-The live tool runs a single calculator engine: the **Q7 original** engine, which references `yysls.leoq7.com`. There is no engine switch and no second/Assistant engine. `yysls.leoq7.com` is the complete upstream: Panel values, formulas, combined WASM, DPS, RDPS, graduation rates, workbook versions, templates, and best-build scoring. All numeric values, including season resistance, follow upstream without local overrides.
+The live tool has one locally developed calculator. The only source of numerical data, formulas and templates is 大鹅家 (`https://yysls-hello.cc/`). Use the project skill [.agents/skills/tiaolv-update-data/SKILL.md](.agents/skills/tiaolv-update-data/SKILL.md) for each data update. Preserve the handwritten compiler and runtime in `tools/tiaolv-compiler/`, the local panel, adapter, search and UI. Never replace them with upstream code. Upstream scripts are offline references only.
 
-The `study/q7/` directory holds Q7 numeric-reference snapshots (`new` = latest, `old` = previous).
+The `dae` namespace identifies the data and preserves saved settings. The browser uses the locally compiled `assets/engines/dae/fast-engine.js`. Rebuild this file from the verified tables with the local compiler. Stop publication on unsupported formulas, changes outside the data update allowlist or any mismatch with the reference.
 
-Q7 production snapshots are namespaced under `static/tools/yysls-tiaolv/assets/engines/q7/`, `assets/wasm/q7/`, and `excels/q7/`. Preserve these snapshots for reference.
+Preserve `study/q7/`, `assets/engines/q7/`, `assets/wasm/q7/` and `excels/q7/` for historical reference. Do not load Q7 in production.
 
 ## Local app and customization preservation
 
@@ -45,11 +45,9 @@ for test_file in tests/tiaolv/*.mjs; do node "$test_file" || exit 1; done
 
 ## Tiaolv tests
 
-- Q7 parity and browser checks live in `tests/q7/`:
-  - `node tests/q7/q7-dual-engine-parity.mjs` — 1,000,000-case Float64 parity against upstream;
-  - `node tests/q7/q7-site-parity.mjs` — site-level runtime parity;
-  - `node tests/q7/browser-runtime-parity.mjs` — headless browser check (requires `YYSLS_BROWSER_URL`);
-  - `tests/q7/check-baseline.sh` — Q7 asset hash baseline.
+- For engine or data changes, check reproducibility with `node tools/tiaolv-compiler/build.mjs --check`. Against the reviewed source snapshot run `node tools/tiaolv-compiler/verify.mjs <source>` and `node tests/dae/parity.mjs <source> --random 10`. Verify every flow and table version before updating saved expected values.
+- Run `node tests/dae/parity.mjs` for saved references and `node tests/dae/browser-all.mjs` for browser and XLSX verification. See [doc/verification.md](doc/verification.md) for scope and prerequisites.
+- `tests/q7/` covers archived assets only.
 - Frontend app regression tests live in `tests/tiaolv/`.
 
 ## Tiaolv JS version tags
@@ -65,7 +63,7 @@ for test_file in tests/tiaolv/*.mjs; do node "$test_file" || exit 1; done
 - `local-customizations.js`
 - `generated-best40-stats.js`
 
-Q7 引擎脚本的版本号在 `static/tools/yysls-tiaolv/assets/js/engine-bootstrap.js` 中维护（`assets/engines/q7/*.js?v=`）。
+现役数据与引擎脚本的版本号在 `static/tools/yysls-tiaolv/assets/js/engine-bootstrap.js` 中维护（`assets/engines/dae/*.js?v=`）。
 
 同一次推送中多次修改同一文件，只需在最终推送时更新一次版本号即可。
 
@@ -78,7 +76,7 @@ Q7 引擎脚本的版本号在 `static/tools/yysls-tiaolv/assets/js/engine-boots
 1. `static/tools/yysls-tiaolv/index.html` 中 `#xinli-hint` 的 `data-site-update-time` 属性（页面实际显示值）；
 2. `static/tools/yysls-tiaolv/index.html` 中 `#xinli-hint` 的占位文字。
 
-Q7 引擎文件的 `?v=` 在 `engine-bootstrap.js` 中维护；`engine-bootstrap.js` 自身在 `index.html` 的 `?v=` 需同步更新。
+更新现役计算资源时，在 `engine-bootstrap.js` 中维护对应文件的 `?v=`，并同步更新其自身在 `index.html` 的 `?v=`。
 
 不要修改各流派 `classRotationStats.*.updateTime`，那些字段表示对应 Excel/流派数据本身的更新时间，不是网站发布时间。
 

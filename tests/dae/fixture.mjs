@@ -41,3 +41,37 @@ export function prepare(variant, school, model=globalThis.DaeModel) {
     }
     return {equippedItems,list};
 }
+
+// Perturb both the local representation and the native reference representation
+// in parallel. No production conversion or calculator is used to build these rows.
+export function variedOutfit(index, school, random) {
+    const result=prepare(0,school);
+    const types=[
+        ['劲',96],['势',96],['敏',96],['最大外功攻击',150],['最小外功攻击',150],
+        ['最大无相攻击',85],['最小无相攻击',85],['最大'+school.slice(0,2)+'攻击',85],
+        ['最小'+school.slice(0,2)+'攻击',85],['会心率',17.3,true],['会意率',8.65,true],
+        ['精准率',17,true],['全武学增效',6.11,true],['对首领单位增伤',6.39,true]
+    ];
+    const round=n=>Math.round(n*100)/100;
+    for(const [i,item] of Object.values(result.equippedItems).entries()) {
+        const other=result.list[i];
+        item.isPurple=random()<0.2;
+        other.quality=item.isPurple?'purple':'gold';
+        item.isChengyin=other.chengyin=random()<0.5;
+        for(const [j,stat] of [item.mainStat,...item.subStats,item.dingyinStat].entries()) {
+            const a=other.affixes[j];
+            if (j>0 && j<5 && (index===0 || random()<0.8)) {
+                const [type,max,percent=false]=index===0 ? types[9+(i+j)%3] : types[Math.floor(random()*types.length)];
+                stat.type=a.description=type;
+                stat.isPercent=percent;
+                stat.value=index===0 ? max : round(max*random());
+            } else stat.value=round(stat.value*(0.3+0.7*random()));
+            a.value=stat.isPercent ? stat.value/100 : stat.value;
+        }
+        if (random()<0.25) {
+            item.dingyinStat=null;
+            other.affixes.pop();
+        }
+    }
+    return result;
+}

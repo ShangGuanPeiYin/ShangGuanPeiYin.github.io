@@ -7,7 +7,18 @@
             ready:Promise.resolve(), isExcelReady:() => true,
             async ensureExcel() { return runtime; },
             loadedExcelFlows:() => Object.keys(config.metadata.classRotationStats),
-            clearCache() { damage.clearCache(); },
+            // Scorers are scoped to one search. There is no global result cache to invalidate.
+            clearCache() {},
+            createSearch(options, acceptsPanel = null) {
+                const ctx = config.context(options);
+                const valuesFor = panel.createSearch(ctx,options);
+                const score = damage.createScorer(ctx);
+                return equippedItems => {
+                    const values = valuesFor(equippedItems,!!acceptsPanel);
+                    if (acceptsPanel && !acceptsPanel(values.panel)) return null;
+                    return score(values);
+                };
+            },
             calculatePanel(options) {
                 return panel.calculate(options,config.context(options)).panel;
             },

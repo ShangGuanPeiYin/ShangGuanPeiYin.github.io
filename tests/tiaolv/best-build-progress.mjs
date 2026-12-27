@@ -75,6 +75,9 @@ owner.calculateBuildRate = (equipped, school, bow, set, xinfa, fast) => {
     if (fast) checked.push([equipped.weapon1.id, equipped.weapon2.id, equipped.hands.id, bow].join("|"));
     return { rate: equipped.ring.id, dps: 1, damage: 1 };
 };
+context.Calculator._panelOptions = (_,school,bow,xinfa,set) => ({school,bow,xinfa,set});
+context.window.YYSLSCalculation.createSearch = ({school,bow,xinfa,set}) =>
+    items => owner.calculateBuildRate(items,school,bow,set,xinfa,true).rate;
 const run = async ({school = "鸣金霆", bows = ["precision"], max = null, lock = null, settings = null} = {}) => {
     owner.state.bestBuildLockedConvertible = lock;
     checked.length = 0;

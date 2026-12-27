@@ -1,25 +1,20 @@
-// 仅依赖最终面板和输出配置。评分和 Excel 导出使用相同的覆盖单元格。
+// 评分、最终复核和 Excel 导出使用同一组单元格输入。
 window.DaeDamage = (() => {
     "use strict";
     const model = window.DaeModel;
-    function inputs({raw},ctx) {
-        const cells = model.buildPzOverrideFromPanel(raw,ctx.id,{
-            selectedFlow:ctx.id, xinfaLoadout:ctx.xinfaLoadout, sets:{[ctx.id]:ctx.set?.id || "none"}
-        });
-        if (!cells) throw new Error("无法生成流派输入：" + ctx.name);
-        if (ctx.table.meta.dv?.G1?.includes(ctx.armory)) cells.G1 = ctx.armory;
-        return cells;
+    const engine = window.TiaolvEngine;
+    function createScorer(ctx) {
+        const inputs = model.createInputs(ctx);
+        const rate = engine.scorer(ctx.table,ctx.mode);
+        return ({raw}) => {
+            const value = rate(inputs(raw));
+            if (!Number.isFinite(value)) throw new Error("毕业率计算失败：" + ctx.table.file);
+            return value * 100;
+        };
     }
-    const cache = new Map();
     function calculate(values,ctx) {
-        const cells = inputs(values,ctx);
-        const key = ctx.table.file + JSON.stringify(cells);
-        let result = cache.get(key);
-        if (!result) {
-            result = model.calcSchool(ctx.name,cells,{});
-            if (cache.size >= 4096) cache.delete(cache.keys().next().value);
-            cache.set(key, result);
-        }
+        const cells = model.createInputs(ctx)(values.raw);
+        const result = engine.calculate(ctx.table,cells,ctx.mode);
         if (![result.adps,result.rdps,result.rate,result.total].every(Number.isFinite)) {
             throw new Error("大鹅家计算表返回无效结果：" + ctx.table.file);
         }
@@ -32,11 +27,11 @@ window.DaeDamage = (() => {
         };
     }
     function workbook(values,ctx) {
-        const ov = inputs(values,ctx);
+        const ov = model.createInputs(ctx)(values.raw);
         const fields = Object.keys(ov);
         return {className:ctx.name,flowName:ctx.name, workbookName:ctx.table.file, fields,
             cells:fields.map(key=>"期望!"+key), kinds:fields.map(key=>typeof ov[key]==="string"?"str":"num"),
             values:fields.map(key=>ov[key]), panel:values.panel};
     }
-    return {calculate,workbook,clearCache:() => cache.clear()};
+    return {calculate,workbook,createScorer};
 })();

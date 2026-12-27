@@ -32,8 +32,8 @@ window.DaeConfig = (() => {
         const table = versionOf(name, options.flowVersion);
         const mode = Number(options.classInputOverrides?.output_mode) === 1 ? "唐刀" : "陌刀";
         model.select(table.meta.ver, mode);
-        const list = model.getXinfaForFlow(id);
-        const defaults = model.getDefaultXinfaLoadout(id);
+        const list = model.getXinfaForFlow(id, table.meta.ver, mode);
+        const defaults = model.getDefaultXinfaLoadout(id, list);
         const choices = defaults.map(x => x?.group ? list.filter(y => y.group === x.group) : [x]);
         const requested = (options.xinfa || []).map(x => xinfaAliases[x] || x);
         const used = new Set();

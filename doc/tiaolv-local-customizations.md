@@ -6,7 +6,9 @@
 
 ## 上游边界
 
-大鹅家是当前唯一计算来源。装备存档结构在 `assets/js/equipment-schema.js`，计算契约在 `assets/js/engine-runtime-adapter.js`，配置、面板和伤害实现在 `assets/engines/dae/`。只传入方案覆盖后的有效装备、流派及配置。引擎无权写入装备库，既有承音装备按存档值读取，模拟满值需要显式选择。数值更新与对照方法见[计算流程](装备面板与毕业率计算流程.md)。保留 Q7 资源供历史复核，网页不加载 Q7 脚本、WASM、预计算词条或工作簿。不得用参考站前端覆盖本站。
+大鹅家是唯一的数据、公式与模板来源。网页只使用本站的面板与 WASM 引擎。同步数据必须走[项目更新技能](../.agents/skills/tiaolv-update-data/SKILL.md)，保护 `tools/tiaolv-compiler/` 及所有手写引擎和前端代码。编译产物 `assets/engines/dae/fast-engine.js` 仅由本地构建生成。上游求值器仅用于离线对照，Q7 归档仅供历史复核。
+
+装备存档结构在 `assets/js/equipment-schema.js`，计算契约在 `assets/js/engine-runtime-adapter.js`，配置、面板和伤害实现在 `assets/engines/dae/`。只传入方案覆盖后的有效装备、流派及配置。引擎无权写入装备库，既有承音装备按存档值读取，模拟满值需要显式选择。数值更新与对照方法见[计算流程](装备面板与毕业率计算流程.md)。
 
 ## 当前功能与保护位置
 
@@ -29,7 +31,7 @@
 | 转律编辑实时刷新 | buildZhuanlvTargetView、readSubStatsByRow、resolveZhuanlvExcludedTargets | 使用当前表单；保留各槽位草稿排除目标；保存仍是单个选定位置 |
 | 最佳配装与搜索条件 | bestBuildTransmutationMode、getBestBuildCacheKey、getTransmutationStateDigest | 保留三模式。角色、装备与转律排除项、弓诀、算法、流派限制、承音上限、高级设置和计算环境都参与缓存校验。未勾选弓时沿用当前弓，包括无弓诀。条件变化会停止旧任务并阻止应用旧方案。取消后只读查看同角色、同流派的上次完成结果。 |
 | 最佳配装算法 | best-build-algorithms、createExhaustivePlan、legacy-exhaustive、遗传搜索 | 保留算法注册、承音阈值、弓多选、限制、取消与 Top20。遍历排除同一实体自配，未锁定的同类型双武器只取无序对。按承音预算分别统计装备套数与转律、弓展开后的方案数，显示部位明细。检查速度不计跳过的分支。大型搜索可手动切换到近似搜索。遗传搜索从初始种群起更新候选数、代数与复核进度。 |
-| 大背包评分 | createSearchRate、exportClassInputData、calculateBuildRate | 超过 512 个方案时按原表毕业率初筛。上游表格升级后复测每个版本，确保初筛与完整评分相等。终排用完整接口复算。 |
+| 配装评分 | createSearchRate、YYSLSCalculation.createSearch、TiaolvEngine.scorer、calculateBuildRate | 两种搜索均按当前配置和弓建立独立评分器，使用与完整计算相同的表格输入。换装按槽位复用词条转换，保留原始累加顺序。终排用完整接口复核。每次更新逐流派、逐版本对照原始结果。 |
 | 配装排序与去重 | compareBuilds、createGeneticPlan、getOriginalEquipId | 先按实体和承音安排保留最佳变体，未锁定的同类双武器互换只算一套。先比未舍入毕业率，再比新增承音件数、实际转律件数和顺序。遗传搜索按武器占用和承音额度生成合法候选，同批去重后评分，报告实际代数。 |
 | 方案模拟 | chengyinSelections、transmutationSelections、effectiveEquippedItems、applySchemeTransmutationSelections | 保存槽位和实物 ID，按满传律模拟需承音装备，已承音装备沿用实录值。应用时同步满定音。转律绑定来源词条，失效时提示并取消对应模拟。保留独立取消、备份校验和回收站引用清理。 |
 | 流向与流派标签 | resolveEquipFlowType、matchesFlowTypeFilter、buildFlowTypeTagHtml、buildClassPillsHtml | 保留大小外均可语义，列表筛选不变成搜索隐含条件；颜色与全部流派区别保留 |

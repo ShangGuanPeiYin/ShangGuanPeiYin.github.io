@@ -10,7 +10,9 @@
 
 | 场景编号 | 关联需求／机制 | 输入与预期 | 证据或覆盖缺口 |
 | --- | --- | --- | --- |
-| V-01 | SRS-CALC-001、GDD-CALC-001 | 基准过旧产生 102%，原样展示 | 旧 Excel 公式已静态核对；当前 UI 场景未运行 |
+| V-01 | SRS-CALC-001、GDD-CALC-001 | 超过基准的毕业率保留原值 | 方案重载对照见 V-07 |
+| V-13 | SRS-CALC-002 | 逐流派、逐版本比较相同装备的面板、输入、完整输出与搜索评分 | 引擎、原始脚本、浏览器分开检查，见下文 |
+| V-14 | SRS-CALC-003 | 只更新数值与公式，保护手写引擎源码 | [项目技能](../.agents/skills/tiaolv-update-data/SKILL.md)与可重复构建检查 |
 | V-02 | SRS-SEARCH-002、GDD-CHENGYIN-002 | 115、119、120 级，91.99%、92%、95.99%、96% 品质，含生存类词条 | best-build-progress.mjs 已核对实际候选 ID |
 | V-03 | SRS-SEARCH-001、002 | 110 级已承音实物不占额度。上限 0 时不允许低等级未承音装备。遗传搜索找到唯一可行搭配 | best-build-progress.mjs 与 genetic-search-regression.mjs 已通过 |
 | V-04 | SRS-SEARCH-004、005 | 100.004 排在 100.001 前，同分先少承音再少转律，不同承音安排保留 | 202 套同分、转律变体和独立枚举对照均通过 |
@@ -25,27 +27,52 @@
 
 ## 可执行检查
 
-以下命令从仓库根目录执行。本次执行结果见下节。
+以下命令从仓库根目录执行。先按[项目更新技能](../.agents/skills/tiaolv-update-data/SKILL.md)准备可信的只读源目录 `SOURCE_DIR`。浏览器验证使用全新 Chrome 配置，不操作真实存档。需要 Node 能加载 `playwright-core`，必要时设置 `NODE_PATH`、`CHROME_PATH` 和 `PYTHON`（Python 3）。
 
 ```bash
+node tools/tiaolv-compiler/build.mjs --check
+node tools/tiaolv-compiler/verify.mjs "$SOURCE_DIR"
+node tests/dae/parity.mjs "$SOURCE_DIR" --random 10
+node tests/dae/parity.mjs
+node tests/dae/browser-all.mjs
 for test_file in tests/tiaolv/*.mjs; do
   node "$test_file" || exit 1
 done
-./gitw diff --check
+git diff --check
+hugo --gc --minify
 ```
 
-定制检查主要检查文件、字符串、JS 语法及本地 Hugo 构建，不等价于浏览器自动操作。前端测试包括：bow-selection、candidate-dedup、eta-format、flow-type-filter/tag/normalization、genetic-optimizer-core、transmutation-level-eligibility/card-hint/target-refresh，共 10 个文件；具体保证以每个文件断言为准。
+编译校验逐字节复现生成物。内核对照用原始计算脚本独立计算各版本字段，包含选择项切换、默认输入、浮点边界和随机值。带源目录的 `parity.mjs` 还比较原始面板、Excel 单元格映射、总伤、ADPS、RDPS、毕业率及两条评分路径。相同装备输入按未舍入数值严格比较。手填面板反向折算有额外浮点步骤，针对该路径单独检查绝对差小于 `1e-7`。省略源目录时只复查固定期望值，不能取代独立参考验证。
 
-Q7 专项检查属于引擎变更流程，2026-11-08文档轮次未执行；2026-11-11结果见下节。示例保留关键参数：
+### 2026 年 12 月 27 日验收
+
+离线固定样本 126 组、隔离 Chrome 中 13 个流派的 63 组计算与 21 份 XLSX 导出、17 项调律器前端测试均通过。导出测试核对下载文件的单元格和重算标志，未运行桌面版 Excel 重算。另用本地模拟装备在浏览器中触发页面交互，验证了切换流派和心法、搜索进度、取消、完整遍历 729 套、应用前 20 名中的方案及刷新恢复。未写入线上账户。
+
+### 2026 年 12 月 27 日性能对照
+
+在同一台 Windows 电脑的隔离 Chrome 159 中，用 `tests/dae/benchmark.mjs` 对照 `83067e4` 和本轮自研 WASM 工作树。测试时的本地旧提交与现基线的 Git 文件树相同，均为 `6834ae4`。搜索计时从调用算法到返回结果，完成的搜索包含候选构造、检查、复核和排序。固定鸣金霆 v0.7、飞隼、会意弓、大外流、会意率下限 20%、承音不限。固定样本关闭转律，96 件本机副本开启转律规划。
+
+| 场景 | 旧版 | 新版 | 验收依据 |
+| --- | ---: | ---: | --- |
+| 729 套默认遍历 | 34.6161 秒 | 0.0682 秒 | 约 508 倍，两次均检查 729 套 |
+| 同一固定样本的遗传搜索 | 17.0824 秒 | 0.0717 秒 | 约 238 倍，两次均为 11 代、292 个候选 |
+| 96 件副本的遗传搜索 | 50.6765 秒 | 0.2025 秒 | 约 250 倍，两次均为 28 代、2,551 个候选 |
+| 96 件副本的默认遍历抽样 | 513 个用 18.499 秒 | 100,963 个用 3.1563 秒 | 分片取消时约 28 和 31,988 个/秒。区间不同，不计算等量加速比 |
+
+三次完整搜索的前 20 名顺序、装备身份、弓、转律、需承音数与分数逐项相等。96 件默认遍历未跑完，无全局最优结论。分表评分另测，每表先预热 8 个输入，旧版和新版分别计时 32 和 512 个不同输入。各表共同的前 32 个结果全部一致。新版 21 表每秒初筛 15,375 至 41,967 个，中位 32,201 个，完整计算每秒 4,267 至 14,841 个，中位 11,610 个。分表吞吐量受预热和样本数影响，不能直接当作完整搜索速度。
+
+复测时每条命令会在 `logs/tiaolv-benchmark/` 下创建独立目录。将三份基准的 `report.json` 文件路径分别赋给下方对应的环境变量。最后一组使用授权的本机备份副本，记录可能含装备 ID，备份与实验日志均不入库。
 
 ```bash
-bash tests/q7/check-baseline.sh
-YYSLS_Q7_CASES=1000000 node tests/q7/q7-dual-engine-parity.mjs
-node tests/q7/q7-site-parity.mjs
-YYSLS_BROWSER_URL=http://127.0.0.1:8000/tools/yysls-tiaolv/ YYSLS_ENGINE=q7 node tests/q7/browser-runtime-parity.mjs
+node tests/dae/benchmark.mjs --ref 83067e4
+node tests/dae/benchmark.mjs --compare "$FIXED_BASELINE"
+node tests/dae/benchmark.mjs --ref 83067e4 --all-tables --count 32
+node tests/dae/benchmark.mjs --all-tables --count 512 --compare "$TABLE_BASELINE"
+node tests/dae/benchmark.mjs --ref 83067e4 --inventory "$INVENTORY" --account "$ACCOUNT_INDEX" --prefix 512
+node tests/dae/benchmark.mjs --inventory "$INVENTORY" --account "$ACCOUNT_INDEX" --prefix 100000 --compare "$INVENTORY_BASELINE"
 ```
 
-浏览器命令需要先准备对应本地静态服务和浏览器依赖；这里不表示服务已经启动。赛季抗性自2026-11-24起完全跟随上游，站点对比不再归一化任何数值，任意输出、面板或职业输入差异都会导致失败。上游对比脚本依赖 curl，使用实时首页的版本化 JS 地址和防缓存 WASM 请求；恢复测试必须使用隔离测试档案，不覆盖真实数据。
+以后数据与公式版本发生变化时，旧基线只适用于相同版本与输入。跨版本的数值验收应使用当期上游原始脚本。
 
 ## 2026-11-08历史结果
 
@@ -66,7 +93,7 @@ YYSLS_BROWSER_URL=http://127.0.0.1:8000/tools/yysls-tiaolv/ YYSLS_ENGINE=q7 node
 
 ## 发布与维护
 
-实际 Git 操作为 `./gitw`（.gitrepo）；当前发布分支 main，工作流监听 main。执行发布前检查 status 和 cached diff，确认无无关暂存项。只传递本次文件路径，不传整个 doc 目录，以免带入历史删除。
+发布前按 [AGENTS.md](../AGENTS.md) 核对工作树、分支、远端和暂存区。工作流监听 main。逐块审阅改动，仅暂存任务文件。
 
 运行 `hugo --gc --minify`，构建成功后按 AGENTS.md 提交、推送并触发 GitHub Pages。提交成功、推送成功、部署成功分别报告，不能互相替代。2026-11-08纯文档更新未改页面更新时间和 JS 查询版本，也不把 doc 自动当作博客内容页面发布。以后修改调率前端时，遵守 AGENTS.md 的 JS 时间戳、页面更新时间及定制检查要求。
 

@@ -13,19 +13,18 @@ const section = (start, end) => {
 let db = [], scores, verified, score;
 const key = (items, bow) => [bow, ...Object.values(items).map(item => item.id)].join("|");
 const runtime = {
-    engineId: "test", available: true, createBestBuildContext: options => options,
-    compileBestBuildEquip: (slot, item) => [slot, item],
-    calculateBestBuildBatch(contexts, entries) {
-        return entries.map(({ contextId, compiled }) => {
-            const items = Object.fromEntries(compiled), bow = contexts[contextId].bow;
+    engineId: "test", available: true,
+    createSearch({bow}) {
+        return items => {
             const id = key(items, bow);
             assert(!scores.has(id), "duplicate evaluation: " + id);
             scores.add(id);
-            return { graduationRate: score(items, bow) };
-        });
+            return score(items, bow);
+        };
     }
 };
 const env = {
+    Calculator: { _panelOptions: (_, className, bow) => ({ className, bow }) },
     window: { YYSLSCalculation: runtime }, AppState: {}, getDB: () => db, getZhuanlvStatusForEquip: () => null,
     ClassConfig: { WEAPON_RULES: { 鸣金霆: ["2", "2"], 鸣金虹: ["1", "2"] } },
     CommonData: {

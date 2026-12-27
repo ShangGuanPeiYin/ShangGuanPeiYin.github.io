@@ -36,45 +36,84 @@
             || (a.sequence ?? 0) - (b.sequence ?? 0);
     }
 
-    // Initial ranking needs only the workbook's graduation cell. Isolate this
-    // workbook from the full calculator and always rescore finalists there.
-    function createSearchRate(runtime, total) {
-        const model = window.DaeModel;
-        if (total <= 512 || runtime?.engineId !== "dae" || !runtime.available ||
-            !model?.makeWb || !runtime.exportClassInputData || !runtime.config?.context) return null;
-        let table, mode, workbook, disabled = false;
-        const rates = new Map();
-        return options => {
-            if (disabled) return null;
-            try {
-                const input = runtime.exportClassInputData(options);
-                const context = runtime.config.context(options);
-                if (context.table !== table || context.mode !== mode) {
-                    table = context.table;
-                    mode = context.mode;
-                    workbook = model.makeWb(input.className);
-                    rates.clear();
-                }
-                const cells = Object.fromEntries(input.fields.map((field, i) => [field, input.values[i]]));
-                const key = JSON.stringify(cells);
-                if (rates.has(key)) return rates.get(key);
-                workbook.setOverride("期望", cells);
-                workbook.setOverride("RD", {});
-                workbook.resetCache();
-                const value = workbook.get(table.meta.out.rate);
-                if (!Number.isFinite(value)) return null;
-                const rate = value * 100;
-                if (rates.size >= 4096) rates.delete(rates.keys().next().value);
-                rates.set(key, rate);
-                return rate;
-            } catch {
-                // An incompatible table or runtime must use the full calculation.
-                disabled = true;
-                return null;
+    // Both searches keep the worst candidate at the root. The key excludes the
+    // bow and transfer target so alternate versions improve just one entry.
+    function createShortlist(capacity) {
+        const heap = [], positions = new Map();
+        const place = (index, entry) => {
+            heap[index] = entry;
+            positions.set(entry.key,index);
+        };
+        function down(i, entry) {
+            while (i * 2 + 1 < heap.length) {
+                let child = i * 2 + 1;
+                if (child + 1 < heap.length && compareBuilds(heap[child+1].value, heap[child].value) > 0) child++;
+                if (compareBuilds(heap[child].value, entry.value) <= 0) break;
+                place(i, heap[child]);
+                i = child;
             }
+            place(i,entry);
+        }
+        return {
+            competitive(rate, cost) {
+                if (heap.length < capacity) return true;
+                const worst = heap[0].value;
+                return rate > worst.fastRate || (rate === worst.fastRate && cost <= worst.needChengyinCount);
+            },
+            keep(key, value) {
+                const index = positions.get(key);
+                const entry = {key,value};
+                if (index !== undefined) {
+                    value.sequence = heap[index].value.sequence;
+                    if (compareBuilds(value,heap[index].value) < 0) down(index,entry);
+                } else if (heap.length === capacity) {
+                    if (compareBuilds(value,heap[0].value) >= 0) return;
+                    positions.delete(heap[0].key);
+                    down(0,entry);
+                } else {
+                    let i = heap.length;
+                    while (i > 0) {
+                        const parent = (i-1) >> 1;
+                        if (compareBuilds(value,heap[parent].value) <= 0) break;
+                        place(i,heap[parent]);
+                        i = parent;
+                    }
+                    place(i,entry);
+                }
+            },
+            sorted: () => heap.map(entry=>entry.value).sort(compareBuilds)
         };
     }
 
+    // Each gear variant is converted to full Dingyin once. Input objects are stable
+    // for the duration of this search, so the panel compiler can reuse their affixes.
+    function createSearchRate(owner, slots, pools, bows, optionsFor, limits) {
+        const checks = [];
+        for (const [field, stat] of [
+            ["minOuterAttack", "最小外功攻击"], ["maxOuterAttack", "最大外功攻击"],
+            ["precisionRate", "实际精准率"], ["critRate", "实际会心率"], ["intentRate", "实际会意率"]
+        ]) {
+            const {min, max} = limits?.[field] || {};
+            if (min || max) checks.push({stat, min, max});
+        }
+        const accept = checks.length ? panel => {
+            for (const {stat, min, max} of checks) {
+                const value = panel[stat] ?? 0;
+                if ((min && value < min) || (max && value > max)) return false;
+            }
+            return true;
+        } : null;
+        const scores = new Map(bows.map(bow => [bow, window.YYSLSCalculation.createSearch(optionsFor(bow), accept)]));
+        const prepared = pools.map((pool, i) => {
+            const slot = slots[i];
+            return pool.map(item => owner.addFullDingyinToEquips({[slot]:item})[slot]);
+        });
+        const equipped = {};
+        return (indices, bow) => {
+            for (let i = 0; i < slots.length; i++) equipped[slots[i]] = prepared[i][indices[i]];
+            return scores.get(bow)(equipped);
+        };
+    }
     // Both the counter and the iterator use the same physical IDs, weapon order
     // and Chengyin budget. Count suffixes without building the Cartesian product.
     function createExhaustivePlan(pools, { identity, needsChengyin, interchangeable, maxNeedChengyin, bowCount }) {
@@ -89,6 +128,28 @@
             });
             return byId;
         });
+        // Only the two weapon slots normally share physical items. Detect a
+        // malformed imported inventory once, outside the hot combination loop.
+        const seen = new Set();
+        const overlaps = groups.some((group,slot) => {
+            for (const id of group.keys()) {
+                if (slot >= 2 && seen.has(id)) return true;
+                seen.add(id);
+            }
+            return false;
+        });
+        const distinct = overlaps
+            ? indices => new Set(ids.map((pool,i)=>pool[indices[i]])).size === ids.length
+            : () => true;
+        const outfits = groups.map((group,i)=>{
+            const index = new Map(Array.from(group.keys(),(id,k)=>[id,k]));
+            return pools[i].map((item,j)=>2*index.get(ids[i][j]) + Number(String(item.id).includes("_chengyin")));
+        });
+        const outfitKey = indices => {
+            let result = '';
+            for(let i=0;i<outfits.length;i++) result += '/' + outfits[i][indices[i]];
+            return result;
+        };
         const order = new Map(Array.from(groups[0].keys(), (id, index) => [id, index]));
         function canPair(left, right) {
             const a = ids[0][left], b = ids[1][right];
@@ -144,7 +205,7 @@
             variantFactors: [asCount(variants.weaponPairs), ...pools.slice(2).map(pool => pool.length)]
         };
         return {
-            summary, costs, canPair, asCount,
+            summary, costs, canPair, asCount, distinct, outfitKey,
             remaining(depth, index, used) {
                 if (used > limit) return 0n;
                 const tail = depth === 0 ? variants.afterFirst.get(ids[0][index]) : variants.suffix[depth + 1];
@@ -197,7 +258,7 @@
     // A gene is usable only when a complete suffix fits the remaining Chengyin budget.
     // This also accounts for a fixed second weapon that the first one may not consume.
     function createGeneticPlan(pools, options, random) {
-        const { summary, costs, canPair, remaining } = createExhaustivePlan(pools, options);
+        const { summary, costs, canPair, remaining, distinct, outfitKey } = createExhaustivePlan(pools, options);
         const legal = (genes, slot, index, used) =>
             (slot !== 1 || canPair(genes[0], index)) && remaining(slot, index, used + costs[slot][index]) > 0n;
         function repair(individual) {
@@ -237,7 +298,7 @@
             if (summary.total > 0 && summary.total <= capacity) visit(0, 0);
             return result;
         }
-        return { summary, repair, seeds };
+        return { summary, repair, seeds, distinct, outfitKey, costs };
     }
 
     function hashSeed(value) {
@@ -351,5 +412,5 @@
         search: context => context.owner.findBestBuildGenetic(context)
     });
 
-    window.YYSLSBestBuildAlgorithms = Object.freeze({ register, get, list, compareBuilds, createSearchRate, createExhaustivePlan, createGeneticPlan, deduplicateCandidatesByQuality, createGeneticCore, GENETIC_DEFAULTS });
+    window.YYSLSBestBuildAlgorithms = Object.freeze({ register, get, list, compareBuilds, createShortlist, createSearchRate, createExhaustivePlan, createGeneticPlan, deduplicateCandidatesByQuality, createGeneticCore, GENETIC_DEFAULTS });
 }());
