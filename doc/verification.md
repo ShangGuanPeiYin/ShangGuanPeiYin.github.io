@@ -28,7 +28,6 @@
 以下命令从仓库根目录执行。本次执行结果见下节。
 
 ```bash
-./skills/tiaolv-site-checks/scripts/check_tiaolv_customizations.sh
 for test_file in tests/tiaolv/*.mjs; do
   node "$test_file" || exit 1
 done
@@ -69,11 +68,7 @@ YYSLS_BROWSER_URL=http://127.0.0.1:8000/tools/yysls-tiaolv/ YYSLS_ENGINE=q7 node
 
 实际 Git 操作为 `./gitw`（.gitrepo）；当前发布分支 main，工作流监听 main。执行发布前检查 status 和 cached diff，确认无无关暂存项。只传递本次文件路径，不传整个 doc 目录，以免带入历史删除。
 
-```bash
-./skills/auto-site-publish/scripts/publish_site.sh "docs: establish tiaolv development documentation" doc/README.md doc/PRD.md doc/GDD.md doc/SRS.md doc/SDS.md doc/verification.md doc/tiaolv-local-customizations.md logs/codex_changes.md
-```
-
-脚本运行 Hugo --gc --minify，再提交、推送并触发 GitHub Pages。提交成功、推送成功、部署成功分别报告，不能互相替代。2026-11-08纯文档更新未改页面更新时间和 JS 查询版本，也不把 doc 自动当作博客内容页面发布。以后修改调率前端时，遵守 AGENTS.md 的 JS 时间戳、页面更新时间及定制检查要求。
+运行 `hugo --gc --minify`，构建成功后按 AGENTS.md 提交、推送并触发 GitHub Pages。提交成功、推送成功、部署成功分别报告，不能互相替代。2026-11-08纯文档更新未改页面更新时间和 JS 查询版本，也不把 doc 自动当作博客内容页面发布。以后修改调率前端时，遵守 AGENTS.md 的 JS 时间戳、页面更新时间及定制检查要求。
 
 ## 2026-11-11 上游同步验证结果
 

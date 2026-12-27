@@ -4,29 +4,13 @@ This is a Hugo + Blowfish static blog. The live site is published through GitHub
 
 ## Publishing after edits
 
-Default to publishing after successful code or content edits in this project. After completing a requested change, run:
-
-```bash
-./skills/auto-site-publish/scripts/publish_site.sh "commit message" path/to/changed-file path/to/changed-dir
-```
-
-Pass the files or directories changed for the task. If no paths are passed, the script stages all changes except common generated/cache outputs.
-
-Skip publishing only when the user explicitly says not to publish, asks only for analysis, or the local build/validation fails.
-
-The script:
-
-1. builds the Hugo site locally;
-2. stages the intended changes;
-3. commits them;
-4. pushes the current branch to `origin`;
-5. lets `.github/workflows/hugo.yaml` deploy GitHub Pages.
+Publish successful edits unless the user asks for analysis only or no publication. Verify main, the expected origin, a clean index and matching remote HEAD. Build with `hugo --gc --minify`. Stop on failure. Review each hunk, stage only exact task files, commit and push to origin/main. Verify the remote commit, Actions and the live page separately.
 
 ## Safety
 
 - Do not use destructive git commands.
 - Do not reset or discard user changes.
-- If unrelated changes already exist, mention them and pass only task-related paths to `skills/auto-site-publish/scripts/publish_site.sh`.
+- If unrelated changes already exist, mention them and stage only task-related files.
 - If the user explicitly asks not to publish, build or test locally but do not commit or push.
 
 ## ArkMates 官网
@@ -56,7 +40,7 @@ Pay special attention to preserving:
 After editing the Tiaolv tool, run:
 
 ```bash
-./skills/tiaolv-site-checks/scripts/check_tiaolv_customizations.sh
+for test_file in tests/tiaolv/*.mjs; do node "$test_file" || exit 1; done
 ```
 
 ## Tiaolv tests
@@ -73,7 +57,7 @@ After editing the Tiaolv tool, run:
 **每次推送涉及调率站前端文件时，必须同时完成两件事，缺一不可：**
 
 1. 将 `static/tools/yysls-tiaolv/index.html` 中**所有被修改过的** JS 文件的 `?v=` 更新为当前时间戳（格式 `YYYYMMDDHHmm`，如 `?v=202606081843`）
-2. 运行 `publish_site.sh` 将改动推送到线上
+2. 按上述发布流程 将改动推送到线上
 
 需要维护版本号的文件：
 
