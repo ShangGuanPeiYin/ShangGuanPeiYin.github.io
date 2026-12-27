@@ -1,10 +1,11 @@
 """培养 → 装备. 1280 × 592 recording and 1920 × 1080 MuMu profiles."""
 import re
+import time
 
 import cv2
 import numpy as np
 
-from inventory import Layout, gray, read_lines, thumbnail
+from inventory import Layout, difference, gray, has_full_affixes, read_lines, scan, thumbnail
 
 
 def project(size, coords):
@@ -28,6 +29,26 @@ def has_card(image, left=False):
     return bool(paper.mean()>184 and heading.mean()<118 and heading.std()>12)
 
 
+# Two weapons, helmet, chest, ring, pendant, legs, wrists. Bow and tool are not gear slots.
+WORN = tuple((x,y) for y in (272,369) for x in (1299,1398,1533,1631))
+FILTER_CLOSE = (1783,450)
+COUNT_BOX = (1418,430,1653,470)
+
+
+def filter_visible(image):
+    patch = gray(image.crop((1772,439,1794,461)))
+    return bool(min(np.diag(patch).mean(),np.diag(patch[:,::-1]).mean()) > patch.mean()+39)
+
+
+def worn_grid(image):
+    for x,y in WORN:
+        edge = gray(image.crop((x-30,y+34,x+30,y+43)))
+        gap = gray(image.crop((x-30,y+44,x+30,y+49)))
+        if edge.mean(1).max()-gap.mean()<35:
+            return False
+    return True
+
+
 def preset(image):
     """Offer a preview only for the six-column grid when aligned to full rows."""
     if image.size == (1920,1080):
@@ -35,13 +56,22 @@ def preset(image):
         rows = 5 if fifth-gray(image.crop((1268,947,1328,951))).mean()>35 else 4
         layout = MobileLayout((1298,528),(1767,903 if rows==5 else 810),6,rows,(686,48,1129,302),
                               (686,354,1129,667),(1261,27,1391,76))
-        if not has_card(image) or not has_card(image,True):
+        # A closed detail panel is a valid starting point only on the full gear page.
+        if not filter_visible(image) and worn_grid(image) and gray(image.crop(COUNT_BOX)).std()>10:
+            layout.worn = WORN
+        elif not has_card(image) or not has_card(image,True):
             return None
+        tail = False
         for y in (528,622,716,810,903)[:rows]:
             for x in (1298,1392,1486,1580,1673,1767):
                 tile = gray(image.crop((x-33,y-33,x+33,y+33)))
-                if tile.std()<10 and y==layout.last[1]:
+                if tile.std()<10 and (layout.worn or y==layout.last[1]):
+                    if (x,y)==layout.first:
+                        return None
+                    tail = True
                     continue
+                if tail:
+                    return None
                 edge = gray(image.crop((x-30,y+34,x+30,y+42)))
                 gap = gray(image.crop((x-30,y+43,x+30,y+48)))
                 if edge.mean(1).max()-gap.mean()<35:
@@ -75,6 +105,7 @@ def preset(image):
 class MobileLayout(Layout):
     # A partial bottom row cannot show all four edges of the selection.
     bottom_margin = .035
+    worn = ()
 
     def empty(self, frame, point):
         if self.rows not in (4,5):
@@ -82,7 +113,10 @@ class MobileLayout(Layout):
         x,y = point
         return gray(frame.crop((x-33,y-33,x+33,y+33))).std()<10
 
-    def check_page(self, frame):
+    def check_page(self, frame, reference):
+        if self.worn and (filter_visible(frame) or not worn_grid(frame) or
+                difference(frame.crop(COUNT_BOX),reference.crop(COUNT_BOX))>8):
+            raise InterruptedError("所有部位筛选、数量或穿戴区发生变化，已停止")
         if not has_card(frame) or not has_card(frame, True):
             raise InterruptedError("培养页双栏详情已消失，停止触控")
 
@@ -90,6 +124,9 @@ class MobileLayout(Layout):
         # Tapping an already selected cell can close the comparison.
         if not has_card(frame) or not has_card(frame,True):
             return False
+        return self.highlighted(frame,point)
+
+    def highlighted(self, frame, point):
         x,y = point
         radius = round(self.dy*.49)
         ring = gray(frame.crop((x-radius,y-radius,x+radius+1,y+radius+1)))
@@ -185,3 +222,127 @@ def read_card(image, recognize):
         stats.append(dict(text=label+" "+value,confidence=round(float(min(a,b)),3)))
     return dict(title=title,stats=stats,image=thumbnail(region(image,(469,23,762,202)),
                                                       region(image,(469,230,762,441))))
+
+def _words(frame, recognize, boxes):
+    crops = [np.asarray(frame.crop(box))[:,:,::-1].copy() for box in boxes]
+    return [re.sub(r'\s+', '', word) for word,score in recognize.text_rec(crops)[0] if score>.7]
+
+
+def _bag_count(frame, recognize):
+    words = _words(frame,recognize,[(1250,18,1400,85),(1400,165,1465,211),COUNT_BOX])
+    if len(words)==3 and words[:2]==['培养','装备']:
+        match = re.fullmatch(r'所有部位(\d+)/(\d+)',words[2])
+        if match and 0<int(match[1])<=int(match[2]):
+            return int(match[1])
+    raise InterruptedError("请手动打开培养 → 装备 → 所有部位，滚至顶部并关闭弹窗")
+
+
+def prepare_collection(device, layout, reference, recognize, emit, delay, trial):
+    """Read equipped items once, then restore the unfiltered bag before scrolling."""
+    layout.validate(reference)
+    expected = _bag_count(reference,recognize)
+    visible = sum(not layout.empty(reference,(round(layout.first[0]+layout.dx*c),round(layout.first[1]+layout.dy*r)))
+                  for r in range(layout.rows) for c in range(layout.columns))
+    if visible!=min(expected,layout.rows*layout.columns):
+        raise InterruptedError("首屏装备数量不符，请确认背包已回到顶部")
+    wait = max(.45,delay)
+
+    def capture():
+        image = device.capture()
+        if (image.size!=reference.size or not worn_grid(image) or
+                difference(image.crop(layout.anchor),reference.crop(layout.anchor))>17 or
+                difference(image.crop((1250,225,1669,414)),reference.crop((1250,225,1669,414)))>12):
+            raise InterruptedError("穿戴区或培养页定位改变，已停止")
+        return image
+
+    def bag():
+        image = capture()
+        if (filter_visible(image) or difference(image.crop(COUNT_BOX),reference.crop(COUNT_BOX))>8 or
+                difference(image.crop(layout.grid),reference.crop(layout.grid))>13):
+            raise InterruptedError("所有部位列表与校准时不同，已停止")
+        return image
+
+    def equipped(point):
+        image = capture()
+        if (not has_card(image) or has_card(image,True) or not filter_visible(image)
+                or not layout.highlighted(image,point)):
+            raise InterruptedError("未确认穿戴格选中框、单栏详情和部位筛选，已停止")
+        return image
+
+    if not trial:
+        previous = None
+        for point in layout.worn:
+            if previous is None:
+                bag()
+            else:
+                equipped(previous)
+            device.click(point)
+            time.sleep(wait)
+            first = equipped(point)
+            time.sleep(.13)
+            frame = equipped(point)
+            if (difference(first.crop(layout.stats),frame.crop(layout.stats))>=3.5 or
+                    '装备中' not in ''.join(_words(frame,recognize,[(688,19,795,48)]))):
+                raise InterruptedError("未确认稳定的装备中详情，已停止")
+            emit(dict(source='equipped',page=1,point=point,unchanged=False,**read_card(frame,recognize)))
+            previous = point
+        # The first tap dismisses the single card. Only tap again if the filter X remains.
+        equipped(previous)
+        device.click(FILTER_CLOSE)
+        time.sleep(wait)
+        frame = capture()
+        if has_card(frame) or has_card(frame,True):
+            raise InterruptedError("穿戴详情未关闭，已停止")
+        if filter_visible(frame):
+            device.click(FILTER_CLOSE)
+        # The list rebuilds row by row after removing a slot filter.
+        time.sleep(max(1.35,wait))
+    frame = bag()
+    if not layout.selected(frame,layout.first):
+        if layout.empty(frame,layout.first):
+            raise InterruptedError("背包首格为空，已停止")
+        device.click(layout.first)
+        time.sleep(wait)
+        frame = bag()
+    if not layout.selected(frame,layout.first):
+        raise InterruptedError("未能打开背包首格双栏，已停止")
+    return frame,expected
+
+
+def scan_collection(device, layout, reference, recognize, save, progress, pages=40, delay=.55, trial=False):
+    visited = {"equipped":0,"backpack":0}
+    retained = dict.fromkeys(visited,0)
+    readable = True
+    def emit(record):
+        nonlocal readable
+        source = record["source"]
+        visited[source] += 1
+        record["sourceIndex"] = visited[source]
+        if has_full_affixes(record):
+            retained[source] += 1
+            save(record)
+        readable = readable and bool(record["stats"]) and not record["unchanged"]
+        progress(visited,retained)
+        if trial and visited["backpack"]==2:
+            if not readable:
+                raise InterruptedError("试扫未通过，详情无变化或没有读到词条")
+            raise TrialDone
+
+    expected = None
+    if getattr(layout,"worn",()):
+        reference,expected = prepare_collection(device,layout,reference,recognize,emit,delay,trial)
+    try:
+        message = scan(device,layout,reference,recognize,emit,pages,delay,expected)
+    except TrialDone:
+        return "试扫结束，请对照两格的实际详情"
+    if trial:
+        if expected==1 and visited["backpack"]==1 and readable:
+            return "背包仅有一件，试扫结束"
+        raise InterruptedError("未完成两格试扫，请检查背包")
+    if expected is not None and visited["backpack"]!=expected:
+        raise InterruptedError(f"{message}，仅检查背包 {visited['backpack']}/{expected} 件")
+    return message
+
+
+class TrialDone(Exception):
+    """Both trial cells were read, even if neither had five affixes."""

@@ -13,7 +13,10 @@ def main():
     parser.add_argument("--root", required=True, help="MuMuPlayer installation directory")
     parser.add_argument("--instance", type=int, default=0)
     parser.add_argument("--package", default="")
-    parser.add_argument("--logs", type=Path, default=Path.cwd()/"logs")
+    root = Path(__file__).resolve().parent
+    if root.parent.name=="tools" and (root.parent.parent/".git").exists():
+        root = root.parent.parent
+    parser.add_argument("--logs", type=Path, default=root/"logs")
     args = parser.parse_args()
     init_windows()
     client = Mumu(args.root,args.instance,args.package)
@@ -24,6 +27,7 @@ def main():
     layout = preset(frame)
     report = dict(size=frame.size, screen=client.screen, instance=args.instance,
                   comparison=has_card(frame,True), detail=has_card(frame),
+                  wornSlots=len(layout.worn) if layout else 0,
                   preset=vars(layout) if layout else None)
     folder = args.logs/"tiaolv-mumu"/datetime.now().strftime("%Y%m%d-%H%M%S-%f")
     folder.mkdir(parents=True)

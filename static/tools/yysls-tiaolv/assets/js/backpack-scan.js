@@ -60,24 +60,30 @@
                 const purple=/紫色|紫装/.test(text), gold=/金色|金装/.test(text);
                 const quality = purple===gold ? "" : purple?"紫装":"金装";
                 const rows = item.stats.map(parseRow);
-                const affixes = rows.filter(x=>!ding.has(x.type));
+                const ordinary = rows.filter(x=>!ding.has(x.type));
+                const recognized = ordinary.filter(x=>x.type);
+                // Keep the original row for manual correction if its label was unreadable.
+                const affixes = recognized.length===5 ? recognized : ordinary;
+                // Older files include partially tuned gear. A final tone cannot fill a missing slot.
+                if (affixes.length!==5) return null;
                 const last = rows.filter(x=>ding.has(x.type));
                 const pos = affixes.findIndex(x=>x.transfer);
                 const warn = [];
                 if (item.unchanged) warn.push("画面未变化");
-                if (affixes.length!==5 || last.length!==1) warn.push("词条不完整或多行");
+                if (last.length>1) warn.push("识别到多个定音，请核对");
                 if (rows.some(x=>x.suspect) || item.title.some(x=>x.confidence<.9)) warn.push("文字或单位待核对");
-                const ambiguous = rows.some(x=>x.invalidTransfer) || pos===0 || pos>4 ||
-                    last.some(x=>x.transfer) || affixes.filter(x=>x.transfer).length>1;
+                const ambiguous = rows.some(x=>x.invalidTransfer || (x.transfer && !affixes.includes(x))) || pos===0 || pos>4 ||
+                    affixes.filter(x=>x.transfer).length>1;
                 if (possible.length>1 || (purple && gold)) warn.push("标题中存在多组等级或品质");
                 if (/承音/.test(text) && !/已承音|未承音|可承音/.test(text)) warn.push("请确认是否已承音");
                 const stats = Array.from({length:6},(_,i)=>(i===5 ? last[0] : affixes[i]) || {type:"",value:""});
                 const image = typeof item.image==="string" && item.image.length<600000 &&
                     /^\/9j\/[A-Za-z0-9+/=]+$/.test(item.image) ? "data:image/jpeg;base64,"+item.image : "";
-                return {index,title,raw:item.stats.map(x=>x.text).join("\n"),image,kind,quality,level:level||"",
+                const source=["equipped","backpack"].includes(item.source) ? item.source : "";
+                return {index,source,title,raw:item.stats.map(x=>x.text).join("\n"),image,kind,quality,level:level||"",
                     chengyin:/已承音/.test(text),
                     transfer:ambiguous ? null : Math.max(0,pos),stats,warn,selected:false};
-            });
+            }).filter(Boolean);
         }
         function validate(row) {
             if (!kinds.has(row.kind) || !levels.includes(row.level) || !["金装","紫装"].includes(row.quality))
@@ -85,12 +91,12 @@
             const [slot,weapon] = row.kind.split("/");
             if (!Number.isInteger(row.transfer) || row.transfer<0 || row.transfer>4 ||
                 (row.transfer && !row.stats[row.transfer]?.type)) return "请核对转律位置";
-            let gap = false;
+            if (row.stats.length!==6) return "请填满 1 条主词条和 4 条副词条";
             for (const [i,stat] of row.stats.entries()) {
                 const {type,value} = stat;
-                if (i>0 && !type && value==="") { gap=true; continue; }
+                if (i===5 && !type && value==="") continue;
+                if (i<5 && !type) return "请填满 1 条主词条和 4 条副词条";
                 if (!type || !Number.isFinite(value) || (type===survival ? value!==0 : value<=0)) return "请检查第 "+(i+1)+" 行";
-                if (gap && i<5) return "请按顺序填写副词条";
                 const allowed = i===0 ? schema.MAIN_STAT_RULES[slot] : i===5 ? schema.DINGYIN_RULES[slot] : sub;
                 if (!allowed.includes(type)) return "词条与部位不符";
                 const w = weapons.find(w=>w.stat===type);
@@ -187,6 +193,9 @@
         if (!row.transfer) return "待转律 · 未指定词条";
         return "已转律 · 副 "+row.transfer+" · "+(row.stats[row.transfer].type || "词条缺失");
     }
+    function sourceText(row) {
+        return row.source==="equipped" ? "穿戴 · " : row.source==="backpack" ? "背包 · " : "";
+    }
     function refresh() {
         api.assess(rows,existing);
         let count=0, needs=0, duplicates=0;
@@ -198,7 +207,7 @@
             const reason=r.error || (r.duplicate?"疑似重复":r.warn[0]);
             label.classList.toggle("is-current",i===current);
             label.classList.toggle("needs-review",!!reason);
-            button.textContent=(i+1)+" · "+(api.kinds.get(r.kind)||"部位未知")+" "+(r.level||"")+" "+r.quality+" · "+
+            button.textContent=(r.index+1)+" · "+sourceText(r)+(api.kinds.get(r.kind)||"部位未知")+" "+(r.level||"")+" "+r.quality+" · "+
                 (r.duplicate?"疑似重复":r.error?"待补齐":r.warn.length?"待核对":"可录入");
             button.append(el("br"),el("span",transferText(r)));
             if (r.selected) count++;
@@ -223,7 +232,7 @@
             };
             return input;
         }
-        detail.replaceChildren(el("strong","第 "+(i+1)+" 格　"+(r.title || "未识别到标题")));
+        detail.replaceChildren(el("strong","第 "+(r.index+1)+" 格　"+sourceText(r)+(r.title || "未识别到标题")));
         const warning=el("p");
         warning.id="scan-warning";
         const status=el("div");
@@ -233,7 +242,7 @@
         if (r.image) {
             const img=el("img");
             img.src=r.image;
-            img.alt="第 "+(i+1)+" 格的装备标题和词条截图";
+            img.alt="第 "+(r.index+1)+" 格的装备标题和词条截图";
             detail.append(img);
         }
         const info=el("details");
@@ -297,15 +306,23 @@
             const data=JSON.parse(await input.text());
             if (account!==AppState.currentAccount) throw Error("当前角色已切换，请重新选择");
             rows=api.parse(data);
+            const skipped=data.items.length-rows.length;
+            if (!rows.length) {
+                alert("已跳过全部 "+skipped+" 件。只收录 1 条主词条和 4 条副词条齐全的装备，定音不计入。");
+                return;
+            }
             baseline=localStorage.getItem(DB_KEYS.getDbKey());
             existing=JSON.parse(baseline??"[]");
-            ui("scan-note").textContent=account+" · "+String(data.message||"").slice(0,160)+"。补齐仅用于本批一致的字段，修改后请重新勾选。";
+            const note=skipped ? "已跳过 "+skipped+" 件主副词条数量不符的装备，定音不计入。" : "";
+            const message=String(data.message||"").slice(0,160).trim().replace(/。+$/,"");
+            ui("scan-note").textContent=account+" · "+note+(message ? message+"。" : "")+
+                "补齐仅用于本批一致的字段，修改后请重新勾选。";
             const list=ui("scan-list");
             list.replaceChildren();
             rows.forEach((row,i)=>{
                 const line=el("div"),check=el("input"),button=el("button");
                 check.type="checkbox";
-                check.setAttribute("aria-label","录入第 "+(i+1)+" 格");
+                check.setAttribute("aria-label","录入第 "+(row.index+1)+" 格");
                 check.onchange=()=>{row.selected=check.checked;refresh();};
                 button.onclick=()=>edit(i);
                 line.append(check,button);

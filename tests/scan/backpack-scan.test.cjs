@@ -112,23 +112,53 @@ test('survival affixes use zero-value slots and retain the raw OCR text and tran
     assert.deepEqual(item.subStats.map(s=>s.type),['生存类词条','生存类词条','精准率','生存类词条']);
     assert.equal(item.dingyinStat.type,'外功抗性');
     assert.equal(JSON.parse(store.getItem(status))[item.id].subStatIndex,2);
-    assert.ok(api.validate(parse({...sample(),stats:lines('未知防御 30')})[0]));
+    assert.ok(api.validate(parse({...sample(),stats:lines('未知防御 30','气血最大值 4484','体 77.3','精准率 7.0%','外功防御 38')})[0]));
 });
 
-test('unmarked gear leaves no transfer entry, including gear with only a main stat',()=>{
+test('skip incomplete gear in older files and retain original indexes and transfer positions',()=>{
     const store=storage(), plain=sample();
     plain.stats[1].text='最大外功攻击 77.8';
-    const rows=parse(plain,{...plain,stats:plain.stats.slice(0,1)},sample(1));
-    assert.deepEqual(rows.map(r=>r.transfer),[0,0,1]);
+    const rows=parse(plain,{...plain,stats:plain.stats.slice(0,1)},sample(1),
+        {...plain,stats:plain.stats.filter((_,i)=>i!==4)});
+    assert.deepEqual(rows.map(r=>r.index),[0,2]);
+    assert.deepEqual(rows.map(r=>r.transfer),[0,1]);
     for(const r of rows) r.selected=true;
-    assert.equal(commit(store,rows),3);
-    const [,full,partial,marked]=JSON.parse(store.getItem(db));
+    assert.equal(commit(store,rows),2);
+    const [,full,marked]=JSON.parse(store.getItem(db));
     const map=JSON.parse(store.getItem(status));
-    for(const gear of [full,partial]){
-        assert.equal(Object.hasOwn(map,gear.id),false);
-        assert.equal(Object.hasOwn(gear,'subStatIndex'),false);
-    }
+    assert.equal(Object.hasOwn(map,full.id),false);
+    assert.equal(Object.hasOwn(full,'subStatIndex'),false);
     assert.equal(map[marked.id].subStatIndex,0);
+});
+
+test('equipped and backpack scans share deduplication, optional dingyin and unchanged loadouts',()=>{
+    const store=storage(), sim='game_sim_data_'+account;
+    store.setItem(sim,'{"equippedItems":{"1":{"id":1}}}');
+    const noTone={...sample(),stats:sample().stats.slice(0,5)};
+    const rows=parse({...noTone,source:'equipped'},{...noTone,source:'backpack'},sample(2));
+    assert.deepEqual(rows.map(r=>r.source),['equipped','backpack','']);
+    api.assess(rows,[]);
+    assert.deepEqual(rows.map(r=>r.duplicate),[false,true,false]);
+    assert.deepEqual(rows[0].warn,[]);
+    rows[0].selected=true;
+    assert.equal(commit(store,rows),1);
+    const gear=JSON.parse(store.getItem(db))[1];
+    assert.equal(gear.subStats.length,4);
+    assert.equal(gear.dingyinStat,null);
+    assert.ok(!('source' in gear));
+    assert.equal(store.getItem(sim),'{"equippedItems":{"1":{"id":1}}}');
+});
+
+test('only five ordinary affixes are accepted, including after manual edits',()=>{
+    const store=storage(), item=sample();
+    assert.deepEqual(parse({...item,stats:[]},{...item,stats:item.stats.slice(0,4)},
+        {...item,stats:[...item.stats,...lines('劲 20.0')]}),[]);
+    const rows=parse(item);
+    rows[0].stats[4]={type:'',value:''};
+    rows[0].selected=true;
+    assert.throws(()=>commit(store,rows),/4 条副词条/);
+    assert.equal(store.getItem(db),baseline);
+    assert.equal(store.getItem(status),'{"1":{}}');
 });
 
 test('conflicting, malformed and misplaced transfer tags require a manual choice',()=>{
@@ -141,4 +171,16 @@ test('conflicting, malformed and misplaced transfer tags require a manual choice
         row.transfer=0;
         assert.equal(api.validate(row),'');
     }
+});
+
+test('extra OCR noise does not displace five recognized affixes or set a transfer',()=>{
+    const item=sample();
+    item.stats.splice(1,0,...lines('套装 1/4'));
+    const [row]=parse(item);
+    assert.equal(row.transfer,1);
+    assert.equal(row.stats[1].type,'最大外功攻击');
+    assert.equal(api.validate(row),'');
+    assert.ok(row.warn.length);
+    item.stats[1].text='[转]未知 12';
+    assert.match(api.validate(parse(item)[0]),/转律位置/);
 });

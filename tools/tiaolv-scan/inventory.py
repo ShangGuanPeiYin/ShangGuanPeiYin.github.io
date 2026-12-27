@@ -74,7 +74,7 @@ class Layout:
         if gray(frame.crop(self.anchor)).std() < 10:
             raise ValueError("请用固定文字或图标作为定位标记，不要框选纯色区域")
 
-    def check_page(self, frame):
+    def check_page(self, frame, reference):
         """Additional guards for recognized layouts."""
 
     def empty(self, frame, point):
@@ -106,6 +106,30 @@ def read_lines(recognize, crop):
              "confidence":round(min(w[4] for w in row),3)} for row in rows]
 
 
+def has_full_affixes(record):
+    """Count one main and four substats; a Dingyin or set bonus never fills a slot."""
+    import re
+    import unicodedata
+
+    # Match the ordinary stat pools and OCR aliases in backpack-scan.js.
+    common = (r"最[大小](?:外功|无相|鸣金|裂石|牵丝|破竹)攻击|精准率|会心率|会意率|"
+              r"[劲敏势御体]|气血最大值|最大气血值|气血上限|外功防御|生存向|生存类词条")
+    sub_only = (r"(?:剑|枪|伞|扇|绳[标镖]|双刀|陌刀|横刀|唐刀|拳甲|手甲|鼓|舞绫鼓|盘龙[棍棒]|全)武学增[效伤]|"
+                r"(?:全|单体类|群体类)奇术增伤|对首领单位增伤|对玩家单位增效")
+    count = 0
+    for row in record.get("stats", []):
+        text = unicodedata.normalize("NFKC", row.get("text", ""))
+        text = re.sub(r"[\s荐+:]", "", text)
+        text = re.sub(r"^(?:\[转\]|【转】|转|主词条|调律)", "", text)
+        match = re.fullmatch(r"([^\d]+)\d+(?:\.\d+)?%?", text)
+        if not match:
+            continue
+        label = match[1]
+        if re.fullmatch(common, label) or (count and re.fullmatch(sub_only, label)):
+            count += 1
+    return count == 5
+
+
 def thumbnail(header, stats):
     image = Image.new("RGB",(max(header.width,stats.width),header.height+stats.height))
     image.paste(header)
@@ -116,14 +140,14 @@ def thumbnail(header, stats):
     return base64.b64encode(output.getvalue()).decode("ascii")
 
 
-def scan(device, layout, reference, recognize, emit, pages=40, delay=.55):
+def scan(device, layout, reference, recognize, emit, pages=40, delay=.55, expected=None):
     layout.validate(reference)
     marker = reference.crop(layout.anchor)
     def frame():
         image = device.capture()
         if image.size != reference.size or difference(marker,image.crop(layout.anchor)) > 17:
             raise InterruptedError("背包定位标记改变，已停止操作")
-        layout.check_page(image)
+        layout.check_page(image,reference)
         return image
 
     x0,y0 = layout.first
@@ -132,12 +156,16 @@ def scan(device, layout, reference, recognize, emit, pages=40, delay=.55):
     # Track the next unvisited row in viewport coordinates even for partial scrolls.
     next_y = y0
     previous = None
-    repeats = 0
+    repeats = visited = 0
     for page in range(pages):
         while next_y <= y1 + layout.bottom_margin*pitch:
             for col in range(layout.columns):
                 point = (round(x0+col*layout.dx),round(next_y))
                 before = frame()
+                if expected is not None and visited>=expected:
+                    if not layout.empty(before,point):
+                        raise InterruptedError("已达到背包数量，但下一格仍有装备，请复核")
+                    return "达到背包数量，已确认末行空格"
                 if layout.empty(before,point):
                     return "检测到空格，已停止点击，请核对末行和当前筛选"
                 # Only the initial selection can be reused. Two frames can appear highlighted during a switch.
@@ -158,11 +186,14 @@ def scan(device, layout, reference, recognize, emit, pages=40, delay=.55):
                         and difference(previous[0],header)<1.5)
                 repeats = repeats+1 if same else 0
                 previous = header,stats
-                emit(dict(page=page+1, point=point, unchanged=same,
+                visited += 1
+                emit(dict(source="backpack",page=page+1, point=point, unchanged=same,
                           **layout.read_detail(b,recognize,point)))
                 if repeats >= 3:
                     raise InterruptedError("多次点击后详情都未改变，可能已到空格或点击无效，请核对末行")
             next_y += pitch
+        if expected is not None and visited>=expected:
+            return "已达到背包显示数量"
         if page+1 >= pages:
             return "达到设定的屏数上限，请确认是否还有未扫装备"
         start = (round(x0+(layout.columns//2)*layout.dx),y1)

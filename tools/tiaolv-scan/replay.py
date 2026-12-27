@@ -6,7 +6,7 @@ import cv2
 from PIL import Image
 from rapidocr_onnxruntime import RapidOCR
 
-from inventory import checkpoint, difference, gray
+from inventory import checkpoint, difference, gray, has_full_affixes
 from mobile import has_card, read_card, region
 
 
@@ -59,6 +59,8 @@ def replay(path, out):
     records = []
     for seconds, image in stable_cards(frames(path)):
         data = read_card(image,ocr)
+        if not has_full_affixes(data):
+            continue
         source = "背包" if has_card(image,True) else "单栏"
         data["title"].insert(0,dict(text=f"{seconds:.2f}秒 · {source}",confidence=1))
         data["seconds"] = seconds
@@ -67,7 +69,7 @@ def replay(path, out):
         if len(records)>=500:
             raise ValueError("录屏过长，请分段处理（每段少于 500 次选中）")
     if not records:
-        raise ValueError("未识别到稳定的装备详情，请检查分辨率与录屏内容")
+        raise ValueError("未识别到稳定且主副词条齐全的装备详情，请检查分辨率与录屏内容")
     checkpoint(out,records,"只提取录屏中实际打开的装备，请逐件核对品质、等级、承音和词条")
 
 

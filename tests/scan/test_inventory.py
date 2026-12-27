@@ -10,7 +10,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT/'tools/tiaolv-scan'))
-from inventory import Layout, scan, scroll_shift, read_lines, checkpoint, thumbnail
+from inventory import Layout, scan, scroll_shift, read_lines, checkpoint, thumbnail, has_full_affixes
 
 
 class Device:
@@ -35,6 +35,29 @@ class Device:
 
 
 class Tests(unittest.TestCase):
+    def test_five_ordinary_affixes_without_dingyin(self):
+        # One main and four substats on the historical untuned wrist piece.
+        stats = ["会心率 12.5%", "最大牵丝攻击 53.9", "最大破竹攻击 60.3", "势 72.9", "精准率 11.5%"]
+        record = {"stats": [{"text": text} for text in stats]}
+        self.assertTrue(has_full_affixes(record))
+        for n in range(5):
+            self.assertFalse(has_full_affixes({"stats":record["stats"][:n]}))
+        self.assertFalse(has_full_affixes({"stats":record["stats"]+[{"text":"劲 45.0"}]}))
+
+    def test_dingyin_and_set_bonuses_cannot_fill_a_missing_substat(self):
+        base = ["最小外功攻击 70.3", "[转]敏 58.3", "劲 55.1", "双刀武学增伤 7.4%"]
+        for extra in ("外功穿透 10.4", "外功抗性 15.4", "属攻穿透 19.2", "无相穿透 20.2",
+                      "指定武学增效 7.1%", "定音 无相穿透 11.6", "八方风雷枪·蓄力技增伤 8.1%",
+                      "套装 2/4", "未调律", "势", "77.8"):
+            with self.subTest(extra=extra):
+                stats = [{"text":text} for text in base+[extra]]
+                self.assertFalse(has_full_affixes({"stats":stats}))
+
+    def test_survival_and_transfer_each_use_one_slot(self):
+        lines = ["主词条：御 +55.2", "【转】气血最大值 4484", "体 77.3", "外功防御 38",
+                 "绳镖武学增伤 荐 7. 4％", "外功抗性 12.8"]
+        self.assertTrue(has_full_affixes({"stats":[{"text":text} for text in lines]}))
+
     @patch('inventory.time.sleep',return_value=None)
     def test_variable_scroll(self,_):
         dev, items = Device(), []
@@ -76,6 +99,7 @@ class Tests(unittest.TestCase):
         image=Image.open(ROOT/'static/tools/yysls-tiaolv/assets/images/sample.jpg')
         rows=read_lines(RapidOCR(intra_op_num_threads=2,inter_op_num_threads=1),image)
         self.assertEqual(len(rows),6)
+        self.assertTrue(has_full_affixes({"stats":rows}))
         for row, expected in zip(rows,('61.2','77.8','50.0','7.0%','8.3%','12.3')):
             self.assertTrue(row['text'].endswith(expected),row)
         self.assertIn('转',rows[1]['text'])

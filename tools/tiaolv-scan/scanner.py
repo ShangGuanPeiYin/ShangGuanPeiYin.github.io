@@ -9,8 +9,8 @@ from PIL import ImageTk
 from rapidocr_onnxruntime import RapidOCR
 
 from capture import Desktop, Mumu, check_stop, init_windows
-from inventory import Layout, checkpoint, scan
-from mobile import preset
+from inventory import Layout, checkpoint
+from mobile import FILTER_CLOSE, preset, scan_collection
 
 
 STEPS = ["点左上第一格的中心", "点右下最后一格的中心（完整行列）",
@@ -43,7 +43,15 @@ def calibrate(root, image, cols, rows, suggested=None):
         canvas.delete("marks")
         instructions.set(f"{len(points)+1}/8  {STEPS[len(points)]}" if len(points)<8 else "核对所有点击位置和框选区域，确认后返回")
         if suggested and points==initial:
-            instructions.set("培养页预设 · 请确认绿点仅覆盖右下背包，黄框和蓝框位于右侧详情")
+            if suggested.worn:
+                instructions.set("穿戴＋背包 · 紫点为八个穿戴位，绿点为背包，橙圈仅用于关闭筛选。位置不符请取消。")
+                for x,y in suggested.worn:
+                    cx,cy = x*preview.width/image.width,y*preview.height/image.height
+                    canvas.create_oval(cx-5,cy-5,cx+5,cy+5,fill="#c18aff",outline="white",tags="marks")
+                cx,cy = FILTER_CLOSE[0]*preview.width/image.width,FILTER_CLOSE[1]*preview.height/image.height
+                canvas.create_oval(cx-8,cy-8,cx+8,cy+8,outline="#ff9b30",width=2,tags="marks")
+            else:
+                instructions.set("仅扫描背包 · 确认绿点只覆盖下方网格，黄框和蓝框位于右侧详情")
         for x,y in points:
             canvas.create_oval(x-3,y-3,x+3,y+3,outline="white",fill="#de4029",tags="marks")
         if len(points)>=2:
@@ -87,7 +95,7 @@ class App:
         self.root = root
         self.device = self.layout = self.ocr = None
         self.tested = False
-        self.status = tk.StringVar(value="先打开装备背包，滚到顶部，选中一件装备让详情可见。")
+        self.status = tk.StringVar(value="请手动打开「培养 → 装备 → 所有部位」，滚到顶部。MuMu 1080p 无需先点开详情。")
         root.title("燕云十六声 · 背包扫描助手")
         panel = ttk.Frame(root,padding=18)
         panel.pack(fill="both",expand=True)
@@ -107,7 +115,7 @@ class App:
                 field.insert(0,value)
             field.grid(row=i,column=1,sticky="ew",pady=4)
             self.fields.append(field)
-        ttk.Label(panel,text="校准或扫描前有 5 秒切回游戏。PC 请用窗口化并保持无遮挡。\n只在纯装备网格中使用，Esc 停止。请先试扫，核对位置后再全扫。").grid(row=9,columnspan=2,pady=10)
+        ttk.Label(panel,text="校准或扫描前有 5 秒切回游戏。PC 请用窗口化并保持无遮挡。\n仅保存 1 主＋4 副，定音可选。请先核对校准位置，Esc 停止。").grid(row=9,columnspan=2,pady=10)
         bar = ttk.Frame(panel)
         bar.grid(row=10,columnspan=2)
         for text,action in [("① 取图校准","setup"),("② 试扫两格","test"),("③ 扫描背包","all")]:
@@ -127,7 +135,10 @@ class App:
             return
         self.running = True
         items = []
-        folder_out = Path(__file__).resolve().parent/"logs"/"backpack"/datetime.now().strftime("%Y%m%d-%H%M%S-%f")
+        root = Path(__file__).resolve().parent
+        if root.parent.name=="tools" and (root.parent.parent/".git").exists():
+            root = root.parent.parent
+        folder_out = root/"logs"/"backpack"/datetime.now().strftime("%Y%m%d-%H%M%S-%f")
         out = folder_out/"scan.json"
         count = part = image_bytes = 0
         try:
@@ -147,7 +158,10 @@ class App:
                     self.status.set("正在加载本地识别模型…")
                     self.root.update_idletasks()
                     self.ocr = RapidOCR(intra_op_num_threads=2,inter_op_num_threads=1)
-                if not messagebox.askokcancel("确认操作","将自动点击已标记的装备格。请关闭其他弹窗，确认不会点到操作按钮。\n按下确定后，5 秒内切回背包。"):
+                scope = ("仅读取背包前两格。" if action=="test" else
+                         "先读取八个穿戴位，关闭部位筛选后扫描所有部位。" if getattr(self.layout,"worn",()) else
+                         "仅扫描已校准的背包网格，不读穿戴区。")
+                if not messagebox.askokcancel("确认操作",scope+"请关闭其他弹窗，确认不会点到操作按钮。\n按下确定后，5 秒内切回背包。"):
                     return
             self.root.iconify()
             self.root.update()
@@ -165,6 +179,8 @@ class App:
                 self.reference = self.device.capture()
                 self.root.deiconify()
                 suggested = preset(self.reference) if mode.startswith("MuMu") and cols==6 and rows in (3,4,5) else None
+                if mode.startswith("MuMu") and self.reference.size==(1920,1080) and not suggested and cols==6:
+                    raise ValueError("未确认装备背包，请手动打开「培养 → 装备 → 所有部位」，回到顶部，关闭遮挡后重试。")
                 if suggested:
                     rows = suggested.rows
                     self.fields[6].delete(0,tk.END)
@@ -172,7 +188,8 @@ class App:
                     args[6] = str(rows)
                 self.layout = calibrate(self.root,self.reference,cols,rows,suggested)
                 self.calibrated = args[:7]
-                self.status.set("校准已完成，请试扫两格。" if self.layout else "校准已取消。")
+                scope = "穿戴＋背包" if getattr(self.layout,"worn",()) else "仅背包"
+                self.status.set(f"{scope}校准完成，请试扫两格。" if self.layout else "校准已取消。")
                 return
             out.parent.mkdir(parents=True,exist_ok=True)
             def emit(record):
@@ -186,27 +203,36 @@ class App:
                 items.append(record)
                 image_bytes += len(record["image"])
                 count += 1
-                message = f"第 {record['page']} 屏 · 已扫 {count} 格 · 按 Esc 停止"
-                self.status.set(message)
-                print(message,flush=True)
-                self.root.update()
                 if len(items)==1 or len(items)%10==0:
                     checkpoint(out,items,"扫描中断，结果可能不完整")
-                if action=="test" and len(items)==2:
-                    self.tested = not record["unchanged"] and all(r["stats"] for r in items)
-                    raise InterruptedError("试扫结束，请核对两格的标题和词条" if self.tested else
-                                           "试扫未通过，详情无变化或未读到词条，请重新校准或延长等待")
+
+            summary = ""
+            def progress(visited,retained):
+                nonlocal summary
+                skipped = sum(visited.values())-sum(retained.values())
+                summary = (f"穿戴保留 {retained['equipped']}/{visited['equipped']} · "
+                           f"背包保留 {retained['backpack']}/{visited['backpack']} · 跳过 {skipped} 件")
+                self.status.set(summary+" · Esc 停止")
+                print(summary,flush=True)
+                self.root.update()
             try:
-                msg = scan(self.device,self.layout,self.reference,self.ocr,emit,pages,delay)
+                msg = scan_collection(self.device,self.layout,self.reference,self.ocr,emit,progress,
+                                      pages,delay,trial=action=="test")
+                self.tested = action=="test"
             except Exception as error:
+                self.tested = False
                 if not items:
                     raise
                 msg = f"已提前停止 · {error}"
-            checkpoint(out,items,msg)
+            msg = summary+"。"+msg
             self.root.deiconify()
-            self.status.set(f"{msg}。共 {count} 格。将结果文件依次拖到调律器的批量 OCR 页面。\n{folder_out}")
+            if not count:
+                self.status.set(msg+"。没有确认满五条的装备，未写入文件。")
+                return
+            checkpoint(out,items,msg)
+            self.status.set(f"{msg}。共保存 {count} 件。\n{folder_out}")
             sample = "\n".join(" / ".join(x["text"] for x in r["title"]+r["stats"])[:180] for r in items[:2])
-            messagebox.showinfo("本机扫描结果",f"{msg}，共 {count} 格。\n当前文件前两格预览\n{sample}\n\n结果已保存到 {folder_out}\n请在批量 OCR 中依次导入 {part+1} 份 JSON。")
+            messagebox.showinfo("本机扫描结果",f"{msg}，共保存 {count} 件。\n当前文件前两格预览\n{sample}\n\n结果已保存到 {folder_out}\n请在批量 OCR 中依次导入 {part+1} 份 JSON。")
             import os
             os.startfile(str(out.parent))
         except Exception as error:
