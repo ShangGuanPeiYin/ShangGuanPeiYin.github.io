@@ -45,21 +45,53 @@ try {
     const closed = () => page.locator('#character-panel #download-filled-excel-btn').waitFor({state:'attached'});
     const values = scope => scope.locator('.stat-row-display').allTextContents();
     const inventory = () => page.evaluate(() => localStorage.game_equip_data_面板);
-    const example = () => page.evaluate(() => UIManager.renderStats({
+    const example = () => page.evaluate(() => UIManager.renderStats(Object.freeze({
         最小外功攻击:2720.4, 最大外功攻击:6030.2, 最小鸣金攻击:87.7, 最大鸣金攻击:0,
         最小裂石攻击:613, 最大裂石攻击:1227, 最小无相攻击:92.4, 最大无相攻击:118.8,
         实际精准率:100, 精准率溢出:6.1, 实际会心率:51.29, 实际会意率:25.11,
-        直接会心率:9.2, 会心伤害加成:54, 会意伤害加成:35, 外功穿透:66.5, 劲:351
-    }, '飞隼'));
+        直接会心率:9.2, 会心伤害加成:54, 会意伤害加成:35, 外功穿透:66.5,
+        劲:456.34999999999997, 势:468.95, 最终生效擦伤率:0, 最终生效普伤率:23.605
+    }), '飞隼'));
     await page.goto('http://localhost/index.html');
     await panel.locator('.role-primary').waitFor();
     const original = await inventory();
+    assert.equal(await panel.locator('.role-rates .rate-white').count(), 3);
+    const comparison = await page.evaluate(() => {
+        const options = {className:'鸣金霆', equippedItems:AppState.equippedItems};
+        const {panel, raw} = DaePanel.calculate(options, DaeConfig.context(options));
+        const before = JSON.stringify(panel);
+        Object.freeze(panel);
+        UIManager.renderStats(panel, '飞隼');
+        const analysis = document.createElement('div');
+        analysis.innerHTML = GradModal.renderPanelStats(panel, '飞隼', '鸣金霆');
+        const manual = document.createElement('div');
+        manual.innerHTML = GradModal.renderPanelStats({...panel, 实际精准率:panel.实际精准率 - 1}, '飞隼', '鸣金霆', panel);
+        return {
+            before, after: JSON.stringify(panel), copied:DaePanel.whiteRates({...panel}) ?? null,
+            expected:['精准率','会心率','会意率'].map(key => '(' + (Math.round(raw[key]*100*100)/100).toFixed(2) + '%)'),
+            analysis: Array.from(analysis.querySelectorAll('.rate-white'), node => node.textContent),
+            manual: Array.from(manual.querySelectorAll('.rate-white'), node => node.textContent)
+        };
+    });
+    assert.equal(comparison.before, comparison.after);
+    assert.equal(comparison.copied, null);
+    assert.deepEqual(comparison.analysis, comparison.expected);
+    assert.deepEqual(comparison.manual, comparison.expected.slice(1));
+    assert.deepEqual(await panel.locator('.role-rates .rate-white').allTextContents(), comparison.expected);
     await example();
-    assert.deepEqual(await panel.locator('.role-rates .stat-val').allTextContents(), ['100%','51.29%','25.11%']);
+    assert.deepEqual(await panel.locator('.role-rates .stat-val').allTextContents(), ['100.00%','51.29%','25.11%']);
+    assert.equal(await panel.locator('.rate-white').count(), 0);
     assert.match(await panel.innerText(), /溢出6.1%白值/);
     await view.click();
-    assert.match(await sheet.innerText(), /2720.4 - 6030.2/);
-    assert.match(await sheet.innerText(), /87.7 ↑/);
+    assert.match(await sheet.innerText(), /2720\.4~6030\.2/);
+    assert.match(await sheet.innerText(), /87\.7~0/);
+    const rows = await values(sheet);
+    for (const expected of ['劲456.4','势469','外功穿透66.5','裂石攻击613~1227','直接会心率9.2%',
+        '直接会意率0.0%','会心伤害加成54.0%','最终生效擦伤率0.00%','最终生效普伤率23.61%']) {
+        assert.ok(rows.includes(expected), expected);
+    }
+    await sheet.locator('.role-empty summary').click();
+    assert.match(await sheet.locator('.role-empty').innerText(), /最小破竹攻击\s*0/);
     assert.equal(await sheet.locator('.role-sections').evaluate(el => getComputedStyle(el).columnCount), '2');
     assert.deepEqual(await values(sheet), await values(panel));
     await page.evaluate(() => updateStats());

@@ -12,6 +12,7 @@
 | --- | --- | --- | --- |
 | V-01 | SRS-CALC-001、GDD-CALC-001 | 超过基准的毕业率保留原值 | 方案重载对照见 V-07 |
 | V-13 | SRS-CALC-002 | 逐流派、逐版本比较相同装备的面板、输入、完整输出与搜索评分 | 引擎、原始脚本、浏览器分开检查，见下文 |
+| V-17 | SRS-SCHEME-004、SRS-CALC-004 | 武库随流派切换，保留旧方案手选值。主页面板及分析结果按参考格式显示 | armory-follow.mjs 检查跨系、恢复、缓存和刷新。character-panel.mjs 检查攻击区间、白值、零值及临界舍入。browser-all.mjs 检查各版本工作簿 |
 | V-14 | SRS-CALC-003 | 只更新数值与公式，保护手写引擎源码 | [项目技能](../.agents/skills/tiaolv-update-data/SKILL.md)与可重复构建检查 |
 | V-15 | SRS-SEARCH-006 | 检查上限与实体套数分开，每层遵守武器互斥和承音额度，进度包含跳过量 | exhaustive-count-breakdown.mjs 独立枚举对照各层与剩余分支，best-build-eta-format.mjs 校验剪枝后估时、超过安全整数范围时的终点和遗传进度 |
 | V-02 | SRS-SEARCH-002、GDD-CHENGYIN-002 | 115、119、120 级，91.99%、92%、95.99%、96% 品质，含生存类词条 | best-build-progress.mjs 已核对实际候选 ID |

@@ -2,5 +2,5 @@
 window.YYSLS_ACTIVE_ENGINE = "dae";
 window.YYSLSWriteEngineScripts = function () {
     const files = ["tables", "model", "config", "panel", "fast-engine", "damage"];
-    document.write(files.map(name => `<script src="assets/engines/dae/${name}.js?v=202612271606"><\/script>`).join(""));
+    document.write(files.map(name => `<script src="assets/engines/dae/${name}.js?v=202612271758"><\/script>`).join(""));
 };

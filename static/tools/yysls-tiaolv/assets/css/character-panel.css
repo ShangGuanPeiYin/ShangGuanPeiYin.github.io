@@ -72,6 +72,14 @@
 #simulator-panel .role-values .role-outer { padding: 0; align-items: center; flex-wrap: wrap; gap: 0 6px; }
 #simulator-panel .role-outer .stat-val { font-size: 20px; }
 .role-rates { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; margin-top: 8px; gap: 14px; }
+.rate-white { color: var(--text-sub); font: 500 13px/1.35 var(--cc-mono); white-space: nowrap; }
+.role-rates .rate-white { flex-basis: 100%; color: #535953; }
+.analysis-attribute { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--rule); }
+.analysis-attribute > span:first-child { color: var(--text-sub); }
+.analysis-attribute > span + span { font-weight: 600; text-align: right; }
+.analysis-attribute .rate-white { display: inline-block; margin-left: 4px; }
+.analysis-zero { grid-column: 1 / -1; }
+.analysis-zero summary, .role-empty summary { cursor: pointer; padding: 8px 0; color: var(--text-sub); }
 #simulator-panel .role-rates .stat-row-display {
     display: grid;
     gap: 2px;
@@ -112,7 +120,7 @@
 #simulator-panel .role-basics .stat-row-display { display: grid; justify-content: center; gap: 2px; text-align: center; border: 0; }
 #simulator-panel .role-basics .stat-row-display + .stat-row-display { border-top: none; border-left: 1px solid var(--rule); }
 #simulator-panel .role-basics .stat-val { text-align: center; }
-#character-panel .role-sections { display: none; }
+#character-panel .role-sections, #character-panel .role-empty { display: none; }
 
 /* 右栏只在穿搭视图占位，切回装备库时归还全部空间。 */
 @media (min-width: 1280px) {
@@ -143,7 +151,7 @@
     }
     .attributes-docked #character-panel h3 { font-size: 20px; }
     .attributes-docked #character-panel .attributes-scroll { margin-top: 0; }
-    .attributes-docked #character-panel .role-sections { display: block; }
+    .attributes-docked #character-panel .role-sections, .attributes-docked #character-panel .role-empty { display: block; }
     .attributes-docked #character-panel .role-primary { border-top: 1px solid var(--line); padding-top: 12px; }
     .attributes-docked #character-panel .role-primary .stat-val { font-size: 20px; }
     .attributes-docked #character-panel .role-outer .stat-val { font-size: 22px; }

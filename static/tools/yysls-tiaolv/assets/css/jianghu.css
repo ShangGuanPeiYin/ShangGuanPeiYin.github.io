@@ -448,6 +448,34 @@ body:has(#welcome-message:not(.hidden)) .account-select-group:not(:has(option:nt
 .settings-selects label { color: var(--muted); font-size: 13px; }
 .settings-selects .tiaolv-select { display: block; border: 1px solid var(--line); border-radius: 5px; }
 .settings-selects .tiaolv-select-list { min-width: 100%; }
+.settings-selects .armory-field { flex: 0 0 144px; }
+.armory-field .tiaolv-select-list { right: 0; left: auto; }
+.jianghu #armory-help { margin-top: 6px; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.jianghu #armory-help.manual { color: #96401c; }
+#armory-warning:not([hidden]) {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    margin-top: 4px;
+    padding-left: 8px;
+    background: #f7eddc;
+    border-radius: 5px;
+    color: #825128;
+    font-size: 13px;
+}
+.jianghu #follow-armory {
+    flex: none;
+    padding: 5px 8px;
+    min-height: 34px;
+    font-size: inherit;
+    font-weight: 600;
+    color: var(--accent);
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+}
+.jianghu #follow-armory:hover { text-decoration: underline; }
 .jianghu #simulator-panel .settings-sheet .panel-checkbox-container { display: flex; justify-content: space-between; flex-wrap: wrap; padding: 10px 0 0; margin: 0; background: none; }
 .jianghu .settings-sheet :is(.panel-checkbox-label,.panel-check-hint) { color: var(--ink); background: none; font-size: 13px; }
 #scheme-transmutation-summary { padding: 6px 8px; color: #825128; background: #f7eddc; font-size: 12px; border-radius: 5px; }

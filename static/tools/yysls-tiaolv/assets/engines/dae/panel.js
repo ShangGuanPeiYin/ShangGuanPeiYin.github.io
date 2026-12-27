@@ -65,14 +65,27 @@ window.DaePanel = (() => {
         return items;
     }
 
+    // 白值只供界面查看，与这次计算的面板同寿命，不参与枚举、导出或缓存键。
+    const whiteByPanel = new WeakMap();
+    function whiteRates(panel, source = panel) {
+        const original = whiteByPanel.get(source);
+        if (!original) return;
+        const rates = {};
+        // 手填修正会复制面板。只显示仍对应原计算结果的白值，不从封顶值反推。
+        for (const [name, rate] of Object.entries(original)) {
+            if (panel["实际"+name] === rate.actual && panel[name+"溢出"] === rate.overflow) rates[name] = rate.value;
+        }
+        return rates;
+    }
     function display(raw) {
-        const panel = {};
+        const panel = {}, white = {};
         for (const [name,value] of Object.entries(raw)) {
             const rate = model.RATE_DIVISORS[name];
             if (rate?.cap) {
                 const yellow = model.whiteToYellowRate(name,value*100);
                 panel["实际"+name] = model.applyRateCapValue(name,yellow);
                 panel[name+"溢出"] = Math.max(0,yellow-rate.cap)*rate.divisor;
+                white[name] = {value:value*100, actual:panel["实际"+name], overflow:panel[name+"溢出"]};
             } else {
                 const amount = model.pzToEffectiveValue(name,value);
                 panel[labels[name] || name] = model.isPercentAffix(name) ? amount*100 : amount;
@@ -85,6 +98,7 @@ window.DaePanel = (() => {
         panel.最终生效会意率 = intent;
         panel.最终生效擦伤率 = Math.max(0,(100-precision)*(100-intent)/100);
         panel.最终生效普伤率 = Math.max(0,100-panel.最终生效会心率-intent-panel.最终生效擦伤率);
+        whiteByPanel.set(panel,white);
         return panel;
     }
 
@@ -146,5 +160,5 @@ window.DaePanel = (() => {
         }
         return {raw,panel};
     }
-    return {calculate, fromDisplay, createSearch};
+    return {calculate, fromDisplay, createSearch, whiteRates};
 })();

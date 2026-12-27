@@ -48,13 +48,7 @@
     // 保持数值和溢出限定词的原始精度。刻度仅表示当前百分数，不推断流派上限。
     function formatRate(row, name, notes) {
         const value = row.querySelector(".stat-val");
-        const text = value.textContent;
-        const split = text.indexOf("（");
-        if (split !== -1) {
-            value.textContent = text.slice(0, split);
-            const detail = text.slice(split + 1).replace(/）$/, "");
-            notes.append(element("div", "rate-overflow", name + " · " + detail));
-        }
+        if (row.dataset.overflow) notes.append(element("div", "rate-overflow", name + " · " + row.dataset.overflow));
         const percent = Number.parseFloat(value.textContent);
         if (Number.isFinite(percent)) {
             row.style.setProperty("--rate", Math.max(0, Math.min(100, percent)) + "%");
@@ -68,6 +62,8 @@
         const trio = element("div", "role-rates");
         const notes = element("div", "role-overflow");
         const sections = element("div", "role-sections");
+        const empty = element("details", "role-group role-empty");
+        empty.open = !!display.querySelector(".role-empty[open]");
         const buckets = new Map();
         for (const [key, title] of Object.entries(groups)) {
             const section = element("section", "role-group role-" + key);
@@ -77,7 +73,9 @@
         for (const row of rows) {
             const label = row.querySelector(".stat-label");
             const name = label.textContent.trim();
-            if (name === "外功攻击") {
+            if (row.hasAttribute("data-zero")) {
+                empty.append(row);
+            } else if (name === "外功攻击") {
                 row.classList.add("role-outer");
                 primary.append(row);
             } else if (rates.includes(name)) {
@@ -98,6 +96,10 @@
             if (section.childElementCount > 1) sections.append(section);
         }
         display.replaceChildren(primary, sections);
+        if (empty.childElementCount) {
+            empty.prepend(element("summary", "", "零值属性（" + empty.childElementCount + "）"));
+            display.append(empty);
+        }
     }
 
     // renderStats 每次整体替换直接子节点，保留原行元素和流派专属名称。

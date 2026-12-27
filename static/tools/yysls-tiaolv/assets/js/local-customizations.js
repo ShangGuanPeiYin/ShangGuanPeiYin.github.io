@@ -1123,7 +1123,7 @@
         if (panel) panel.remove();
     }
 
-    function renderManualStatCountPanel(panelData) {
+    function renderManualStatCountPanel(panelData, source) {
         if (!window.GradModal || "function" != typeof GradModal.renderPanelStats) return;
         var panel = document.getElementById("grad-manual-stat-count-final-panel");
         if (!panel) {
@@ -1139,10 +1139,10 @@
         var stats = panel.querySelector("#grad-manual-stat-count-final-stats");
         var className = GradModal.state.currentClass || UIManager.dom.classSelect.value;
         var setName = UIManager.dom.setSelect ? UIManager.dom.setSelect.value : "";
-        stats.innerHTML = GradModal.renderPanelStats(panelData || {}, setName, className);
+        stats.innerHTML = GradModal.renderPanelStats(panelData || {}, setName, className, source);
     }
 
-    function decoratePanelRateOverflow(html, panelData, setName, className) {
+    function decoratePanelRateOverflow(html, panelData, setName, className, source) {
         var wrapper = document.createElement("div");
         wrapper.innerHTML = html;
         [
@@ -1158,6 +1158,7 @@
         ].forEach(function(item) {
             var overflow = Number(panelData && panelData[item.key]) || 0;
             if (overflow <= 0) return;
+            if (source && source["实际" + item.label] !== panelData["实际" + item.label]) return;
             Array.from(wrapper.children).some(function(row) {
                 var spans = row.querySelectorAll("span");
                 if (spans.length < 2 || spans[0].textContent.replace(/:$/, "") !== item.label) return false;
@@ -1177,9 +1178,9 @@
         GradModal.__statCountModePatched = true;
 
         var originalRenderPanelStats = GradModal.renderPanelStats;
-        GradModal.renderPanelStats = function(panelData, setName, className) {
+        GradModal.renderPanelStats = function(panelData, setName, className, source) {
             var html = originalRenderPanelStats.apply(this, arguments);
-            return decoratePanelRateOverflow(html, panelData, setName, className);
+            return decoratePanelRateOverflow(html, panelData, setName, className, source);
         };
         var originalCloseBuildPanel = GradModal.closeBuildPanel;
         GradModal.closeBuildPanel = function() {
@@ -1427,11 +1428,11 @@
                 try {
                     var allocation = allocateManualStatCounts(config.counts);
                     if (!allocation.valid) throw new Error(allocation.reason);
-                    var panel = calculateManualStatCountPanel(config, allocation);
-                    panel = applyManualStatCorrections(panel, config.corrections);
+                    var sourcePanel = calculateManualStatCountPanel(config, allocation);
+                    var panel = applyManualStatCorrections(sourcePanel, config.corrections);
                     // 数量模式只复用隐藏输入框展示换算值，不触发原手填模式的二次计算。
                     writeManualPanelInputs(container, panel, false);
-                    renderManualStatCountPanel(panel);
+                    renderManualStatCountPanel(panel, sourcePanel);
                     var rate = calculateManualStatCountRate(panel);
                     if ("count" !== config.mode || !countResultElement) return;
                     if ("function" == typeof renderLabeledMetric) {
