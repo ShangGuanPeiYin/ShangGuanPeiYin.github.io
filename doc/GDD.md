@@ -585,7 +585,7 @@ flowchart LR
 | [本地扩展](../static/tools/yysls-tiaolv/assets/js/local-customizations.js) | 武器转律修正、排除目标、合法词条分配、备份与显示扩展 |
 | [搜索算法](../static/tools/yysls-tiaolv/assets/js/best-build-algorithms.js) | 候选品质处理与遗传参数 |
 | [云备份](../static/tools/yysls-tiaolv/assets/js/cloud-backup.js)、[回收站](../static/tools/yysls-tiaolv/assets/js/equip-recycle-bin.js)、[Excel导出](../static/tools/yysls-tiaolv/assets/js/excel-export.js) | 档案生命周期与外部数据交换 |
-| [manifest](../static/tools/yysls-tiaolv/assets/engines/q7/manifest.json) 与 [引擎契约](../skills/tiaolv-q7-engine-update/references/contracts.md) | 上游来源、资源哈希和赛季抗性2.45覆盖 |
+| [manifest](../static/tools/yysls-tiaolv/assets/engines/q7/manifest.json) | 上游来源、资源哈希和赛季抗性2.45覆盖 |
 
 更新顺序：确认用户目标 → 对照Q7快照与本地扩展 → 修改本GDD对应规则／表格 → 同步SRS差异与验收入口 → 涉及实现时更新SDS → 按实际验证写日志。GDD集中保存网站机制与设计，不再让装备表、心法规则等只能通过源码才能找到；SDS保留代码职责，SRS保留验收与差异，避免三份文档维护三套冲突规则。
 

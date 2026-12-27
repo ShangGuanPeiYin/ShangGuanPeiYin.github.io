@@ -39,7 +39,7 @@ The live tool runs a single calculator engine: the **Q7 original** engine, which
 
 The `study/q7/` directory holds Q7 numeric-reference snapshots (`new` = latest, `old` = previous).
 
-Q7 production snapshots are namespaced under `static/tools/yysls-tiaolv/assets/engines/q7/`, `assets/wasm/q7/`, and `excels/q7/`. Update them only with `skills/tiaolv-q7-engine-update/`.
+Q7 production snapshots are namespaced under `static/tools/yysls-tiaolv/assets/engines/q7/`, `assets/wasm/q7/`, and `excels/q7/`. Preserve these snapshots for reference.
 
 ## Local app and customization preservation
 
