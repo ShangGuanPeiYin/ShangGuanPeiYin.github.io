@@ -13,7 +13,10 @@ window.DaeConfig = (() => {
     const xinfaAliases = { 无名剑法: "无名心法", 穿喉决: "穿喉诀", 霜天百夜: "霜天白夜", 绳舟行木: "绳木行舟" };
     const flows = new Map(model.PROFESSIONS.map(p => [p.style, p.id]));
     const sets = new Map(model.FLOW_SETS.map(x => [x.name.replace(/套装$/, ""), x]));
-    const bows = { precision: "jingzhun", crit: "huixin", intent: "huiyi" };
+    const bows = {
+        precision: "jingzhun", crit: "huixin", intent: "huiyi",
+        precision_crit: "jingzhun_huixin", crit_intent: "huixin_huiyi"
+    };
     const metadata = {
         version:tables.version, classTableVersions: {}, classRotationStats: {}, maxValues: {}, chengyinValues: {},
         classExtraInputs: { 裂石钧: [{field:"output_mode", label:"输出模式", default:0, choices:["陌刀","唐刀"]}] }
@@ -100,6 +103,7 @@ window.DaeConfig = (() => {
     }
     const common = {
         MAX_VALUES:metadata.maxValues, XINFA_LIST:[...allXinfa], GENERIC_XINFA:[],
+        BOW_NAMES:Object.fromEntries(Object.entries(bows).map(([key,id]) => [key,model.getBow(id).name])),
         SET_DATA:Object.fromEntries([...sets].map(([k,v])=>[k,v.fixed]).concat([["无",{}]])),
         SEASON_STATS:{"赛季抗性":model.RATE_DIVISORS.会心率.divisor,"当前是上半赛季":false}
     };

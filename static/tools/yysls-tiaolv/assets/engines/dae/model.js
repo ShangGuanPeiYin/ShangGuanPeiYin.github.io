@@ -1355,9 +1355,11 @@ const FLOW_SET_DEFAULTS = {
 };
 
 const BOWS = [
-  { id: 'huixin',   name: '会心弓', fixed: { '会心率': 8.1 } },
-  { id: 'jingzhun', name: '精准弓', fixed: { '精准率': 7.2 } },
-  { id: 'huiyi',    name: '会意弓', fixed: { '会意率': 4.0 } },
+  { id: 'huixin',   name: '会心弓', fixed: { '会心率': 9.2 } },
+  { id: 'jingzhun', name: '精准弓', fixed: { '精准率': 8.2 } },
+  { id: 'huiyi',    name: '会意弓', fixed: { '会意率': 4.6 } },
+  { id: 'jingzhun_huixin', name: '精准会心弓', fixed: { '精准率': 4.1, '会心率': 4.6 } },
+  { id: 'huixin_huiyi',    name: '会心会意弓', fixed: { '会心率': 4.6, '会意率': 2.3 } },
 ];
 const DEFAULT_BOW = 'huixin';
 

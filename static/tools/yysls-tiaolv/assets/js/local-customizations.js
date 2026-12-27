@@ -1502,9 +1502,7 @@
                             + '<label style="display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--text-main);font-size:.88rem;">'
                             + '<span>弓箭选择</span>'
                             + '<select id="grad-manual-bow-select" class="stat-select" style="flex:1;max-width:150px;">'
-                            + '<option value="precision">精准弓</option>'
-                            + '<option value="crit">会心弓</option>'
-                            + '<option value="intent">会意弓</option>'
+                            + UIManager.dom.bowSelect.innerHTML
                             + '</select></label></div>'
                         : "";
                     return '<section style="padding:10px;background:rgba(0,0,0,.14);border:1px solid rgba(255,255,255,.07);border-radius:7px;">'

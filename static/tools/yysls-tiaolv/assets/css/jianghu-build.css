@@ -57,7 +57,7 @@
 }
 .jianghu #graduation-modal #tab-best-build #bestbuild-bow-types-checks {
     display: grid !important;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 8px !important;
 }
 .jianghu #graduation-modal #tab-best-build #bestbuild-bow-types-checks > span {
@@ -65,11 +65,15 @@
     font-size: 14px !important;
 }
 .jianghu #graduation-modal #tab-best-build #bestbuild-bow-types-checks label {
+    grid-column: span 2;
     justify-content: center;
     padding: 9px 0;
     border: 1px solid var(--line);
     border-radius: 7px;
     font-size: 14px !important;
+}
+.jianghu #graduation-modal #tab-best-build #bestbuild-bow-types-checks label:nth-last-of-type(-n+2) {
+    grid-column: span 3;
 }
 .jianghu #graduation-modal #tab-best-build #bestbuild-bow-types-checks label:has(:checked) {
     color: var(--accent) !important;

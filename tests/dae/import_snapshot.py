@@ -2,6 +2,7 @@
 import base64
 import gzip
 import hashlib
+import io
 import json
 import re
 import sys
@@ -15,6 +16,7 @@ hashes = {}
 
 
 def read(name):
+    assert Path(name).name == name and name.endswith('.js'), name
     data = (source / name).read_bytes()
     hashes[name] = hashlib.sha256(data).hexdigest()
     return data.decode().replace('\r\n', '\n')
@@ -30,28 +32,34 @@ def part(text, start, end):
 
 
 def write(name, data):
-    (target / name).write_text('\n'.join(line.rstrip() for line in data.strip().splitlines()) + '\n')
+    (target / name).write_text('\n'.join(line.rstrip() for line in data.strip().splitlines()) + '\n',
+                               encoding='utf-8', newline='\n')
 
 
 tables = jsdata('pzdata.js')
 alt = jsdata('pzdata-alt.js')
-files = []
-for item in jsdata('index.js'):
-    name = item['file']
-    assert Path(name).name == name and name.endswith('.xlsx')
-    raw = read(item['js'])
-    b = gzip.decompress(base64.b64decode(re.search(r'b64: "([^"]+)"', raw)[1]))
-    path = root / 'excels/dae' / name
-    path.write_bytes(b)
-    with zipfile.ZipFile(path) as archive:
-        assert not archive.testzip() and 'xl/workbook.xml' in archive.namelist()
-    files.append(name)
+required = set()
 for school, versions in tables['versions'].items():
     for ver in versions:
         entry = alt.get(school, {}).get(ver, tables['schools'][school])
-        assert entry['meta']['ver'] == ver and entry['file'] in files
-write('tables.js', '// 大鹅家流派计算表 · https://yysls-hello.cc/pzdata.js + pzdata-alt.js\nwindow.DaeTables=' +
-      json.dumps(dict(tables, alternate=alt), ensure_ascii=False, separators=(',', ':')) + ';')
+        assert entry['meta']['ver'] == ver, (school, ver)
+        required.add(entry['file'])
+
+# The upstream export index may also list obsolete, misencoded template names.
+# Only the workbooks referenced by active versions belong to this snapshot.
+files = {}
+for item in jsdata('index.js'):
+    name = item['file']
+    if name not in required:
+        continue
+    assert name not in files, name
+    assert Path(name).name == name and name.endswith('.xlsx')
+    raw = read(item['js'])
+    b = gzip.decompress(base64.b64decode(re.search(r'b64: "([^"]+)"', raw)[1]))
+    files[name] = b
+    with zipfile.ZipFile(io.BytesIO(b)) as archive:
+        assert not archive.testzip() and 'xl/workbook.xml' in archive.namelist()
+assert required == files.keys(), required - files.keys()
 
 # Isolate the numerical parts. Do not import the upstream UI, storage, login or network logic.
 data = read('data.js')
@@ -88,5 +96,9 @@ parts = [
 ]
 out = '\n'.join(parts)
 assert not re.search(r'\b(?:document|localStorage|fetch|XMLHttpRequest|eval)\b',out)
+for name, content in files.items():
+    (root / 'excels/dae' / name).write_bytes(content)
+write('tables.js', '// 大鹅家流派计算表 · https://yysls-hello.cc/pzdata.js + pzdata-alt.js\nwindow.DaeTables=' +
+      json.dumps(dict(tables, alternate=alt), ensure_ascii=False, separators=(',', ':')) + ';')
 write('model.js',out)
 write('manifest.json', json.dumps(dict(source='https://yysls-hello.cc/',version=tables['version'],sha256=hashes),ensure_ascii=False,indent=2))

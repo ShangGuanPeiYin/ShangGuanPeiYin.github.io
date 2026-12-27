@@ -22,7 +22,10 @@ let inventory = db;
 const context = {
     window: {YYSLSCalculation: {engineId: "test"}}, getDB: () => inventory, Calculator: { clearCache() {} }, isEquipAvailableForClass: () => true,
     ClassConfig: { WEAPON_RULES: { 鸣金霆: ["2", "2"], 鸣金虹: ["1", "2"] } }, AppState: {}, getZhuanlvStatusForEquip: () => null,
-    CommonData: {TRANSMUTATION_POOLS: {鸣金武库: ["势", "体"]}, PERCENT_STATS: []}, getChengyinValue: () => 1,
+    CommonData: {
+        BOW_NAMES: {precision:"精准弓", crit:"会心弓", intent:"会意弓", precision_crit:"精准会心弓", crit_intent:"会心会意弓"},
+        TRANSMUTATION_POOLS: {鸣金武库: ["势", "体"]}, PERCENT_STATS: []
+    }, getChengyinValue: () => 1,
     setTimeout, performance: { now: () => ++clock }, console
 };
 let clock = 0;
@@ -87,7 +90,7 @@ const run = async ({school = "鸣金霆", bows = ["precision"], max = null, lock
     }
     return {result, samples, final};
 };
-for (const bows of [["precision"], ["precision", "crit"], ["precision", "crit", "intent"]]) {
+for (const bows of [["precision"], ["precision", "crit"], ["precision", "crit", "intent"], Object.keys(context.CommonData.BOW_NAMES)]) {
     const {result, samples, final} = await run({bows});
     const total = 3 * 64 * bows.length;
     assert.deepEqual(final, {done: total, total, skipped: 0, outfits: 192});

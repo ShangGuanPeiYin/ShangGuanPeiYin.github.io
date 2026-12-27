@@ -21,6 +21,7 @@
 | 云备份 | cloud-backup、Supabase 2.57.4、local 公共接口 | 保留登录、60000ms延迟、SHA256去重、latest/snapshots、条件更新、账号归属、remote_changed、before_restore保护 |
 | 回收站 | equip-recycle-bin、YYSLSEquipRecycleBin | 15天保留，恢复只回库；清理、导出恢复及角色隔离一起检查 |
 | 数量试算与面板试算 | local 的 allocateManualStatCounts、runManualStatMinCostFlow | 保留8主32副合法分配、动态上限、预设、修正项、输入模式结果隔离和最终面板渲染 |
+| 弓诀与存档 | DaeConfig.common.BOW_NAMES、bow-select、renderBestBuildBowChecks | 五种弓使用上游属性。保持原有精准、会心、会意弓的存档键，主页与手动试算保留无弓诀。混合弓参与多选、配装和词条计算，切换角色或恢复备份后不丢失 |
 | 词条数量汇总与溢出显示 | renderBuildStatsSummary、renderHomeStatCountSummary、decoratePanelRateOverflow | 主页读取转律覆盖后装备；不含定音；统计数量与数值计算分工明确 |
 | 转律位置 | normalizeZhuanlvStatus、commitZhuanlvFromModal | 全部装备默认参与，忽略旧 isTransmutable 标记。未指定位置为待转律，指定有效副词条为已转律；保存装备时提交状态，取消编辑不能提前写档 |
 | 转律词库及目标过滤 | getTransmutationVariants、installTransmutationVariantFilter | 保留武器专属过滤/补齐、用户excludedTargets、原词条候选和副词条互斥 |

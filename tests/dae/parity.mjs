@@ -5,6 +5,8 @@ import fs from 'node:fs';
 import {join} from 'node:path';
 import vm from 'node:vm';
 import {createHash} from 'node:crypto';
+import {gunzipSync} from 'node:zlib';
+import {prepare, variants} from './fixture.mjs';
 
 const assets = new URL('../../static/tools/yysls-tiaolv/assets/', import.meta.url);
 const json = url => JSON.parse(fs.readFileSync(url, 'utf8'));
@@ -18,6 +20,13 @@ for (const name of ['tables','model','config','panel','damage']) await import(ne
 await import(new URL('js/engine-runtime-adapter.js',assets));
 const runtime = window.YYSLSCalculation;
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
+const template = file => new URL('../excels/dae/'+file,assets);
+const schools = Object.keys(DaeTables.versions).sort();
+const tableCount = Object.values(DaeTables.versions).flat().length;
+assert.equal(manifest.version,DaeTables.version);
+assert.deepEqual([...runtime.config.classes.CLASSES].sort(),schools);
+assert.deepEqual(Object.keys(runtime.metadata.classTableVersions).sort(),schools);
+assert.deepEqual(variants.map(v=>v.bowId).filter(id=>id!=='none').sort(),DaeModel.BOWS.map(b=>b.id).sort());
 
 function reference() {
     const world = vm.createContext({});
@@ -29,14 +38,36 @@ function reference() {
     const run = code => vm.runInContext(code,world);
     run('var window=globalThis, STATE={}, LOAN={};');
     for (const name of ['pzdata','pzdata-alt','pzfast','pzcalc','data']) run(read(name+'.js'));
+    assert.equal(run('PZDATA.version'),manifest.version);
+    assert.deepEqual(JSON.parse(run('JSON.stringify(PZDATA.versions)')),DaeTables.versions);
+    // The upstream index can contain unrelated templates. Validate only the
+    // workbooks actually selected by its school/version registry.
+    const index = JSON.parse(read('index.js').split('=',2)[1].trim().replace(/;$/, ''));
+    const files = new Set();
+    for (const [school, versions] of Object.entries(DaeTables.versions)) {
+        for (const version of versions) {
+            const table = DaeTables.alternate[school]?.[version] || DaeTables.schools[school];
+            const entry = index.find(item=>item.file===table.file);
+            assert(entry,table.file+' missing from upstream template index');
+            const encoded = read(entry.js).match(/b64:\s*"([^"]+)"/);
+            assert(encoded,entry.js);
+            assert.equal(hash(gunzipSync(Buffer.from(encoded[1],'base64'))),
+                hash(fs.readFileSync(template(table.file))),table.file);
+            files.add(table.file);
+        }
+    }
+    assert.equal(files.size,tableCount);
     const app = read('app.js');
     function extract(start,end) {
         const i = app.indexOf('function '+start+'(');
         assert(i>=0 && app.indexOf('function '+end+'(',i)>i);
         run(app.slice(i,app.indexOf('function '+end+'(',i)));
     }
+    extract('fmtPctDisplay','isAffixFull');
+    extract('fmtRate2','isLoanAffixOn');
     extract('isLoanAffixOn','countLoanTargets');
     extract('buildPanelAttrMap','resolveCurrentSectName');
+    extract('buildDerivedRateRows','renderAttrRowsHtml');
     extract('getSetForFlow','renderSetSelect');
     return run(`(name,ver,equipments,bow,set,mode,variant) => {
         PZ_VER.setQuiet(name,ver);
@@ -57,67 +88,48 @@ function reference() {
         STATE = {selectedFlow:id, equipments, talentsEnabled:variant!==2, sets:{[id]:set},
             bows:{[id]:bow}, xinfaLoadout:loadout};
         const result=calculatePanelGraduation(equipments,id);
-        return {raw:buildPanelAttrMap(),result,xinfa:loadout.map(x=>x.name)};
+        const raw=buildPanelAttrMap();
+        return {raw,result,xinfa:loadout.map(x=>x.name),file:pzSchoolEntry(name).file,
+            derived:buildDerivedRateRows(raw).filter(row=>row.name.startsWith('最终生效'))};
     }`);
 }
 const compare = source && reference();
-const slots = ['weapon1','weapon2','ring','pendant','head','chest','hands','legs'];
-function prepare(variant, school) {
-    const equippedItems={}, list=[];
-    for (const [i,slot] of slots.entries()) {
-        if(variant===2 && i>1) break;
-        const isPurple=variant===1 && i%2===0;
-        const item=equippedItems[slot]={id:i+1,isPurple,isChengyin:i%3===0,level:120,subStats:[]};
-        const affixes=[];
-        list.push({chengyin:i%3===0,slot:[1,2,10,11,3,4,5,8][i],quality:isPurple?'purple':'gold',affixes});
-        function add(source,type,value,description=type,percent=false) {
-            const stat={type,value,isPercent:percent};
-            if(source==='调律') item.subStats.push(stat);
-            else item[source==='定音'?'dingyinStat':'mainStat']=stat;
-            affixes.push({source,description,value:percent?value/100:value});
-        }
-        if (i<4) add('首词条',i%2?'最大外功攻击':'最小外功攻击',110.4+i);
-        else add('首词条','会意率',6.3,undefined,true);
-        add('调律',['劲','势','敏'][i%3],56+i);
-        add('调律','精准率',variant===1?16.4:7.3,undefined,true);
-        add('调律','会心率',8.6,undefined,true);
-        if (i<2) {
-            const weapon = DaeModel.FLOW_WEAPONS[DaeModel.PROFESSIONS.find(p=>p.style===school).id][i];
-            const alias = {'绳镖':'绳标'}[weapon] || weapon;
-            const upstream = {'拳甲':'手甲','鼓':'舞绫鼓'}[weapon] || weapon;
-            add('调律',alias+'武学增效',9+i,upstream+'武学增伤',true);
-        } else if(i<4) add('调律','全武学增效',4.6,undefined,true);
-        else if(i<6) add('调律','全奇术增伤',12.5,undefined,true);
-        else add('调律','对首领单位增伤',4.6,undefined,true);
-        if(i<4) add('定音','外功穿透',13.4);
-        else add('定音','指定武学技能增伤',7.8,'指定武学增效',true);
-    }
-    return {equippedItems,list};
-}
 let cases=0;
 for (const className of runtime.config.classes.CLASSES) {
+    assert.deepEqual(runtime.metadata.classTableVersions[className].map(entry=>entry.key),DaeTables.versions[className]);
     for (const {key:flowVersion} of runtime.metadata.classTableVersions[className]) {
-        for(let v=0;v<4;v++) {
+        for(const [v,{bow,bowId,setName,setId}] of variants.entries()) {
             const key=[className,flowVersion,v].join('/');
             const {equippedItems,list}=prepare(v,className);
             const before=JSON.stringify(equippedItems);
-            const ref=compare && compare(className,flowVersion,list,['huixin','jingzhun','none','huiyi'][v],
-                [undefined,'feisun','none','liuhuo'][v],v===1?'唐刀':'陌刀',v);
+            const ref=compare && compare(className,flowVersion,list,bowId,setId,v===1?'唐刀':'陌刀',v);
             if (ref) {
+                assert(ref.result,key+' upstream calculator failed');
                 const {adps,rdps,rate,total}=ref.result;
                 expected[key]={xinfa:ref.xinfa,dps:adps,rdps,graduationRate:rate*100,totalDamage:total};
             }
             const target=expected[key];
-            const opts={className,flowVersion,equippedItems,bow:['crit','precision','none','intent'][v],
-                setName:[undefined,'飞隼','无','流火'][v],xinfa:target.xinfa,loanDingyin:v===3,
+            assert(target,key+' missing reference');
+            const opts={className,flowVersion,equippedItems,bow,setName,xinfa:target.xinfa,loanDingyin:v===3,
                 classInputOverrides:{loan_affix:v===1?1:0,output_mode:v===1?1:0,disable_talents:v===2?1:0}};
             const ctx=DaeConfig.context(opts);
+            assert.equal(ctx.bow?.id || 'none',bowId,key+' bow');
+            assert.equal(ctx.table.meta.ver,flowVersion,key+' table');
             assert.deepEqual(ctx.xinfaLoadout.map(x=>x.name),Array.from(target.xinfa),key);
             const values=DaePanel.calculate(opts,ctx);
             const book=runtime.exportClassInputData(opts);
-            assert(fs.existsSync(new URL('../excels/dae/'+book.workbookName,assets)));
+            assert.equal(book.workbookName,ctx.table.file,key+' workbook');
+            assert(fs.existsSync(template(book.workbookName)),book.workbookName);
+            assert.deepEqual(book.panel,values.panel,key+' exported panel');
+            assert.deepEqual(book.cells,book.fields.map(field=>'期望!'+field),key+' cells');
+            assert.deepEqual(book.kinds,book.values.map(val=>typeof val==='string'?'str':'num'),key+' kinds');
             if(ref) {
+                assert.equal(book.workbookName,ref.file,key+' upstream workbook');
                 assert.deepEqual(values.raw,JSON.parse(JSON.stringify(ref.raw)),key+' panel');
+                assert.equal(ref.derived.length,4,key+' final rates');
+                for(const row of ref.derived) {
+                    assert.equal((Math.round(values.panel[row.name]*100)/100).toFixed(2)+'%',row.display,key+' '+row.name);
+                }
                 assert.deepEqual(Object.fromEntries(book.fields.map((x,i)=>[x,book.values[i]])),
                     JSON.parse(JSON.stringify(ref.result.override)),key+' Excel');
             }
@@ -133,6 +145,7 @@ for (const className of runtime.config.classes.CLASSES) {
         }
     }
 }
-assert.equal(cases,84);
+assert.equal(cases,tableCount*variants.length);
+assert.equal(Object.keys(expected).length,cases);
 if(source && process.argv.includes('--save')) fs.writeFileSync(fixture,JSON.stringify(expected,null,2)+'\n');
 console.log('大鹅家 '+manifest.version+' — '+cases+' cases matched '+(source?'upstream scripts':'reference fixtures'));
