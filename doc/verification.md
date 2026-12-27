@@ -13,6 +13,7 @@
 | V-01 | SRS-CALC-001、GDD-CALC-001 | 超过基准的毕业率保留原值 | 方案重载对照见 V-07 |
 | V-13 | SRS-CALC-002 | 逐流派、逐版本比较相同装备的面板、输入、完整输出与搜索评分 | 引擎、原始脚本、浏览器分开检查，见下文 |
 | V-14 | SRS-CALC-003 | 只更新数值与公式，保护手写引擎源码 | [项目技能](../.agents/skills/tiaolv-update-data/SKILL.md)与可重复构建检查 |
+| V-15 | SRS-SEARCH-006 | 检查上限与实体套数分开，每层遵守武器互斥和承音额度，进度包含跳过量 | exhaustive-count-breakdown.mjs 独立枚举对照各层与剩余分支，best-build-eta-format.mjs 校验剪枝后估时、超过安全整数范围时的终点和遗传进度 |
 | V-02 | SRS-SEARCH-002、GDD-CHENGYIN-002 | 115、119、120 级，91.99%、92%、95.99%、96% 品质，含生存类词条 | best-build-progress.mjs 已核对实际候选 ID |
 | V-03 | SRS-SEARCH-001、002 | 110 级已承音实物不占额度。上限 0 时不允许低等级未承音装备。遗传搜索找到唯一可行搭配 | best-build-progress.mjs 与 genetic-search-regression.mjs 已通过 |
 | V-04 | SRS-SEARCH-004、005 | 100.004 排在 100.001 前，同分先少承音再少转律，不同承音安排保留 | 202 套同分、转律变体和独立枚举对照均通过 |

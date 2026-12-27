@@ -227,6 +227,40 @@
     color: var(--text-sub);
     line-height: 1.6;
 }
+#tab-best-build .build-search-space summary,
+#tab-best-build .build-search-alternative > div:not([hidden]) {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    column-gap: 20px;
+    row-gap: 4px;
+    padding: 10px 0;
+    border-top: 1px solid var(--line);
+}
+#tab-best-build .build-search-space summary {
+    cursor: pointer;
+    list-style: none;
+}
+#tab-best-build .build-search-space summary::-webkit-details-marker { display: none; }
+#tab-best-build .build-search-space strong { color: var(--ink); }
+#tab-best-build .build-search-space summary strong { white-space: nowrap; }
+#tab-best-build .build-search-expand { margin-left: auto; color: var(--accent); }
+#tab-best-build .build-search-expand::after { content: " ▾"; }
+#tab-best-build .build-search-space[open] .build-search-expand::after { content: " ▴"; }
+#tab-best-build .build-search-steps {
+    margin: 10px 0;
+    padding: 10px 14px 10px 34px;
+    background: var(--paper);
+    border-radius: 6px;
+}
+#tab-best-build .build-search-steps li + li { padding-top: 8px; }
+#tab-best-build .build-search-steps li::marker { color: var(--accent); }
+#tab-best-build .build-search-alternative span { flex: 1 1 300px; }
+#tab-best-build .build-search-alternative button {
+    margin-left: auto;
+    padding: 6px 12px;
+    min-height: 36px;
+}
 .jianghu #graduation-modal #tab-best-build #best-build-cancel-btn {
     grid-column: 2;
     grid-row: 1;
@@ -242,6 +276,9 @@
     }
     .jianghu #graduation-modal #tab-best-build #best-build-progress-text { font-size: 14px; }
     .jianghu #graduation-modal #tab-best-build #best-build-cancel-btn { padding-inline: 10px !important; }
+    #tab-best-build .build-search-space summary,
+    #tab-best-build .build-search-alternative > div:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr); }
+    #tab-best-build .build-search-expand, #tab-best-build .build-search-alternative button { margin-left: 0; }
 }
 .jianghu #graduation-modal #tab-best-build .best-build-summary { padding: 0; }
 .jianghu #graduation-modal #tab-best-build .best-build-solution { margin-bottom: 0; }

@@ -30,7 +30,7 @@
 | 转律词库及目标过滤 | getTransmutationVariants、installTransmutationVariantFilter | 保留武器专属过滤/补齐、用户excludedTargets、原词条候选和副词条互斥 |
 | 转律编辑实时刷新 | buildZhuanlvTargetView、readSubStatsByRow、resolveZhuanlvExcludedTargets | 使用当前表单；保留各槽位草稿排除目标；保存仍是单个选定位置 |
 | 最佳配装与搜索条件 | bestBuildTransmutationMode、getBestBuildCacheKey、getTransmutationStateDigest | 保留三模式。角色、装备与转律排除项、弓诀、算法、流派限制、承音上限、高级设置和计算环境都参与缓存校验。未勾选弓时沿用当前弓，包括无弓诀。条件变化会停止旧任务并阻止应用旧方案。取消后只读查看同角色、同流派的上次完成结果。 |
-| 最佳配装算法 | best-build-algorithms、createExhaustivePlan、legacy-exhaustive、遗传搜索 | 保留算法注册、承音阈值、弓多选、限制、取消与 Top20。遍历排除同一实体自配，未锁定的同类型双武器只取无序对。按承音预算分别统计装备套数与转律、弓展开后的方案数，显示部位明细。检查速度不计跳过的分支。大型搜索可手动切换到近似搜索。遗传搜索从初始种群起更新候选数、代数与复核进度。 |
+| 最佳配装算法 | best-build-algorithms、createExhaustivePlan、renderBestBuildSearchSpace、legacy-exhaustive、遗传搜索 | 保留算法注册、承音阈值、弓多选、限制、取消与 Top20。遍历排除同一实体自配，未锁定的同类型双武器只取无序对。按承音预算逐层显示实物、承音、已转律、待转律、弓诀展开后的检查上限。进度和剩余时间计入跳过的分支，检查速度不计。保留主动切换入口，不自动改变搜索条件。遗传搜索从初始种群起更新候选数、代数与复核进度。 |
 | 配装评分 | createSearchRate、YYSLSCalculation.createSearch、TiaolvEngine.scorer、calculateBuildRate | 两种搜索均按当前配置和弓建立独立评分器，使用与完整计算相同的表格输入。换装按槽位复用词条转换，保留原始累加顺序。终排用完整接口复核。每次更新逐流派、逐版本对照原始结果。 |
 | 配装排序与去重 | compareBuilds、createGeneticPlan、getOriginalEquipId | 先按实体和承音安排保留最佳变体，未锁定的同类双武器互换只算一套。先比未舍入毕业率，再比新增承音件数、实际转律件数和顺序。遗传搜索按武器占用和承音额度生成合法候选，同批去重后评分，报告实际代数。 |
 | 方案模拟 | chengyinSelections、transmutationSelections、effectiveEquippedItems、applySchemeTransmutationSelections | 保存槽位和实物 ID，按满传律模拟需承音装备，已承音装备沿用实录值。应用时同步满定音。转律绑定来源词条，失效时提示并取消对应模拟。保留独立取消、备份校验和回收站引用清理。 |

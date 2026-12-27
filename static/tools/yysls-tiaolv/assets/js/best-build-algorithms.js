@@ -120,14 +120,21 @@
         const limit = maxNeedChengyin == null ? pools.length : Math.min(pools.length, maxNeedChengyin);
         const ids = pools.map(pool => pool.map(identity));
         const costs = pools.map(pool => pool.map(item => needsChengyin(item) ? 1 : 0));
-        const groups = ids.map((pool, slot) => {
+        // 0 保留词条，1 已转律切换，2 待转律规划。锁定位置的原词也有元数据。
+        const stagesBySlot = pools.map(pool => pool.map(item => {
+            const meta = item?.__transmutationMeta;
+            if (!meta || meta.fromStat === meta.toStat) return 0;
+            return meta.planned ? 2 : 1;
+        }));
+        const grouped = stage => ids.map((pool, slot) => {
             const byId = new Map();
             pool.forEach((id, index) => {
                 if (!byId.has(id)) byId.set(id, [0n, 0n]);
-                byId.get(id)[costs[slot][index]]++;
+                if (stagesBySlot[slot][index] <= stage) byId.get(id)[costs[slot][index]]++;
             });
             return byId;
         });
+        const groups = grouped(2);
         // Only the two weapon slots normally share physical items. Detect a
         // malformed imported inventory once, outside the hot combination loop.
         const seen = new Set();
@@ -156,9 +163,10 @@
             return interchangeable ? order.get(a) < order.get(b) : a !== b;
         }
 
-        // For physical outfits count each item once, using its lowest possible cost.
-        // For simulations count every legal variant and every selected bow.
-        function count(physical) {
+        const asCount = n => n <= Number.MAX_SAFE_INTEGER ? Number(n) : n;
+        // 各层都按同一套配对和承音额度计算，不能用平均转律数乘实物套数。
+        // 仅遍历器使用带弓的后缀，以便跳过整枝时计入该枝的所有弓诀。
+        function count(layer, physical = false, multiplier = 1n) {
             const weights = pair => !physical ? pair : pair[0] ? [1n, 0n] : [0n, 1n];
             function sum(group) {
                 let free = 0n, paid = 0n;
@@ -172,17 +180,18 @@
             const extend = (tail, free, paid) => tail.map((n, remaining) =>
                 free * n + (remaining ? paid * tail[remaining - 1] : 0n));
             const suffix = [];
-            suffix[pools.length] = new Array(limit + 1).fill(physical ? 1n : BigInt(bowCount));
+            const sizes = layer.map(sum);
+            suffix[pools.length] = new Array(limit + 1).fill(multiplier);
             for (let i = pools.length - 1; i >= 2; i--) {
-                suffix[i] = extend(suffix[i + 1], ...sum(groups[i]));
+                suffix[i] = extend(suffix[i + 1], ...sizes[i]);
             }
 
             // Shared weapon pool: remove each weapon and all those preceding it.
             // Fixed or distinct weapon slots: exclude only the exact same item.
             const afterFirst = new Map();
-            let [free, paid] = sum(groups[1]), total = 0n, weaponPairs = 0n;
-            for (const [id, pair] of groups[0]) {
-                const [a, b] = groups[1].has(id) ? weights(groups[1].get(id)) : [0n, 0n];
+            let [free, paid] = sizes[1], total = 0n, weaponPairs = 0n;
+            for (const [id, pair] of layer[0]) {
+                const [a, b] = layer[1].has(id) ? weights(layer[1].get(id)) : [0n, 0n];
                 const tail = extend(suffix[2], free - a, paid - b);
                 const [leftFree, leftPaid] = weights(pair);
                 weaponPairs += (leftFree + leftPaid) * (free + paid - a - b);
@@ -193,16 +202,31 @@
                     paid -= b;
                 }
             }
-            return { total, suffix, afterFirst, weaponPairs };
+            const counts = sizes.map(([free, paid]) => free + paid);
+            const factors = [weaponPairs, ...counts.slice(2)];
+            const stage = {
+                count: asCount(total / multiplier),
+                factors: factors.map(asCount),
+                weapons: counts.slice(0, 2).map(asCount),
+                beforeLimit: asCount(factors.reduce((a,b) => a * b))
+            };
+            return { total, suffix, afterFirst, stage };
         }
-        const variants = count(false), physical = count(true);
-        const asCount = n => n <= Number.MAX_SAFE_INTEGER ? Number(n) : n;
+        const variants = count(groups, false, BigInt(bowCount));
+        const stages = {
+            equipment: count(groups, true).stage,
+            chengyin: count(grouped(0)).stage,
+            active: count(grouped(1)).stage,
+            planned: variants.stage
+        };
         const summary = {
-            equipmentCount: asCount(physical.total),
+            stages,
+            equipmentCount: stages.equipment.count,
+            noTransferTotal: asCount(BigInt(stages.chengyin.count) * BigInt(bowCount)),
             total: asCount(variants.total),
             bowCount, interchangeable, limit,
-            equipmentFactors: [asCount(physical.weaponPairs), ...groups.slice(2).map(group => group.size)],
-            variantFactors: [asCount(variants.weaponPairs), ...pools.slice(2).map(pool => pool.length)]
+            equipmentFactors: stages.equipment.factors,
+            variantFactors: stages.planned.factors
         };
         return {
             summary, costs, canPair, asCount, distinct, outfitKey,
