@@ -15,10 +15,17 @@ const source = process.argv[2];
 const expected = source ? {} : json(fixture);
 const manifest = json(new URL('engines/dae/manifest.json', assets));
 globalThis.window = globalThis;
+await import(new URL('js/engine-bootstrap.js',assets));
 await import(new URL('js/equipment-schema.js',assets));
 for (const name of ['tables','model','config','panel','damage']) await import(new URL('engines/dae/'+name+'.js',assets));
 await import(new URL('js/engine-runtime-adapter.js',assets));
+await import(new URL('js/best-build-algorithms.js',assets));
 const runtime = window.YYSLSCalculation;
+assert.equal(runtime.engineId, 'dae');
+const {createSearchRate} = window.YYSLSBestBuildAlgorithms;
+assert.equal(createSearchRate(runtime, 512), null);
+const searchRate = createSearchRate(runtime, 513);
+assert.equal(typeof searchRate, 'function');
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const template = file => new URL('../excels/dae/'+file,assets);
 const schools = Object.keys(DaeTables.versions).sort();
@@ -134,6 +141,8 @@ for (const className of runtime.config.classes.CLASSES) {
                     JSON.parse(JSON.stringify(ref.result.override)),key+' Excel');
             }
             const direct=runtime.calculate(opts);
+            assert.equal(searchRate(opts),direct.graduationRate,key+' best-build initial ranking');
+            assert.equal(searchRate(opts),direct.graduationRate,key+' repeated candidate');
             assert.deepEqual(direct.panel,runtime.calculatePanel(opts));
             for(const result of [direct,runtime.calculateFromPanel({...direct.panel},opts)]) {
                 for(const f of ['dps','rdps','graduationRate','totalDamage']) {

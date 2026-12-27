@@ -150,7 +150,7 @@
     var SCHEME_FIELDS = [
         "name", "bowType", "setType", "flowVersion", "xinfa", "earlySeasonBonus",
         "PVPMode", "loanDingyin", "loanDingyinValue", "classInputOverrides",
-        "armory", "advancedSettings", "transmutationSelections"
+        "armory", "advancedSettings", "transmutationSelections", "chengyinSelections"
     ];
 
     function isPlainObject(value) {
@@ -347,7 +347,14 @@
         });
         SCHEME_FIELDS.forEach(function(field) {
             if (Object.prototype.hasOwnProperty.call(scheme, field)) {
-                if ("transmutationSelections" === field) {
+                if ("chengyinSelections" === field) {
+                    if (!isPlainObject(scheme[field])) throw new Error("方案承音模拟格式错误");
+                    result[field] = {};
+                    EQUIP_SLOT_KEYS.forEach(function(slotKey) {
+                        var id = result[slotKey];
+                        if (null != id && scheme[field][slotKey] === id) result[field][slotKey] = id;
+                    });
+                } else if ("transmutationSelections" === field) {
                     if (!isPlainObject(scheme[field])) throw new Error("方案转律选择格式错误");
                     var selections = {};
                     Object.keys(scheme[field]).forEach(function(equipId) {
@@ -363,6 +370,8 @@
                             targetStat: selection.targetStat,
                             planned: true === selection.planned
                         };
+                        if ("string" == typeof selection.fromStat && selection.fromStat)
+                            selections[equipId].fromStat = selection.fromStat;
                     });
                     result[field] = selections;
                 } else result[field] = cloneSafeJson(scheme[field]);

@@ -26,9 +26,11 @@
 | 转律位置 | normalizeZhuanlvStatus、commitZhuanlvFromModal | 全部装备默认参与，忽略旧 isTransmutable 标记。未指定位置为待转律，指定有效副词条为已转律；保存装备时提交状态，取消编辑不能提前写档 |
 | 转律词库及目标过滤 | getTransmutationVariants、installTransmutationVariantFilter | 保留武器专属过滤/补齐、用户excludedTargets、原词条候选和副词条互斥 |
 | 转律编辑实时刷新 | buildZhuanlvTargetView、readSubStatsByRow、resolveZhuanlvExcludedTargets | 使用当前表单；保留各槽位草稿排除目标；保存仍是单个选定位置 |
-| 最佳配装三模式 | bestBuildTransmutationMode、getTransmutationStateDigest | 模式与排除设置进入候选/缓存语义；同实体互斥用getOriginalEquipId |
+| 最佳配装与搜索条件 | bestBuildTransmutationMode、getBestBuildCacheKey、getTransmutationStateDigest | 保留三模式。角色、装备与转律排除项、弓诀、算法、流派限制、承音上限、高级设置和计算环境都参与缓存校验。未勾选弓时沿用当前弓，包括无弓诀。条件变化会停止旧任务并阻止应用旧方案。取消后只读查看同角色、同流派的上次完成结果。 |
 | 最佳配装算法 | best-build-algorithms、createExhaustivePlan、legacy-exhaustive、遗传搜索 | 保留算法注册、承音阈值、弓多选、限制、取消与 Top20。遍历排除同一实体自配，未锁定的同类型双武器只取无序对。按承音预算分别统计装备套数与转律、弓展开后的方案数，显示部位明细。检查速度不计跳过的分支。大型搜索可手动切换到近似搜索。遗传搜索从初始种群起更新候选数、代数与复核进度。 |
-| 方案转律覆盖 | transmutationSelections、effectiveEquippedItems、applySchemeTransmutationSelections | 覆盖层计算不改写库；备份白名单与主页/分析入口同步维护 |
+| 大背包评分 | createSearchRate、exportClassInputData、calculateBuildRate | 超过 512 个方案时按原表毕业率初筛。上游表格升级后复测每个版本，确保初筛与完整评分相等。终排用完整接口复算。 |
+| 配装排序与去重 | compareBuilds、createGeneticPlan、getOriginalEquipId | 先按实体和承音安排保留最佳变体，未锁定的同类双武器互换只算一套。先比未舍入毕业率，再比新增承音件数、实际转律件数和顺序。遗传搜索按武器占用和承音额度生成合法候选，同批去重后评分，报告实际代数。 |
+| 方案模拟 | chengyinSelections、transmutationSelections、effectiveEquippedItems、applySchemeTransmutationSelections | 保存槽位和实物 ID，按满传律模拟需承音装备，已承音装备沿用实录值。应用时同步满定音。转律绑定来源词条，失效时提示并取消对应模拟。保留独立取消、备份校验和回收站引用清理。 |
 | 流向与流派标签 | resolveEquipFlowType、matchesFlowTypeFilter、buildFlowTypeTagHtml、buildClassPillsHtml | 保留大小外均可语义，列表筛选不变成搜索隐含条件；颜色与全部流派区别保留 |
 | Excel回填 | excel-export、ensureExcel | 等待对应模板就绪；导出使用当前大鹅家模板与有效方案；保留workbookPatch公式/下拉补丁和no-store模板请求 |
 | 外观和选择器 | custom-selects、style.css、jianghu.css、jianghu-equipment.css、jianghu-dialogs.css、jianghu-editor.css、jianghu.js | 保留 J 版固定穿搭栏、独立滚动卡片与手机穿搭面板，保留承音文字着色、等宽数字、结果统计位置及标签样式 |
@@ -45,7 +47,7 @@
 
 保持引擎切换与第二套 Assistant 引擎入口缺席。保持转律 CD 功能、旧第三状态和旧目标编辑入口不回归；保留旧数据清理迁移。不要从历史资料恢复这些功能。
 
-修改前后执行 [定制检查脚本](../skills/tiaolv-site-checks/scripts/check_tiaolv_customizations.sh)，并结合 [验证说明](verification.md) 的相关回归场景。字符串检查只能证明保护标记存在，运行正确性仍需针对性验证。未实现的判重、成本排序、模拟持久化和整体恢复列在 SRS，不能通过改清单宣称已经修复。
+修改前后执行 [定制检查脚本](../skills/tiaolv-site-checks/scripts/check_tiaolv_customizations.sh)，并结合 [验证说明](verification.md) 的相关回归场景。字符串检查只能证明保护标记存在，运行正确性仍需针对性验证。本轮最佳配装验证见 V-02 至 V-04、V-07、V-08 与 V-10。装备库判重和整体恢复的其他差异仍见 SRS。
 
 ## 历史记录（Q7 时期）
 

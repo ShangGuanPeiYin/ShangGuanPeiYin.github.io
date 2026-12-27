@@ -29,6 +29,52 @@
         return Array.from(algorithms.values());
     }
 
+    function compareBuilds(a, b) {
+        return (b.rate ?? b.fastRate) - (a.rate ?? a.fastRate)
+            || (a.needChengyinCount ?? 0) - (b.needChengyinCount ?? 0)
+            || (a.transmutations?.length ?? 0) - (b.transmutations?.length ?? 0)
+            || (a.sequence ?? 0) - (b.sequence ?? 0);
+    }
+
+    // Initial ranking needs only the workbook's graduation cell. Isolate this
+    // workbook from the full calculator and always rescore finalists there.
+    function createSearchRate(runtime, total) {
+        const model = window.DaeModel;
+        if (total <= 512 || runtime?.engineId !== "dae" || !runtime.available ||
+            !model?.makeWb || !runtime.exportClassInputData || !runtime.config?.context) return null;
+        let table, mode, workbook, disabled = false;
+        const rates = new Map();
+        return options => {
+            if (disabled) return null;
+            try {
+                const input = runtime.exportClassInputData(options);
+                const context = runtime.config.context(options);
+                if (context.table !== table || context.mode !== mode) {
+                    table = context.table;
+                    mode = context.mode;
+                    workbook = model.makeWb(input.className);
+                    rates.clear();
+                }
+                const cells = Object.fromEntries(input.fields.map((field, i) => [field, input.values[i]]));
+                const key = JSON.stringify(cells);
+                if (rates.has(key)) return rates.get(key);
+                workbook.setOverride("期望", cells);
+                workbook.setOverride("RD", {});
+                workbook.resetCache();
+                const value = workbook.get(table.meta.out.rate);
+                if (!Number.isFinite(value)) return null;
+                const rate = value * 100;
+                if (rates.size >= 4096) rates.delete(rates.keys().next().value);
+                rates.set(key, rate);
+                return rate;
+            } catch {
+                // An incompatible table or runtime must use the full calculation.
+                disabled = true;
+                return null;
+            }
+        };
+    }
+
     // Both the counter and the iterator use the same physical IDs, weapon order
     // and Chengyin budget. Count suffixes without building the Cartesian product.
     function createExhaustivePlan(pools, { identity, needsChengyin, interchangeable, maxNeedChengyin, bowCount }) {
@@ -148,6 +194,52 @@
         archiveSize: 200
     });
 
+    // A gene is usable only when a complete suffix fits the remaining Chengyin budget.
+    // This also accounts for a fixed second weapon that the first one may not consume.
+    function createGeneticPlan(pools, options, random) {
+        const { summary, costs, canPair, remaining } = createExhaustivePlan(pools, options);
+        const legal = (genes, slot, index, used) =>
+            (slot !== 1 || canPair(genes[0], index)) && remaining(slot, index, used + costs[slot][index]) > 0n;
+        function repair(individual) {
+            const genes = individual.genes.slice();
+            if (options.interchangeable && canPair(genes[1], genes[0])) {
+                [genes[0], genes[1]] = [genes[1], genes[0]];
+            }
+            let used = 0;
+            for (let slot = 0; slot < pools.length; slot++) {
+                if (!legal(genes, slot, genes[slot], used)) {
+                    const size = pools[slot].length, start = Math.floor(random() * size);
+                    let step = 0;
+                    while (step < size && !legal(genes, slot, (start + step) % size, used)) step++;
+                    if (step === size) throw new Error("没有可用的武器搭配或承音额度");
+                    genes[slot] = (start + step) % size;
+                }
+                used += costs[slot][genes[slot]];
+            }
+            return { genes };
+        }
+
+        // When every legal combination fits in the first population, seed each once.
+        // Never expand the full product of a large inventory.
+        function seeds(capacity) {
+            const result = [], genes = [];
+            function visit(slot, used) {
+                if (slot === pools.length) {
+                    for (let bow = 0; bow < options.bowCount; bow++) result.push({ genes: [...genes, bow] });
+                    return;
+                }
+                for (let i = 0; i < pools[slot].length; i++) {
+                    if (!legal(genes, slot, i, used)) continue;
+                    genes[slot] = i;
+                    visit(slot + 1, used + costs[slot][i]);
+                }
+            }
+            if (summary.total > 0 && summary.total <= capacity) visit(0, 0);
+            return result;
+        }
+        return { summary, repair, seeds };
+    }
+
     function hashSeed(value) {
         let hash = 2166136261;
         const text = String(value || "genetic-optimizer");
@@ -259,5 +351,5 @@
         search: context => context.owner.findBestBuildGenetic(context)
     });
 
-    window.YYSLSBestBuildAlgorithms = Object.freeze({ register, get, list, createExhaustivePlan, deduplicateCandidatesByQuality, createGeneticCore, GENETIC_DEFAULTS });
+    window.YYSLSBestBuildAlgorithms = Object.freeze({ register, get, list, compareBuilds, createSearchRate, createExhaustivePlan, createGeneticPlan, deduplicateCandidatesByQuality, createGeneticCore, GENETIC_DEFAULTS });
 }());

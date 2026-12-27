@@ -48,6 +48,10 @@ assert.deepEqual(
   "the three original bows keep their search order",
 );
 assert.deepEqual(Array.from(context.normalize([], "precision_crit")), ["precision_crit"]);
+assert.deepEqual(Array.from(context.normalize(undefined, "none")), ["none"]);
+assert.deepEqual(Array.from(context.normalize([], "none")), ["none"]);
+assert.deepEqual(Array.from(context.normalize(["none"], "none")), ["none"]);
+assert.deepEqual(Array.from(context.normalize(["crit"], "none")), ["crit"]);
 assert.deepEqual(Array.from(context.normalize(["crit_intent","precision_crit","crit_intent"], "intent")),
   ["precision_crit","crit_intent"]);
 assert.deepEqual(Array.from(context.normalize(Object.keys(names).reverse(), "crit")), Object.keys(names));

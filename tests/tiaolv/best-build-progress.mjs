@@ -53,18 +53,21 @@ const wide = Array.from({length: 6}, (_, i) => Array(463).fill("slot" + i));
 assert.equal(planFor([[0,1], [0,1], ...wide]).summary.total, 3n * 463n ** 6n);
 
 const owner = vm.runInNewContext(
+    section("function calculateEquipAveragePercent", "function handleSaveEquip") +
     section("const BEST_BUILD_MAX_EQUIPMENT_LEVEL", "function getZhuanlvStatusForEquip") +
     "const " + section("BEST_BUILD_BOW_TYPES =", "formatBestBuildEta =") +
     "owner = {state:{}, " + section("countEquipStats: function", "startBestBuild: async function") +
     section("countNeedChengyin: function", "getBestBuildTransmutationStorageKey: function") +
-    section("createChengyinVersion: function", "addFullDingyinToEquips: function") +
+    section("getEquipAveragePercent: function", "addFullDingyinToEquips: function") +
     section("getSlotName: function", "renderBestBuildResults: function") +
     section("findBestBuild: function", "findBestTransmutation: function") +
     "}; owner", context);
 context.window.GradModal = owner;
 owner.addFullDingyinToEquips = e => e;
+context.CommonData.MAX_VALUES = {劲: 100, 生存类词条: 100, 生存向: 100};
+const qualityOf = owner.getEquipAveragePercent;
 owner.getEquipAveragePercent = () => .94;
-owner.findBestTransmutation = () => ({rate: 0});
+owner.findBestTransmutation = () => assert.fail("Locked targets were already expanded before scoring");
 owner.getTransmutationStateDigest = () => "";
 const checked = [];
 owner.calculateBuildRate = (equipped, school, bow, set, xinfa, fast) => {
@@ -145,6 +148,45 @@ const filtered = await run({bows, max: 1, settings: {statCountLimits: {势: {max
 assert.deepEqual(checked.sort(), expected.sort());
 assert.deepEqual(filtered.final, {done: expected.length, total, skipped: total - expected.length, outfits: 3});
 assert(filtered.final.skipped > 0);
+
+// An equal-rate, cheaper candidate arriving after the 200-entry heap fills
+// must survive both shortlisting and final rescoring.
+owner.state.bestBuildTransmutationMode = "none";
+const wrist = small.at(-1);
+inventory = [
+    ...small.filter(item => item.id !== 3 && item !== wrist),
+    ...Array.from({length: 201}, (_, i) => ({...wrist, id: 100 + i, level: 115, isChengyin: false})),
+    wrist
+];
+const tied = await run();
+assert.equal(tied.result.checkedCount, 202);
+assert.equal(tied.result.top10Builds.length, 20);
+assert.equal(tied.result.top10Builds[0].equippedItems.hands.id, wrist.id);
+assert.equal(tied.result.top10Builds[0].needChengyinCount, 0);
+assert.equal(tied.result.top10Builds[1].needChengyinCount, 1);
+const {compareBuilds} = context.window.YYSLSBestBuildAlgorithms;
+assert(compareBuilds({rate: 100.004, needChengyinCount: 1}, {rate: 100.001, needChengyinCount: 0}) < 0);
+assert(compareBuilds({rate: 90, transmutations: []}, {rate: 90, transmutations: [{}]}) < 0);
+
+// Search uses the same quality definition as the inventory. Survival, unknown
+// stats and Dingyin do not dilute the average even if a survival cap exists.
+owner.getEquipAveragePercent = qualityOf;
+for (const [level, quality, expectedIds] of [
+    [115, 100, ["14_chengyin"]], [119, 100, ["14_chengyin"]], [120, 91.99, ["14_chengyin"]],
+    [120, 92, ["14", "14_chengyin"]], [120, 95.99, ["14", "14_chengyin"]], [120, 96, ["14"]]
+]) {
+    const item = {...wrist, level, isChengyin: false, mainStat: {type: "劲", value: quality},
+        subStats: [{type: "生存类词条", value: 1}, {type: "生存向", value: 1}, {type: "未知", value: 3}],
+        dingyinStat: {type: "劲", value: 1}};
+    assert.equal(qualityOf(item), quality / 100);
+    inventory = [...small.filter(e => e.id !== 3 && e !== wrist), item];
+    const {result} = await run();
+    assert.deepEqual(Array.from(result.top10Builds, b => String(b.equippedItems.hands.id)), expectedIds);
+}
+inventory = [...small.filter(e => e.id !== 3 && e !== wrist), {...wrist, level: 110}];
+assert.equal((await run({max: 0})).result.top10Builds[0].needChengyinCount, 0);
+inventory.at(-1).isChengyin = false;
+assert.equal((await run({max: 0})).result.top10Builds.length, 0);
 
 inventory = db;
 owner.state.bestBuildTransmutationMode = "none";

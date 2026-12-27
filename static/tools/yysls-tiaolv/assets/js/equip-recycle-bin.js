@@ -79,6 +79,8 @@
                 if (!scheme || "object" != typeof scheme) return;
                 EQUIP_SLOT_KEYS.forEach(function(slotKey) {
                     if (String(scheme[slotKey]) === String(equipId)) scheme[slotKey] = null;
+                    if (scheme.chengyinSelections && String(scheme.chengyinSelections[slotKey]) === String(equipId))
+                        delete scheme.chengyinSelections[slotKey];
                 });
                 if (scheme.transmutationSelections && "object" == typeof scheme.transmutationSelections) {
                     Object.keys(scheme.transmutationSelections).forEach(function(selectionId) {
