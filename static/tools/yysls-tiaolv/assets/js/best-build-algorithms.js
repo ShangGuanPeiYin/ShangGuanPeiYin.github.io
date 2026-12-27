@@ -29,6 +29,84 @@
         return Array.from(algorithms.values());
     }
 
+    // Both the counter and the iterator use the same physical IDs, weapon order
+    // and Chengyin budget. Count suffixes without building the Cartesian product.
+    function createExhaustivePlan(pools, { identity, needsChengyin, interchangeable, maxNeedChengyin, bowCount }) {
+        const limit = maxNeedChengyin == null ? pools.length : Math.min(pools.length, maxNeedChengyin);
+        const ids = pools.map(pool => pool.map(identity));
+        const costs = pools.map(pool => pool.map(item => needsChengyin(item) ? 1 : 0));
+        const groups = ids.map((pool, slot) => {
+            const byId = new Map();
+            pool.forEach((id, index) => {
+                if (!byId.has(id)) byId.set(id, [0n, 0n]);
+                byId.get(id)[costs[slot][index]]++;
+            });
+            return byId;
+        });
+        const order = new Map(Array.from(groups[0].keys(), (id, index) => [id, index]));
+        function canPair(left, right) {
+            const a = ids[0][left], b = ids[1][right];
+            return interchangeable ? order.get(a) < order.get(b) : a !== b;
+        }
+
+        // For physical outfits count each item once, using its lowest possible cost.
+        // For simulations count every legal variant and every selected bow.
+        function count(physical) {
+            const weights = pair => !physical ? pair : pair[0] ? [1n, 0n] : [0n, 1n];
+            function sum(group) {
+                let free = 0n, paid = 0n;
+                for (const pair of group.values()) {
+                    const [a, b] = weights(pair);
+                    free += a;
+                    paid += b;
+                }
+                return [free, paid];
+            }
+            const extend = (tail, free, paid) => tail.map((n, remaining) =>
+                free * n + (remaining ? paid * tail[remaining - 1] : 0n));
+            const suffix = [];
+            suffix[pools.length] = new Array(limit + 1).fill(physical ? 1n : BigInt(bowCount));
+            for (let i = pools.length - 1; i >= 2; i--) {
+                suffix[i] = extend(suffix[i + 1], ...sum(groups[i]));
+            }
+
+            // Shared weapon pool: remove each weapon and all those preceding it.
+            // Fixed or distinct weapon slots: exclude only the exact same item.
+            const afterFirst = new Map();
+            let [free, paid] = sum(groups[1]), total = 0n, weaponPairs = 0n;
+            for (const [id, pair] of groups[0]) {
+                const [a, b] = groups[1].has(id) ? weights(groups[1].get(id)) : [0n, 0n];
+                const tail = extend(suffix[2], free - a, paid - b);
+                const [leftFree, leftPaid] = weights(pair);
+                weaponPairs += (leftFree + leftPaid) * (free + paid - a - b);
+                afterFirst.set(id, tail);
+                total += extend(tail, leftFree, leftPaid)[limit];
+                if (interchangeable) {
+                    free -= a;
+                    paid -= b;
+                }
+            }
+            return { total, suffix, afterFirst, weaponPairs };
+        }
+        const variants = count(false), physical = count(true);
+        const asCount = n => n <= Number.MAX_SAFE_INTEGER ? Number(n) : n;
+        const summary = {
+            equipmentCount: asCount(physical.total),
+            total: asCount(variants.total),
+            bowCount, interchangeable, limit,
+            equipmentFactors: [asCount(physical.weaponPairs), ...groups.slice(2).map(group => group.size)],
+            variantFactors: [asCount(variants.weaponPairs), ...pools.slice(2).map(pool => pool.length)]
+        };
+        return {
+            summary, costs, canPair, asCount,
+            remaining(depth, index, used) {
+                if (used > limit) return 0n;
+                const tail = depth === 0 ? variants.afterFirst.get(ids[0][index]) : variants.suffix[depth + 1];
+                return tail[limit - used];
+            }
+        };
+    }
+
     function deduplicateCandidatesByQuality(candidates, getQuality) {
         const bestByStats = new Map();
         const isBetter = (candidate, current) => {
@@ -181,5 +259,5 @@
         search: context => context.owner.findBestBuildGenetic(context)
     });
 
-    window.YYSLSBestBuildAlgorithms = Object.freeze({ register, get, list, deduplicateCandidatesByQuality, createGeneticCore, GENETIC_DEFAULTS });
+    window.YYSLSBestBuildAlgorithms = Object.freeze({ register, get, list, createExhaustivePlan, deduplicateCandidatesByQuality, createGeneticCore, GENETIC_DEFAULTS });
 }());
