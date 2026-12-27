@@ -64,7 +64,7 @@
         if (summary) inventory(summary);
         const planning = element("section", "build-planning");
         planning.append(element("h3", "", "转律规划"), mode, actions);
-        intro.replaceChildren(element("p", "", "需承音装备按传律培养至上限模拟，已承音装备沿用录入值。定音按满值模拟。最多保留 20 套，同分时优先少承音、少转律。"));
+        intro.replaceChildren(element("p", "", "需承音装备按传律培养至上限模拟，已承音装备沿用录入值。定音按满值模拟。等效装备优先选高等级，同级优先免转律。最多保留 20 套，同分时优先少承音、少转律。"));
         actions.prepend(intro);
         config.append(criteria, planning);
         results.before(config);

@@ -161,6 +161,13 @@ inventory = [
     ...Array.from({length: 201}, (_, i) => ({...wrist, id: 100 + i, level: 115, isChengyin: false})),
     wrist
 ];
+const identical = await run();
+assert.equal(identical.result.checkedCount, 202);
+assert.equal(identical.result.top10Builds.length, 1, "all 201 below-cap simulations have the high-level item's exact affixes");
+assert.equal(identical.result.top10Builds[0].equippedItems.hands.id, wrist.id);
+assert.equal(identical.result.top10Builds[0].needChengyinCount, 0);
+// With a different stat the items still tie in this score oracle but must NOT be replaced.
+inventory = inventory.map(item => item.level === 115 ? {...item, mainStat: {type:"势",value:1}} : item);
 const tied = await run();
 assert.equal(tied.result.checkedCount, 202);
 assert.equal(tied.result.top10Builds.length, 20);

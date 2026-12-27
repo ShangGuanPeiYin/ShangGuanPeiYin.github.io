@@ -17,6 +17,7 @@
 | V-02 | SRS-SEARCH-002、GDD-CHENGYIN-002 | 115、119、120 级，91.99%、92%、95.99%、96% 品质，含生存类词条 | best-build-progress.mjs 已核对实际候选 ID |
 | V-03 | SRS-SEARCH-001、002 | 110 级已承音实物不占额度。上限 0 时不允许低等级未承音装备。遗传搜索找到唯一可行搭配 | best-build-progress.mjs 与 genetic-search-regression.mjs 已通过 |
 | V-04 | SRS-SEARCH-004、005 | 100.004 排在 100.001 前，同分先少承音再少转律，不同承音安排保留 | 202 套同分、转律变体和独立枚举对照均通过 |
+| V-16 | SRS-SEARCH-005、GDD-SEARCH-003 | 全部合法装备中择优，等级优先，同级少转律。面板与输出严格一致，双武器互斥，遵守锁定与预算 | best-build-replacements.mjs 独立枚举对照。replacement-browser.mjs 以隔离浏览器检查遍历、遗传与注册算法的去重、补位、明细、应用及重载 |
 | V-05 | SRS-SEARCH-003、GDD-TRANSMUTATION | 全等级装备及旧存档、选定位置、重复词条、排除目标、原词条保留 | 现有 transmutation 测试及静态包装函数；完整模式矩阵未运行 |
 | V-06 | SRS-EQUIP-002 | 状态不同分别保留；顺序和定音差异不阻止判重 | 现实现有差异，未新增测试 |
 | V-07 | SRS-SCHEME-001、002 | 应用、保存、重载保持承音、转律和满定音 | 96 件副本重放，刷新、备份恢复后均为 104.86%。实物完成承音后需承音数从 8 减至 7 |

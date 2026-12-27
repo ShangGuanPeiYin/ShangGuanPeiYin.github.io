@@ -33,6 +33,7 @@
 | 最佳配装算法 | best-build-algorithms、createExhaustivePlan、renderBestBuildSearchSpace、legacy-exhaustive、遗传搜索 | 保留算法注册、承音阈值、弓多选、限制、取消与 Top20。遍历排除同一实体自配，未锁定的同类型双武器只取无序对。按承音预算逐层显示实物、承音、已转律、待转律、弓诀展开后的检查上限。进度和剩余时间计入跳过的分支，检查速度不计。保留主动切换入口，不自动改变搜索条件。遗传搜索从初始种群起更新候选数、代数与复核进度。 |
 | 配装评分 | createSearchRate、YYSLSCalculation.createSearch、TiaolvEngine.scorer、calculateBuildRate | 两种搜索均按当前配置和弓建立独立评分器，使用与完整计算相同的表格输入。换装按槽位复用词条转换，保留原始累加顺序。终排用完整接口复核。每次更新逐流派、逐版本对照原始结果。 |
 | 配装排序与去重 | compareBuilds、createGeneticPlan、getOriginalEquipId | 先按实体和承音安排保留最佳变体，未锁定的同类双武器互换只算一套。先比未舍入毕业率，再比新增承音件数、实际转律件数和顺序。遗传搜索按武器占用和承音额度生成合法候选，同批去重后评分，报告实际代数。 |
+| 等效装备替换 | createBestBuildPools、createReplacementIndex、createBestBuildArchive、finalizeBestBuildCandidates、finalizeBuilds、renderBuildReplacements | 所有算法输出前在全部合法候选中查找相同实战词条，优先总等级高、实际转律少、新增承音少，遵守锁定、双武器互斥与承音额度。逐项复核面板和输出后按新实物去重补位，展示换件明细，应用时使用新实物和对应模拟设置。 |
 | 方案模拟 | chengyinSelections、transmutationSelections、effectiveEquippedItems、applySchemeTransmutationSelections | 保存槽位和实物 ID，按满传律模拟需承音装备，已承音装备沿用实录值。应用时同步满定音。转律绑定来源词条，失效时提示并取消对应模拟。保留独立取消、备份校验和回收站引用清理。 |
 | 流向与流派标签 | resolveEquipFlowType、matchesFlowTypeFilter、buildFlowTypeTagHtml、buildClassPillsHtml | 保留大小外均可语义，列表筛选不变成搜索隐含条件；颜色与全部流派区别保留 |
 | Excel回填 | excel-export、ensureExcel | 等待对应模板就绪；导出使用当前大鹅家模板与有效方案；保留workbookPatch公式/下拉补丁和no-store模板请求 |
@@ -50,7 +51,7 @@
 
 保持引擎切换与第二套 Assistant 引擎入口缺席。保持转律 CD 功能、旧第三状态和旧目标编辑入口不回归；保留旧数据清理迁移。不要从历史资料恢复这些功能。
 
-修改前后按 [验证说明](verification.md) 执行相关回归测试。字符串检查只能证明保护标记存在，运行正确性仍需针对性验证。本轮最佳配装验证见 V-02 至 V-04、V-07、V-08 与 V-10。装备库判重和整体恢复的其他差异仍见 SRS。
+修改前后按 [验证说明](verification.md) 执行相关回归测试。字符串检查只能证明保护标记存在，运行正确性仍需针对性验证。最佳配装验证见 V-02 至 V-04、V-07、V-08、V-10、V-15 与 V-16。装备库判重和整体恢复的其他差异仍见 SRS。
 
 ## 历史记录（Q7 时期）
 

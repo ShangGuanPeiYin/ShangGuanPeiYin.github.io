@@ -282,6 +282,17 @@
 }
 .jianghu #graduation-modal #tab-best-build .best-build-summary { padding: 0; }
 .jianghu #graduation-modal #tab-best-build .best-build-solution { margin-bottom: 0; }
+#tab-best-build .best-build-replacements {
+    margin: 0 0 12px;
+    padding: 8px 12px;
+    background: var(--paper);
+    border-left: 3px solid #25654b;
+    font-size: 14px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+}
+#tab-best-build .best-build-replacements summary { color: #20573f; cursor: pointer; font-weight: 600; }
+#tab-best-build .best-build-replacements ul { margin: 6px 0 0; padding-left: 18px; }
 .jianghu #graduation-modal #tab-best-build .best-build-solution > div:first-child,
 .jianghu #graduation-modal #tab-best-build .best-build-solution > div:first-child > div {
     flex-wrap: wrap;

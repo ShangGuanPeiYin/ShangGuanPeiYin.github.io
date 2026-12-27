@@ -85,9 +85,189 @@
         };
     }
 
-    // Each gear variant is converted to full Dingyin once. Input objects are stable
-    // for the duration of this search, so the panel compiler can reuse their affixes.
-    function createSearchRate(owner, slots, pools, bows, optionsFor, limits) {
+    // 等价只看本次生效的词条。主、副词条计入同一个多重集，定音和品质单独核对。
+    // 不就地排序，不预先相加，保留重复条目、原始数值和转律位置。
+    function effectKey(item, keepOrder = false) {
+        const pair = stat => stat && [stat.type, Number(stat.value)];
+        const stats = [item.mainStat, ...(item.subStats || [])].map(s => JSON.stringify(pair(s)));
+        if (!keepOrder) stats.sort();
+        return JSON.stringify([item.slotId, String(item.slotId) === "1" ? item.weaponTypeId : null,
+            !!item.isPurple, pair(item.dingyinStat), stats]);
+    }
+
+    function transfer(item) {
+        const meta = item.__transmutationMeta;
+        return meta?.fromStat && meta.toStat && meta.fromStat !== meta.toStat ? meta : null;
+    }
+
+    // level 是实物等级。承音模拟只改变词条，不提高用于择优的等级。
+    function preference(a, b) {
+        return b.level - a.level || a.transfers - b.transfers || a.cost - b.cost || a.changed - b.changed;
+    }
+
+    // 只有两把武器可能共用同一个实物池。每档成本取两个不同 ID 就能避开另一把。
+    function bestPerCost(group, slot) {
+        const seen = [new Set(), new Set()];
+        return group.filter(entry => {
+            const ids = seen[entry.cost];
+            if (ids.size >= (slot < 2 ? 2 : 1) || ids.has(entry.id)) return false;
+            ids.add(entry.id);
+            return true;
+        });
+    }
+
+    function createReplacementIndex(owner, slots, pools, interchangeable, identity, needsChengyin) {
+        const prepared = pools.map((pool, i) => {
+            const slot = slots[i];
+            return pool.map(item => owner.addFullDingyinToEquips({[slot]:item})[slot]);
+        });
+        const describe = item => ({
+            item, id: String(identity(item)), level: Number(item.level) || 105,
+            transfers: Number(!!transfer(item)), cost: Number(!!needsChengyin(item)), changed: 1
+        });
+        // 备用堆使用组中最优实物的短编码，避免大量同效低级装备挤掉其他搭配。
+        // 实际替换仍在最终复核时联合考虑两个武器和整套装备的承音预算。
+        const codes = new Map();
+        let hasAlternatives = false;
+        const keys = [];
+        const groups = prepared.map((pool, i) => {
+            const byEffect = new Map();
+            const entries = pool.map(item => {
+                const effect = effectKey(item);
+                if (!byEffect.has(effect)) byEffect.set(effect, []);
+                const entry = describe(item);
+                byEffect.get(effect).push(entry);
+                return entry;
+            });
+            for (const [effect, group] of byEffect) {
+                group.sort(preference);
+                const best = group[0];
+                if (preference(best, group[group.length-1]) < 0) hasAlternatives = true;
+                const representative = best.id + ":" + Number(String(best.item.id).includes("_chengyin"));
+                if (!codes.has(representative)) codes.set(representative, codes.size);
+                for (const entry of group) entry.code = codes.get(representative);
+                byEffect.set(effect, {all:group, best:bestPerCost(group, i)});
+            }
+            keys.push(entries.map(entry => entry.code));
+            return byEffect;
+        });
+        function key(indices) {
+            let a = keys[0][indices[0]], b = keys[1][indices[1]];
+            if (interchangeable && a > b) [a,b] = [b,a];
+            let result = a + "/" + b;
+            for (let i = 2; i < slots.length; i++) result += "/" + keys[i][indices[i]];
+            return result;
+        }
+        return {prepared, groups, describe, hasAlternatives, key};
+    }
+
+    function preferredOutfit(items, {slots, lockedSlot, maxNeedChengyin}, index, keepOrder) {
+        const limit = maxNeedChengyin ?? slots.length;
+        let states = [{level:0, transfers:0, cost:0, changed:0, choices:[]}];
+        for (const [i, slot] of slots.entries()) {
+            const original = {...index.describe(items[slot]), changed:0};
+            const group = slot === lockedSlot ? null : index.groups[i].get(effectKey(original.item));
+            let alternatives = group?.best || [];
+            if (keepOrder && group) {
+                const exact = effectKey(original.item, true);
+                alternatives = bestPerCost(group.all.filter(x => effectKey(x.item, true) === exact), i);
+            }
+            const next = [];
+            for (const entry of [original, ...alternatives]) {
+                if (entry.changed && entry.item.id === original.item.id) continue;
+                for (const prev of states) {
+                    const cost = prev.cost + entry.cost;
+                    if (cost > limit || prev.choices.some(other => other.id === entry.id)) continue;
+                    const candidate = {
+                        cost, level:prev.level + entry.level, transfers:prev.transfers + entry.transfers,
+                        changed:prev.changed + entry.changed, choices:prev.choices.concat(entry)
+                    };
+                    // 第一把武器先保留不同实物；配成一对后每档承音成本只留最优解。
+                    if (!i) next.push(candidate);
+                    else if (!next[cost] || preference(candidate, next[cost]) < 0) next[cost] = candidate;
+                }
+            }
+            states = next.filter(Boolean);
+        }
+        return states.sort(preference)[0];
+    }
+
+    function sameResult(original, actual) {
+        if (!actual || !Number.isFinite(actual.rate)) return false;
+        for (const name of ["rate", "damage", "dps", "rdps"]) {
+            if (original[name] != null && original[name] !== actual[name]) return false;
+        }
+        if (!original.panel) return true;
+        const keys = Object.keys(original.panel);
+        return !!actual.panel && keys.length === Object.keys(actual.panel).length &&
+            keys.every(name => original.panel[name] === actual.panel[name]);
+    }
+
+    // 共用终审。主堆和后备堆均为有界候选集，不重新遍历装备笛卡尔积。
+    function finalizeBuilds(verified, options) {
+        if (!verified.length) return [];
+        const {owner, slots, pools, identity, needsChengyin, interchangeable, recalculate} = options;
+        const index = options.replacementIndex ||
+            createReplacementIndex(owner, slots, pools, interchangeable, identity, needsChengyin);
+        const exact = (items, bow) => JSON.stringify([bow, ...slots.map(slot => items[slot].id)]);
+        const scores = new Map(verified.map(build => [exact(build.equippedItems, build.bowType), build]));
+        function verify(items, bow) {
+            const key = exact(items, bow);
+            if (!scores.has(key)) scores.set(key, recalculate(items, bow));
+            return scores.get(key);
+        }
+        function improve(build, keepOrder = false) {
+            if (!index.hasAlternatives) return build;
+            const before = build.equippedItems;
+            const best = preferredOutfit(before, options, index, keepOrder);
+            if (!best?.changed) return build;
+            const equippedItems = {}, transmutations = [], replacements = [];
+            best.choices.forEach(({item,changed,id,level}, i) => {
+                const slotKey = slots[i], source = before[slotKey], meta = transfer(item);
+                const slotName = owner.getSlotName(slotKey);
+                equippedItems[slotKey] = item;
+                if (meta) transmutations.push({...meta, sourceEquipId:id, equipName:item.name, slotKey, slotName});
+                if (changed) replacements.push({
+                    slotKey, slotName, fromId:identity(source), toId:id, fromName:source.name, toName:item.name,
+                    fromLevel:Number(source.level) || 105, toLevel:level,
+                    fromTransfer:!!transfer(source), toTransfer:!!meta
+                });
+            });
+            // 若词条排列影响浮点累加顺序，仅在保持原顺序的候选中再选一次。
+            if (!sameResult(build, verify(equippedItems, build.bowType))) {
+                return keepOrder ? build : improve(build, true);
+            }
+            return {...build, equippedItems, transmutations, replacements, needChengyinCount:best.cost};
+        }
+
+        const unique = new Map();
+        function keep(build) {
+            const result = improve(build);
+            const keys = slots.map(slot => {
+                const item = result.equippedItems[slot];
+                return identity(item) + ":" + Number(String(item.id).includes("_chengyin"));
+            });
+            if (interchangeable && keys[0] > keys[1]) [keys[0],keys[1]] = [keys[1],keys[0]];
+            const key = JSON.stringify(keys);
+            const current = unique.get(key);
+            if (!current || compareBuilds(result, current) < 0) unique.set(key, result);
+        }
+        for (const build of verified) {
+            if (options.isCancelled?.()) return [];
+            keep(build);
+        }
+        if (unique.size < 20 && unique.size < verified.length && options.reserve) {
+            for (const build of options.reserve()) {
+                if (options.isCancelled?.()) return [];
+                const score = verify(build.equippedItems, build.bowType);
+                if (Number.isFinite(score?.rate)) keep({...build, ...score});
+            }
+        }
+        return [...unique.values()].sort(compareBuilds).slice(0,20)
+            .map(({sequence, fastRate, panel, ...result}) => result);
+    }
+
+    function createPanelFilter(limits) {
         const checks = [];
         for (const [field, stat] of [
             ["minOuterAttack", "最小外功攻击"], ["maxOuterAttack", "最大外功攻击"],
@@ -96,15 +276,21 @@
             const {min, max} = limits?.[field] || {};
             if (min || max) checks.push({stat, min, max});
         }
-        const accept = checks.length ? panel => {
+        return checks.length ? panel => {
             for (const {stat, min, max} of checks) {
                 const value = panel[stat] ?? 0;
                 if ((min && value < min) || (max && value > max)) return false;
             }
             return true;
         } : null;
+    }
+
+    // Each gear variant is converted to full Dingyin once. Input objects are stable
+    // for the duration of this search, so the panel compiler can reuse their affixes.
+    function createSearchRate(owner, slots, pools, bows, optionsFor, limits, replacementIndex) {
+        const accept = createPanelFilter(limits);
         const scores = new Map(bows.map(bow => [bow, window.YYSLSCalculation.createSearch(optionsFor(bow), accept)]));
-        const prepared = pools.map((pool, i) => {
+        const prepared = replacementIndex?.prepared || pools.map((pool, i) => {
             const slot = slots[i];
             return pool.map(item => owner.addFullDingyinToEquips({[slot]:item})[slot]);
         });
@@ -436,5 +622,8 @@
         search: context => context.owner.findBestBuildGenetic(context)
     });
 
-    window.YYSLSBestBuildAlgorithms = Object.freeze({ register, get, list, compareBuilds, createShortlist, createSearchRate, createExhaustivePlan, createGeneticPlan, deduplicateCandidatesByQuality, createGeneticCore, GENETIC_DEFAULTS });
+    window.YYSLSBestBuildAlgorithms = Object.freeze({
+        register, get, list, compareBuilds, createShortlist, createReplacementIndex, finalizeBuilds, createPanelFilter,
+        createSearchRate, createExhaustivePlan, createGeneticPlan, deduplicateCandidatesByQuality, createGeneticCore, GENETIC_DEFAULTS
+    });
 }());
