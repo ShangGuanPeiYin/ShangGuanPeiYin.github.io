@@ -10,13 +10,14 @@
     <link rel="stylesheet" href="assets/css/style.css?v=202609050112">
     <link rel="stylesheet" href="assets/css/custom-selects.css?v=202609151712">
     <link rel="stylesheet" href="assets/css/jianghu.css?v=202612262059">
-    <link rel="stylesheet" href="assets/css/jianghu-equipment.css?v=202612262006">
+    <link rel="stylesheet" href="assets/css/jianghu-equipment.css?v=202612271527">
     <link rel="stylesheet" href="assets/css/jianghu-dialogs.css?v=202612262021">
     <link rel="stylesheet" href="assets/css/jianghu-analysis.css?v=202612262021">
     <link rel="stylesheet" href="assets/css/jianghu-manual.css?v=202612262021">
     <link rel="stylesheet" href="assets/css/jianghu-advice.css?v=202612262021">
     <link rel="stylesheet" href="assets/css/jianghu-build.css?v=202612271442">
     <link rel="stylesheet" href="assets/css/jianghu-editor.css?v=202612262021">
+    <link rel="stylesheet" href="assets/css/character-panel.css?v=202612271527">
     <link rel="stylesheet" href="assets/css/backpack-scan.css?v=202612262115">
     <script src="assets/js/tesseract.min.js" async></script>
 </head>
@@ -27,7 +28,7 @@
             <span class="seal" aria-hidden="true">燕</span>
             <div>
                 <h1>燕云十六声装备调律器</h1>
-                <span id="xinli-hint" data-site-update-time="2026年12月27日 15:08:54">更新时间：2026年12月27日 15:08:54</span>
+                <span id="xinli-hint" data-site-update-time="2026年12月27日 15:27:21">更新时间：2026年12月27日 15:27:21</span>
             </div>
         </div>
         <nav class="workspace-nav" aria-label="调律工具">
@@ -106,15 +107,36 @@
                     </div>
                 </details>
             </div>
-            <div id="scheme-transmutation-summary" hidden></div>
             <button id="open-grad-modal-btn" title="查看毕业率分析">
                 <span class="metric"><span>当前毕业率</span><strong id="graduation-rate-display">计算中…</strong></span>
                 <span class="metric"><span id="dps-caption">轴期望秒伤</span><strong id="total-damage-display">--</strong></span>
                 <span class="metric" id="rdps-metric"><span>RDPS</span><strong id="rdps-display">--</strong></span>
                 <span class="excel-preview">Excel 表格显示 <span id="excel-rate-display">--</span></span>
             </button>
+            <section id="character-panel" aria-labelledby="character-panel-heading">
+                <div class="panel-heading">
+                    <h3 id="character-panel-heading">角色面板</h3>
+                    <button type="button" id="download-filled-excel-btn" title="下载填好的 Excel 表格">导出表格</button>
+                    <button type="button" id="view-attributes" aria-haspopup="dialog" aria-controls="attribute-sheet">
+                        全部属性
+                        <svg viewBox="0 0 16 16" width="15" height="15" stroke="currentColor" stroke-width="1.5" fill="none" aria-hidden="true">
+                            <path d="M2 6V2h4m4 0h4v4m0 4v4h-4m-4 0H2v-4"/>
+                        </svg>
+                    </button>
+                </div>
+                <div class="attributes-scroll">
+                    <div id="stats-display" class="stats-panel role-values"></div>
+                </div>
+            </section>
+            <details class="role-simulations" hidden>
+                <summary><span></span><i class="glyph down" aria-hidden="true"></i></summary>
+                <div id="scheme-transmutation-summary" hidden></div>
+            </details>
             <div id="loadout-details">
-                <div class="panel-heading"><h3>当前穿戴</h3><span id="equipped-count">0 / 8</span></div>
+                <div class="panel-heading worn-heading">
+                    <h3>当前穿戴</h3><span id="equipped-count">0 / 8</span>
+                    <button class="optimize" data-analysis="best-build"><i class="glyph swords" aria-hidden="true"></i>最佳配装</button>
+                </div>
                 <div class="sim-slots-grid">
                     <button class="sim-slot" data-slot-key="weapon1" onclick='unequipItem("weapon1")'><span class="slot-placeholder">武器1</span></button>
                     <button class="sim-slot" data-slot-key="weapon2" onclick='unequipItem("weapon2")'><span class="slot-placeholder">武器2</span></button>
@@ -146,16 +168,24 @@
                     <button class="xinfa-slot"><img id="xinfa-img-2" alt=""><span class="xinfa-name" id="xinfa-name-2"></span></button>
                     <button class="xinfa-slot"><img id="xinfa-img-3" alt=""><span class="xinfa-name" id="xinfa-name-3"></span></button>
                 </div>
-                <div class="panel-heading">
-                    <h3>角色面板</h3>
-                    <button id="download-filled-excel-btn" title="下载填好的 Excel 表格">导出表格</button>
-                </div>
-                <div class="attributes-scroll" tabindex="0" aria-label="角色属性与词条数量">
-                    <div id="stats-display" class="stats-panel"></div>
-                    <div id="home-stat-count-summary" aria-live="polite" hidden></div>
-                </div>
+                <div id="home-stat-count-summary" aria-live="polite" hidden></div>
             </div>
-            <button class="optimize" data-analysis="best-build"><i class="glyph swords" aria-hidden="true"></i>最佳配装</button>
+            <dialog id="attribute-sheet" aria-labelledby="attribute-sheet-title">
+                <div class="panel-heading">
+                    <h2 id="attribute-sheet-title">角色面板</h2>
+                    <span class="attribute-owner"></span>
+                    <button type="button" id="dock-attributes" hidden>固定在右侧</button>
+                    <button type="button" class="close-attributes" aria-label="关闭角色面板" autofocus>
+                        <svg viewBox="0 0 20 20" width="20" height="20" stroke="currentColor" stroke-width="1.7" fill="none" aria-hidden="true">
+                            <path d="M4 4l12 12M16 4 4 16"/>
+                        </svg>
+                    </button>
+                </div>
+                <div class="sheet-body" tabindex="0" aria-label="角色属性与词条数量">
+                    <div class="role-values"></div>
+                    <div class="sheet-counts"></div>
+                </div>
+            </dialog>
         </aside>
         <div class="hidden" id="main-content">
             <div class="library-heading">
@@ -542,10 +572,11 @@
     <script src="assets/js/equip-recycle-bin.js?v=202612271508"></script>
     <script src="assets/js/local-customizations.js?v=202612271508"></script>
     <script src="assets/js/best-build-algorithms.js?v=202612271508"></script>
-    <script src="assets/js/app.min.js?v=202612271508"></script>
+    <script src="assets/js/app.min.js?v=202612271527"></script>
     <script src="assets/js/backpack-scan.js?v=202612271317"></script>
     <script src="assets/js/custom-selects.js?v=202610101740"></script>
     <script src="assets/js/jianghu.js?v=202612262021"></script>
+    <script src="assets/js/character-panel.js?v=202612271527"></script>
     <script src="assets/js/jianghu-manual.js?v=202612262021"></script>
     <script src="assets/js/jianghu-advice.js?v=202612262021"></script>
     <script src="assets/js/jianghu-build.js?v=202612271508"></script>

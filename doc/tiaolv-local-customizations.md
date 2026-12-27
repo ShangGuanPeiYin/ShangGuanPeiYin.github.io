@@ -22,6 +22,7 @@
 | 回收站 | equip-recycle-bin、YYSLSEquipRecycleBin | 15天保留，恢复只回库；清理、导出恢复及角色隔离一起检查 |
 | 数量试算与面板试算 | local 的 allocateManualStatCounts、runManualStatMinCostFlow | 保留8主32副合法分配、动态上限、预设、修正项、输入模式结果隔离和最终面板渲染 |
 | 弓诀与存档 | DaeConfig.common.BOW_NAMES、bow-select、renderBestBuildBowChecks | 五种弓使用上游属性。保持原有精准、会心、会意弓的存档键，主页与手动试算保留无弓诀。混合弓参与多选、配装和词条计算，切换角色或恢复备份后不丢失 |
+| 角色面板与全部属性 | index.html、character-panel.js / .css、renderSchemeTransmutationSummary、tests/tiaolv/character-panel.mjs | 沿用 renderStats 的数值、方向与溢出类型。宽度达到 1640px 默认常驻右栏，1280px 起可在全部属性手动固定或收回，仅在本机记住选择。手机全屏查看，复用同一个 Excel 导出入口。模拟摘要可展开取消，失效转律自动展开 |
 | 词条数量汇总与溢出显示 | renderBuildStatsSummary、renderHomeStatCountSummary、decoratePanelRateOverflow | 主页读取转律覆盖后装备；不含定音；统计数量与数值计算分工明确 |
 | 转律位置 | normalizeZhuanlvStatus、commitZhuanlvFromModal | 全部装备默认参与，忽略旧 isTransmutable 标记。未指定位置为待转律，指定有效副词条为已转律；保存装备时提交状态，取消编辑不能提前写档 |
 | 转律词库及目标过滤 | getTransmutationVariants、installTransmutationVariantFilter | 保留武器专属过滤/补齐、用户excludedTargets、原词条候选和副词条互斥 |

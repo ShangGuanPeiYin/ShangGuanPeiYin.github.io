@@ -1,0 +1,273 @@
+/* 角色属性沿用宣纸底色，数值用等宽数字，三率共用 0–100% 刻度。 */
+.jianghu #simulator-panel {
+    --jade: #245c50;
+    --rice: #fbf8f1;
+    --rule: #e8e1d4;
+}
+#character-panel { margin-bottom: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+#character-panel .panel-heading, #attribute-sheet .panel-heading { display: flex; align-items: center; gap: 12px; }
+#character-panel h3 { margin-right: auto; font: 700 17px/1.5 var(--serif); }
+.jianghu #simulator-panel #view-attributes {
+    min-height: 32px;
+    gap: 5px;
+    font: 600 14px/1.4 var(--sans);
+    color: var(--jade);
+}
+.jianghu #simulator-panel #view-attributes:hover, .jianghu #attribute-sheet .close-attributes:hover { color: var(--accent); }
+#character-panel .attributes-scroll { height: auto; min-height: 0; margin-top: 6px; overflow: visible; }
+.jianghu #simulator-panel .worn-heading { gap: 10px; justify-content: flex-start; }
+.jianghu #simulator-panel .worn-heading .optimize {
+    margin: 0 0 0 auto;
+    height: 32px;
+    width: auto;
+    padding: 0 12px;
+    font-size: 14px;
+    gap: 6px;
+}
+.jianghu #simulator-panel .worn-heading .optimize .glyph { font-size: 16px; }
+#home-stat-count-summary { padding-bottom: 10px; }
+.role-simulations { margin: 0 0 8px; background: #f7eddc; color: #825128; border-radius: 5px; }
+.role-simulations summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    min-height: 34px;
+    padding: 5px 10px;
+    list-style: none;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.role-simulations summary::-webkit-details-marker { display: none; }
+.role-simulations[open] summary .glyph { transform: rotate(180deg); }
+#simulator-panel #scheme-transmutation-summary { font-size: 13px; padding: 0 10px 10px; overflow-wrap: anywhere; }
+#scheme-transmutation-summary .secondary-btn { display: flex; margin-block: 5px; }
+#scheme-transmutation-summary br { display: none; }
+#simulator-panel .role-values {
+    --number-size: 16px;
+    color: var(--ink);
+    font: 14px/1.5 var(--sans);
+    font-variant-numeric: tabular-nums;
+}
+#simulator-panel .role-values .stat-row-display {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 4px 0;
+    gap: 10px;
+    border: 0;
+    min-height: 0;
+    background: none;
+    font-size: inherit;
+}
+#simulator-panel .role-values .stat-label { color: #535953; white-space: normal; overflow-wrap: anywhere; }
+#simulator-panel .role-values .stat-val {
+    color: var(--ink);
+    text-align: right;
+    font: 600 var(--number-size)/1.35 var(--cc-mono);
+    letter-spacing: -.02em;
+    white-space: nowrap;
+}
+#simulator-panel .role-values .role-outer { padding: 0; align-items: center; flex-wrap: wrap; gap: 0 6px; }
+#simulator-panel .role-outer .stat-val { font-size: 20px; }
+.role-rates { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; margin-top: 8px; gap: 14px; }
+#simulator-panel .role-rates .stat-row-display {
+    display: grid;
+    gap: 2px;
+    justify-content: stretch;
+    padding: 0;
+}
+#simulator-panel .role-rates .stat-label { font: 500 13px/1.5 var(--sans); }
+#simulator-panel .role-rates .stat-val { font-size: 18px; color: var(--jade); text-align: left; }
+.role-rates .stat-row-display::after {
+    content: "";
+    height: 4px;
+    margin-top: 3px;
+    border-radius: 1px;
+    background: linear-gradient(to right, var(--jade) var(--rate), #dddcd2 var(--rate));
+}
+.role-overflow {
+    margin-top: 8px;
+    color: var(--accent-hover);
+    font-weight: 500;
+    font-size: 13px;
+    line-height: 1.5;
+}
+.rate-overflow::before { content: ""; display: inline-block; border: 3px solid; transform: rotate(45deg); margin: 0 8px 2px 2px; }
+.role-group { margin-top: 18px; break-inside: avoid; }
+.role-group h4 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 6px;
+    color: var(--ink);
+    font: 700 16px/1.5 var(--serif);
+}
+.role-group h4::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+#simulator-panel .role-group .stat-row-display + .stat-row-display { border-top: 1px solid var(--rule); }
+#simulator-panel .role-group .stat-row-display:hover { background: #8b75450a; }
+.role-basics { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); }
+.role-basics h4 { grid-column: 1 / -1; }
+#simulator-panel .role-basics .stat-row-display { display: grid; justify-content: center; gap: 2px; text-align: center; border: 0; }
+#simulator-panel .role-basics .stat-row-display + .stat-row-display { border-top: none; border-left: 1px solid var(--rule); }
+#simulator-panel .role-basics .stat-val { text-align: center; }
+#character-panel .role-sections { display: none; }
+
+/* 右栏只在穿搭视图占位，切回装备库时归还全部空间。 */
+@media (min-width: 1280px) {
+    .jianghu .attributes-docked:has(#simulator-panel:not(.hidden)) {
+        --attribute-width: clamp(326px, 20.5vw, 430px);
+        padding-right: var(--attribute-width);
+    }
+    .jianghu .attributes-docked #simulator-panel { width: clamp(322px, 21vw, 440px); }
+    .jianghu .attributes-docked #character-panel {
+        position: fixed;
+        top: var(--bar);
+        bottom: 0;
+        right: 0;
+        width: var(--attribute-width);
+        margin: 0;
+        padding: 0 clamp(14px, 4vw - 45px, 22px) 22px;
+        overflow-y: auto;
+        background: var(--rice);
+        border: 0;
+        border-left: 1px solid var(--line);
+    }
+    .attributes-docked #character-panel .panel-heading {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        min-height: 62px;
+        background: var(--rice);
+    }
+    .attributes-docked #character-panel h3 { font-size: 20px; }
+    .attributes-docked #character-panel .attributes-scroll { margin-top: 0; }
+    .attributes-docked #character-panel .role-sections { display: block; }
+    .attributes-docked #character-panel .role-primary { border-top: 1px solid var(--line); padding-top: 12px; }
+    .attributes-docked #character-panel .role-primary .stat-val { font-size: 20px; }
+    .attributes-docked #character-panel .role-outer .stat-val { font-size: 22px; }
+    .attributes-docked #character-panel .role-rates { margin-top: 12px; }
+}
+@media (min-width: 901px) and (min-height: 890px) {
+    .app-layout:not(.attributes-docked) #character-panel .role-sections { display: block; }
+    .app-layout:not(.attributes-docked) #character-panel .role-group:not(.role-attacks) { display: none; }
+    .app-layout:not(.attributes-docked) #character-panel .role-attacks { margin-top: 9px; }
+    .app-layout:not(.attributes-docked) #character-panel .role-attacks h4 { display: none; }
+    .app-layout:not(.attributes-docked) #character-panel .role-attacks .stat-row-display { padding-block: 2px; }
+}
+@media (min-width: 901px) and (max-height: 800px) {
+    .jianghu #character-panel { margin-bottom: 6px; padding-bottom: 8px; }
+    #character-panel .attributes-scroll { margin-top: 1px; }
+    #character-panel .role-rates { margin-top: 4px; }
+    #character-panel .role-overflow { margin-top: 5px; }
+}
+
+/* 展开查看时，标题、导出和关闭固定，只有内容区滚动。 */
+.jianghu #attribute-sheet {
+    width: min(940px, 94vw);
+    max-width: none;
+    max-height: min(92dvh, 960px);
+    margin: auto;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 0;
+    color: var(--ink);
+    background: var(--rice);
+    box-shadow: 0 18px 60px #2523182b;
+    overflow: hidden;
+    --sheet-edge: clamp(18px, 2.2vw, 32px);
+}
+#attribute-sheet[open] { display: flex; flex-direction: column; }
+#attribute-sheet::backdrop { background: rgba(24,32,29,.46); }
+#simulator-panel #attribute-sheet .panel-heading {
+    display: flex;
+    flex-flow: row nowrap;
+    position: static;
+    box-shadow: none;
+    min-height: 70px;
+    flex: none;
+    padding: 0 var(--sheet-edge);
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+}
+#attribute-sheet h2 { font: 700 23px/1.4 var(--serif); color: var(--ink); }
+#attribute-sheet .attribute-owner { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 14px; }
+#attribute-sheet #dock-attributes[hidden] { display: none; }
+#attribute-sheet #dock-attributes, #attribute-sheet #download-filled-excel-btn {
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    min-height: 36px;
+    padding: 0 12px;
+    color: var(--jade);
+    font-size: 14px;
+}
+#attribute-sheet #dock-attributes:hover, #attribute-sheet #download-filled-excel-btn:hover { border-color: var(--jade); }
+#attribute-sheet .close-attributes { width: 36px; height: 36px; color: var(--muted); border-radius: 5px; }
+#attribute-sheet .sheet-body { overflow: auto; overscroll-behavior: contain; padding: 0 var(--sheet-edge) 24px; }
+#attribute-sheet .sheet-body:focus-visible { outline-offset: -3px; }
+#attribute-sheet .role-primary {
+    display: grid;
+    grid-template-columns: 2fr 3fr;
+    padding: 22px 0;
+    border-bottom: 1px solid var(--line);
+    column-gap: 32px;
+}
+#attribute-sheet .role-primary .role-outer { display: grid; gap: 2px; justify-content: start; align-content: start; }
+#attribute-sheet .role-primary .role-outer .stat-val { font-size: clamp(23px,2.25vw,30px); }
+#attribute-sheet .role-rates { margin: 0; gap: 24px; }
+#attribute-sheet .role-rates .stat-val { font-size: 25px; }
+#attribute-sheet .role-rates .stat-label { font-size: 15px; }
+#attribute-sheet .role-overflow { grid-column: 2; }
+#attribute-sheet .role-values { --number-size: 17px; font-size: 15px; }
+#attribute-sheet .role-sections { columns: 2; column-gap: 46px; padding-top: 18px; }
+#attribute-sheet .role-group { margin: 0; padding: 0 0 20px; }
+#attribute-sheet .role-group h4 { font-size: 18px; }
+#attribute-sheet .sheet-counts > div { margin: 0 !important; background: #f3efe6 !important; }
+@media (max-width: 900px) {
+    #simulator-panel:not(.show-details) #home-stat-count-summary { display: none; }
+    #simulator-panel:not(.show-details) .role-simulations { margin: 2px 0 0; }
+    #simulator-panel:not(.show-details) .role-simulations[open] #scheme-transmutation-summary { max-height: 32dvh; overflow-y: auto; }
+    #simulator-panel:not(.show-details) #character-panel .panel-heading { display: flex; }
+    #simulator-panel:not(.show-details) #character-panel { margin: 0; padding-bottom: 2px; border: 0; }
+    #simulator-panel:not(.show-details) #character-panel h3 { font-size: 15px; }
+    #simulator-panel:not(.show-details) #character-panel #download-filled-excel-btn { display: none; }
+    #simulator-panel.show-details #character-panel { margin-top: 8px; }
+    #simulator-panel.show-details #loadout-details { padding-top: 0; }
+    .jianghu #simulator-panel #view-attributes { min-height: 38px; }
+    #attribute-sheet .close-attributes { width: 42px; height: 42px; }
+}
+@media (max-width: 900px) and (min-height: 740px) {
+    #simulator-panel:not(.show-details) #character-panel .attributes-scroll { display: block; margin-top: 0; }
+    #simulator-panel:not(.show-details) #character-panel .role-rates { margin: 3px 0 6px; }
+    #simulator-panel:not(.show-details) #character-panel .role-rates .stat-row-display {
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0 2px;
+    }
+    #simulator-panel:not(.show-details) #character-panel .role-rates .stat-row-display::after { flex-basis: 100%; height: 3px; }
+    #simulator-panel:not(.show-details) #character-panel .role-rates .stat-val { font-size: 16px; }
+    #simulator-panel:not(.show-details) #character-panel .role-outer .stat-val { font-size: 18px; }
+    #simulator-panel:not(.show-details) #character-panel .role-overflow { margin: 0 0 4px; }
+}
+@media (max-width: 760px) {
+    .jianghu #attribute-sheet { width: 100%; height: 100dvh; max-height: 100dvh; border: 0; border-radius: 0; --sheet-edge: 18px; }
+    #simulator-panel #attribute-sheet .panel-heading { min-height: 62px; gap: 6px; padding-right: 10px; }
+    #attribute-sheet h2 { font-size: 20px; }
+    #attribute-sheet .attribute-owner { display: none; }
+    #attribute-sheet #download-filled-excel-btn { margin-left: auto; }
+    #attribute-sheet .role-primary { display: block; padding: 14px 0; }
+    #attribute-sheet .role-primary .role-outer { display: flex; justify-content: space-between; align-items: center; }
+    #attribute-sheet .role-primary .role-outer .stat-val { font-size: 22px; }
+    #attribute-sheet .role-rates { margin-top: 12px; gap: 14px; }
+    #attribute-sheet .role-rates .stat-val { font-size: 21px; }
+    #attribute-sheet .role-sections { columns: 1; }
+}
+@media (max-width: 370px) {
+    #character-panel .panel-heading { gap: 6px; }
+    #character-panel h3 { font-size: 15px; }
+    #attribute-sheet .role-primary .role-outer .stat-val { font-size: 19px; }
+    #attribute-sheet .role-rates .stat-val { font-size: 18px; }
+    #attribute-sheet .role-values { --number-size: 16px; }
+}

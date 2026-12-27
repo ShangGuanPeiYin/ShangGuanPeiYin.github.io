@@ -3,6 +3,8 @@
     flex: 1;
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, clamp(196px, 23%, 248px)), 1fr));
+    /* 角色面板占用横向空间时，穿戴、承音和转律标签可能需要两行。 */
+    grid-auto-rows: max-content;
     align-content: start;
     overflow: auto;
     min-width: 0;
