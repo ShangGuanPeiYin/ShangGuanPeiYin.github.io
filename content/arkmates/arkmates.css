@@ -287,9 +287,14 @@ small { display: inline-block; font-size: .95rem; letter-spacing: 0; color: var(
 }
 .online-installer a.primary {
   grid-column: -3 / -1;
+  padding: .95rem 1.5rem;
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: .02em;
+  border-radius: .65rem;
   background: #006d68;
   color: white;
-  box-shadow: 0 6px 16px #08766d29;
+  box-shadow: 0 8px 20px #08766d36;
 }
 .online-installer a.primary:hover { background: #005552; color: white }
 a[href="#models"] { color: var(--aqua); text-decoration: underline }
