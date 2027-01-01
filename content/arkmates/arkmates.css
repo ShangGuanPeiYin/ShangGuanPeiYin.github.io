@@ -256,7 +256,7 @@ small { display: inline-block; font-size: .95rem; letter-spacing: 0; color: var(
   padding: 1.4rem 1.25rem;
   margin-bottom: .6rem;
 }
-.online-installer a.primary { background: #006d68; color: white }
+.online-installer a.primary { grid-column: -3 / -1; background: #006d68; color: white }
 .online-installer a.primary:hover { background: #005552; color: white }
 .online-installer code {
   background: #e3f4f2;
