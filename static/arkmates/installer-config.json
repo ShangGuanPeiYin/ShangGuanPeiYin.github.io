@@ -5,14 +5,14 @@
   "website": "https://www.fromfuture.top/arkmates/",
   "mirrors": [
     {
-      "id": "ghfast",
-      "name": "国内加速线路 1",
-      "releaseBase": "https://ghfast.top/https://github.com/ShangGuanPeiYin/ArkMates/releases/download/v{version}/"
+      "id": "gh-proxy",
+      "name": "国内加速线路 1 (gh-proxy)",
+      "releaseBase": "https://gh-proxy.com/https://github.com/ShangGuanPeiYin/ArkMates/releases/download/v{version}/"
     },
     {
-      "id": "ghproxy",
-      "name": "国内加速线路 2",
-      "releaseBase": "https://gh-proxy.com/https://github.com/ShangGuanPeiYin/ArkMates/releases/download/v{version}/"
+      "id": "ghproxy-net",
+      "name": "国内加速线路 2 (ghproxy.net)",
+      "releaseBase": "https://ghproxy.net/https://github.com/ShangGuanPeiYin/ArkMates/releases/download/v{version}/"
     },
     {
       "id": "github",
