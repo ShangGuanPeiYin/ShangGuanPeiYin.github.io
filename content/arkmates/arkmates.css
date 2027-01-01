@@ -225,13 +225,43 @@ small { display: inline-block; font-size: .95rem; letter-spacing: 0; color: var(
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: .35rem .75rem;
-  margin: 2.1rem 0 .9rem;
-  padding-bottom: .6rem;
-  border-bottom: 1px solid var(--edge);
+  justify-content: space-between;
+  gap: .4rem 1.25rem;
+  margin: 2.6rem 0 1.15rem;
+  padding-bottom: .75rem;
+  border-bottom: 2px solid var(--edge);
 }
-.download-group .label { font-size: .95rem; letter-spacing: .08em }
-.download-group small { margin-left: 0; font-size: .88rem }
+.download-group h3 {
+  display: inline-flex;
+  align-items: center;
+  gap: .65rem;
+  font-size: clamp(1.45rem, 2vw, 1.85rem);
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -.025em;
+  color: var(--ink);
+}
+.download-group h3::before {
+  content: "";
+  width: 5px;
+  height: 1.15em;
+  border-radius: 999px;
+  background: var(--aqua);
+  flex-shrink: 0;
+}
+.group-badge {
+  font-size: .82rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+  color: #006d68;
+  background: #def6f2;
+  padding: .18rem .62rem;
+  border-radius: 999px;
+}
+.download-group p {
+  font-size: .95rem;
+  color: var(--muted);
+}
 .build {
   display: grid;
   grid-template-columns: 1fr 10rem 10rem;

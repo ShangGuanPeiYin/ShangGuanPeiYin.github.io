@@ -107,13 +107,19 @@
         <span class="save-note">喜欢 ArkMates 的话，欢迎把安装包转存到自己的夸克网盘。感谢大家的支持！</span>
       </p>
     </div>
-    <h3 class="download-group"><span class="label"><i></i>在线安装器</span><small>推荐 · 自动获取并安装最新正式版</small></h3>
+    <div class="download-group">
+      <h3>在线安装器 <span class="group-badge">推荐</span></h3>
+      <p>自动测速获取并安装最新正式版，后续增量更新</p>
+    </div>
     <div class="build online-installer" id="online-installer">
       <h4>Windows 轻量化在线安装器 <small>约 80 KiB · Windows 10 / 11 x64</small></h4>
       <a class="primary" href="{{ .Params.quark.online_win }}">Windows 轻量化在线安装器</a>
       <p>从夸克网盘下载仅约 80 KiB 的轻量化安装器，运行后选择安装目录即可自动测速拉取并校验最新正式版，安装完成后自动启动；后续升级自动采用轻量增量更新。</p>
     </div>
-    <h3 class="download-group" id="offline-downloads"><span class="label"><i></i>完整离线安装包</span><small>按系统和芯片选择 · 夸克网盘单文件下载</small></h3>
+    <div class="download-group" id="offline-downloads">
+      <h3>完整离线安装包</h3>
+      <p>按系统和芯片选择，夸克网盘单文件下载</p>
+    </div>
     <div class="build first-in-group">
       <h4>Windows <small>10 / 11 · x64</small></h4>
       <a href="{{ .Params.quark.win_exe }}" aria-label="Windows x64 安装版 EXE">安装版 EXE</a>
