@@ -215,25 +215,11 @@ li:not(:last-child)::after {
 strong { display: block; color: var(--ink); font-size: 1.1rem }
 .heading {
   display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 1.25rem 2rem;
+  grid-template-columns: 1fr;
+  gap: 1rem;
   margin-bottom: .875rem;
 }
 .save-note { display: block; margin-top: .4rem; color: var(--aqua); font-weight: 600 }
-.github-download {
-  grid-area: 1 / 2 / 3 / 3;
-  align-self: end;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: .65rem;
-  background: var(--ink);
-  color: white;
-  padding: .75rem 1.3rem;
-  border-radius: .65rem;
-  font-weight: 700;
-}
-.github-download:hover { background: #204d70 }
 small { display: inline-block; font-size: .95rem; letter-spacing: 0; color: var(--muted); font-weight: 400; margin-left: .6rem }
 .download-group {
   display: flex;
@@ -308,7 +294,6 @@ footer { padding: 2rem 0 3rem }
 }
 @media (max-width: 760px) {
   .heading { grid-template-columns: 1fr; gap: 1rem }
-  .github-download { grid-area: auto; width: 100% }
   .hero { --bar: 52px; height: 816px; background: linear-gradient(165deg,white,#f2f9ff 45%,#d9efff) }
   nav { height: 60px; justify-content: center; font-size: .82rem; gap: .95rem }
   .copy { inset: 86px 0 auto; transform: none; text-align: center }

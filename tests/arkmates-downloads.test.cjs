@@ -56,12 +56,12 @@ if (/^maintenance = true$/m.test(config)) {
     assert.ok(!fs.existsSync('public/arkmates/install.sh'), 'macOS online installer script should not be published on the site');
     assert.ok(fs.existsSync('public/arkmates/installer-config.json') && fs.statSync('public/arkmates/installer-config.json').size > 0);
   });
-  test('GitHub source, direct downloads and both version labels remain available', () => {
-    for (const url of [repo, repo + '/releases/latest', '#downloads']) {
+  test('GitHub source link and both version labels remain available without direct releases button', () => {
+    for (const url of [repo, '#downloads']) {
       assert.ok(links.some(([, href]) => href === url), url);
     }
     assert.doesNotMatch(html, /暂时维护中/);
-    assert.match(html, /<a [^>]*github-download[^>]*releases\/latest[^>]*>\s*<span[^>]*>\s*<svg[\s\S]*?<\/svg>\s*<\/span>\s*GitHub 下载/);
+    assert.doesNotMatch(html, /github-download|releases\/latest/);
     const version = config.match(/^version = "([\d.]+)"/m)[1];
     assert.deepEqual([...html.matchAll(/data-ark-version[^>]*>v([\d.]+)/g)].map(m => m[1]), [version, version]);
   });
