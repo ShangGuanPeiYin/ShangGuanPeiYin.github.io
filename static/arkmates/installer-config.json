@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "minInstallerVersion": "1.0.0",
+  "repo": "ShangGuanPeiYin/ArkMates",
+  "website": "https://www.fromfuture.top/arkmates/",
+  "mirrors": [
+    {
+      "id": "ghfast",
+      "name": "国内加速线路 1",
+      "releaseBase": "https://ghfast.top/https://github.com/ShangGuanPeiYin/ArkMates/releases/download/v{version}/"
+    },
+    {
+      "id": "ghproxy",
+      "name": "国内加速线路 2",
+      "releaseBase": "https://gh-proxy.com/https://github.com/ShangGuanPeiYin/ArkMates/releases/download/v{version}/"
+    },
+    {
+      "id": "github",
+      "name": "GitHub 官方直连",
+      "releaseBase": "https://github.com/ShangGuanPeiYin/ArkMates/releases/download/v{version}/"
+    }
+  ]
+}

@@ -45,6 +45,19 @@ if (/^maintenance = true$/m.test(config)) {
     assert.ok(links.some(([, href]) => href === '#models'));
     assert.match(html, /ark-models\.zip[\s\S]*选择目录[\s\S]*models_data\.json[\s\S]*免费版/);
   });
+  test('online installer entry and static assets are published alongside platform packages', () => {
+    assert.ok(links.some(([tag, href]) => href === '/arkmates/ArkMates-Online-Setup.exe' && tag.includes('Windows 在线安装器')));
+    assert.ok(links.some(([tag, href]) => href === '/arkmates/ArkMates-Online-Install.command' && tag.includes('macOS 在线安装器')));
+    assert.match(html, /https:\/\/www\.fromfuture\.top\/arkmates\/install\.sh/);
+    for (const asset of [
+      'public/arkmates/ArkMates-Online-Setup.exe',
+      'public/arkmates/installer-config.json',
+      'public/arkmates/install.sh',
+      'public/arkmates/ArkMates-Online-Install.command',
+    ]) {
+      assert.ok(fs.existsSync(asset) && fs.statSync(asset).size > 0, `missing static asset: ${asset}`);
+    }
+  });
   test('GitHub source, direct downloads and both version labels remain available', () => {
     for (const url of [repo, repo + '/releases/latest', '#downloads']) {
       assert.ok(links.some(([, href]) => href === url), url);
