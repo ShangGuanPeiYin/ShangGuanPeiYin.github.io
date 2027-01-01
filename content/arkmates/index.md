@@ -7,7 +7,7 @@ version = "2.0.2"
 repository = "https://github.com/ShangGuanPeiYin/ArkMates"
 images = ["pet-hud.png"]
 [quark]
-  online_win = "https://pan.quark.cn/s/256189aa1162"
+  online_win = "https://pan.quark.cn/s/6018a4223449"
   models = "https://pan.quark.cn/s/00b2bee25eec"
   win_exe = "https://pan.quark.cn/s/7a7b97479a5d"
   win_zip = "https://pan.quark.cn/s/ba2e9adbe945"
