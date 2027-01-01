@@ -2,7 +2,7 @@
 
 ## ArkMates 下载页
 
-让用户根据操作系统、处理器架构和安装格式选择对应的桌宠安装包。下载页从同一份配置读取两处版本号和八个独立文件链接，保留干员素材、GitHub 源码与 Releases 下载入口。
+让用户根据操作系统、处理器架构和安装格式选择对应的桌宠安装包。GitHub 正式版发布并核验后，更新 `content/arkmates/index.md` 的 `release_version`。Windows 在线安装器自动获取最新正式版。夸克离线包的 `version` 和八个独立文件链接在分享核验完成后一起更新。
 
 ```text
                  GitHub 正式版安装包

@@ -1,4 +1,5 @@
 {{ $version := .Params.version }}
+{{ $release := .Params.release_version | default $version }}
 {{ $repo := .Params.repository }}
 {{ if not .Params.maintenance }}
   {{ $links := slice }}
@@ -41,7 +42,7 @@
       <a href="#downloads">下载</a>
     </nav>
     <div class="wrap copy">
-      <p class="label"><i></i>明日方舟桌宠 <span data-ark-version>v{{ $version }}</span></p>
+      <p class="label"><i></i>明日方舟桌宠 <span data-ark-release>v{{ $release }}</span></p>
       <h1>Ark<span>Mates</span></h1>
       <p class="lead">AI 等你审批，干员来提醒。</p>
       <p class="summary">干员在桌面巡逻，任务完成时也会通知你。<br>点一下气泡，切回工作窗口查看。</p>
@@ -102,8 +103,8 @@
     <p>所有平台均已暂停下载，维护结束后将在此恢复。感谢理解。</p>
   {{ else }}
     <div class="heading">
-      <h2>下载 ArkMates <small data-ark-version>v{{ $version }}</small></h2>
-      <p>Windows 推荐优先使用轻量化在线安装器；也可按系统和芯片选择下方完整离线安装包，通过夸克网盘下载。
+      <h2>下载 ArkMates <small data-ark-release>v{{ $release }}</small></h2>
+      <p>Windows 推荐使用在线安装器获取最新版。夸克离线包为 <span data-ark-version>v{{ $version }}</span>，安装后请检查更新。
         <span class="save-note">喜欢 ArkMates 的话，欢迎把安装包转存到自己的夸克网盘。感谢大家的支持！</span>
       </p>
     </div>
@@ -118,7 +119,7 @@
     </div>
     <div class="download-group" id="offline-downloads">
       <h3>完整离线安装包</h3>
-      <p>按系统和芯片选择，夸克网盘单文件下载</p>
+      <p>夸克网盘 <span data-ark-version>v{{ $version }}</span> · 按系统和芯片选择</p>
     </div>
     <div class="build first-in-group">
       <h4>Windows <small>10 / 11 · x64</small></h4>
