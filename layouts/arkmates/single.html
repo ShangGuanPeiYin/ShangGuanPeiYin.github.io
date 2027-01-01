@@ -103,27 +103,29 @@
   {{ else }}
     <div class="heading">
       <h2>下载 ArkMates <small data-ark-version>v{{ $version }}</small></h2>
-      <p>按系统和芯片选择下方的安装包，通过夸克网盘下载，也可以前往 GitHub 直接下载。
+      <p>Windows 推荐优先使用轻量化在线安装器；也可按系统和芯片选择下方完整离线安装包，或前往 GitHub 直接下载。
         <span class="save-note">喜欢 ArkMates 的话，欢迎把安装包转存到自己的夸克网盘。感谢大家的支持！</span>
       </p>
       <a class="github-download" href="{{ $repo }}/releases/latest">
         {{ partial "icon.html" "github" }}GitHub 下载<span aria-hidden="true">↗</span>
       </a>
     </div>
+    <h3 class="download-group"><span class="label"><i></i>在线安装器</span><small>推荐 · 自动获取并安装最新正式版</small></h3>
     <div class="build online-installer" id="online-installer">
-      <h3>Windows 在线安装器 <small>推荐 · 约 80 KiB · 自动安装最新正式版</small></h3>
-      <a class="primary" href="{{ .Params.quark.online_win }}">从夸克网盘下载在线安装器</a>
-      <p>体积仅约 80 KiB，运行后选择安装目录即可自动测速拉取并校验最新正式版，安装完成后自动启动；后续升级自动采用轻量增量更新。下方保留各平台完整离线安装包。</p>
+      <h4>Windows 轻量化在线安装器 <small>约 80 KiB · Windows 10 / 11 x64</small></h4>
+      <a class="primary" href="{{ .Params.quark.online_win }}">Windows 轻量化在线安装器</a>
+      <p>从夸克网盘下载仅约 80 KiB 的轻量化安装器，运行后选择安装目录即可自动测速拉取并校验最新正式版，安装完成后自动启动；后续升级自动采用轻量增量更新。</p>
     </div>
-    <div class="build">
-      <h3>Windows <small>10 / 11 · x64</small></h3>
+    <h3 class="download-group" id="offline-downloads"><span class="label"><i></i>完整离线安装包</span><small>按系统和芯片选择 · 夸克网盘单文件下载</small></h3>
+    <div class="build first-in-group">
+      <h4>Windows <small>10 / 11 · x64</small></h4>
       <a href="{{ .Params.quark.win_exe }}" aria-label="Windows x64 安装版 EXE">安装版 EXE</a>
       <a href="{{ .Params.quark.win_zip }}" aria-label="Windows x64 便携版 ZIP">便携版 ZIP</a>
       <p>首次使用推荐 EXE，运行后按提示安装。免安装选 ZIP，完整解压后打开 ArkMates.exe。</p>
     </div>
     {{ range slice "arm64" "x64" }}
     <div class="build">
-      <h3>macOS <small>{{ if eq . "arm64" }}Apple 芯片 · arm64{{ else }}Intel · x64{{ end }}</small></h3>
+      <h4>macOS <small>{{ if eq . "arm64" }}Apple 芯片 · arm64{{ else }}Intel · x64{{ end }}</small></h4>
       <a href="{{ index $.Params.quark (printf "mac_%s_dmg" .) }}" aria-label="macOS {{ . }} DMG 镜像">DMG 镜像</a>
       <a href="{{ index $.Params.quark (printf "mac_%s_zip" .) }}" aria-label="macOS {{ . }} ZIP 压缩包">ZIP 压缩包</a>
       <p>{{ if eq . "arm64" }}适用于 M 系列芯片。{{ else }}适用于 Intel 处理器。{{ end }}打开 DMG 或解压 ZIP 后，将 ArkMates 拖入「应用程序」。</p>
@@ -131,13 +133,13 @@
     {{ end }}
     <p class="mac-note">两个 macOS 版本均使用临时签名，未经 Apple 公证，首次打开可能收到系统提示。窗口检测与切换需辅助功能及自动化权限。</p>
     <div class="build">
-      <h3>Ubuntu <small>x64</small></h3>
+      <h4>Ubuntu <small>x64</small></h4>
       <a href="{{ .Params.quark.ubuntu_deb }}" aria-label="Ubuntu x64 DEB 安装包">DEB 安装包</a>
       <a href="{{ .Params.quark.ubuntu_appimage }}" aria-label="Ubuntu x64 AppImage 便携版">AppImage 便携版</a>
       <p>系统安装选 DEB。免安装选 AppImage，添加执行权限后运行。X11 下需安装 xdotool 和 wmctrl 才能检测与切换窗口，Wayland 下这两项功能停用。</p>
     </div>
     <div class="build" id="models">
-      <h3>离线素材包 <small>ark-models.zip · 约 1.2 GB</small></h3>
+      <h4>离线素材包 <small>ark-models.zip · 约 1.2 GB</small></h4>
       <a href="{{ .Params.quark.models }}">从夸克网盘下载素材包</a>
       <p>如果网络不稳定，从 GitHub 下载不了素材，可以用我放在夸克网盘里的这份素材包。</p>
       <p>完整解压后，打开 ArkMates 的「干员与素材 → 素材库管理 → 选择目录」，选中包含 <code>models_data.json</code> 的文件夹。</p>

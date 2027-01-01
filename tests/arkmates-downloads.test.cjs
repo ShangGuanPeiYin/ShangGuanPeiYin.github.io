@@ -45,11 +45,13 @@ if (/^maintenance = true$/m.test(config)) {
     assert.ok(links.some(([, href]) => href === '#models'));
     assert.match(html, /ark-models\.zip[\s\S]*选择目录[\s\S]*models_data\.json[\s\S]*免费版/);
   });
-  test('Windows online installer uses a dedicated Quark share while runtime config stays static', () => {
+  test('Windows online installer uses a dedicated Quark share with clear offline section heading', () => {
     const onlineWin = config.match(/^\s*online_win = "([^"]+)"/m)[1];
     assert.match(onlineWin, /^https:\/\/pan\.quark\.cn\/s\/[a-zA-Z0-9_-]+$/);
     assert.ok(links.some(([tag, href]) => href === onlineWin && tag.includes('primary')));
-    assert.doesNotMatch(html, /arkmates\/install\.sh|ArkMates-Online-Install\.command/);
+    assert.match(html, /Windows 轻量化在线安装器/);
+    assert.match(html, /完整离线安装包/);
+    assert.doesNotMatch(html, /arkmates\/install\.sh|ArkMates-Online-Install\.command|下方保留各平台完整离线安装包/);
     assert.ok(!fs.existsSync('public/arkmates/ArkMates-Online-Setup.exe'), 'EXE should be downloaded via Quark share, not static site');
     assert.ok(!fs.existsSync('public/arkmates/install.sh'), 'macOS online installer script should not be published on the site');
     assert.ok(fs.existsSync('public/arkmates/installer-config.json') && fs.statSync('public/arkmates/installer-config.json').size > 0);
